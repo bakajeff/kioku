@@ -1,0 +1,85 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Kioku
+
+struct SwiftDataDeckRepositoryTests {
+    @Test func insertsDeck() async throws {
+        let context = try makeModelContext()
+        let repository = SwiftDataDeckRepository(modelContext: context)
+        let deck = makeDeck(idValue: 1, name: "Japanese")
+
+        try await repository.save(deck)
+
+        let savedDeck = try await repository.deck(id: deck.id)
+        #expect(savedDeck == deck)
+    }
+
+    @Test func readsDeckByID() async throws {
+        let context = try makeModelContext()
+        let repository = SwiftDataDeckRepository(modelContext: context)
+        let deck = makeDeck(idValue: 1, name: "Japanese")
+        try await repository.save(deck)
+
+        let savedDeck = try await repository.deck(id: deck.id)
+
+        #expect(savedDeck == deck)
+    }
+
+    @Test func listsDecks() async throws {
+        let context = try makeModelContext()
+        let repository = SwiftDataDeckRepository(modelContext: context)
+        let firstDeck = makeDeck(idValue: 1, name: "Japanese")
+        let secondDeck = makeDeck(idValue: 2, name: "Spanish")
+        try await repository.save(firstDeck)
+        try await repository.save(secondDeck)
+
+        let decks = try await repository.allDecks()
+
+        #expect(Set(decks.map(\.id)) == [firstDeck.id, secondDeck.id])
+    }
+
+    @Test func updatesExistingRecordWithoutDuplication() async throws {
+        let context = try makeModelContext()
+        let repository = SwiftDataDeckRepository(modelContext: context)
+        let deck = makeDeck(idValue: 1, name: "Japanese")
+        let updatedDeck = Deck(
+            id: deck.id,
+            name: "Japanese Updated",
+            createdAt: deck.createdAt,
+            updatedAt: Date(timeIntervalSince1970: 9_000),
+            isArchived: false
+        )
+        try await repository.save(deck)
+
+        try await repository.save(updatedDeck)
+
+        let decks = try await repository.allDecks()
+        #expect(decks.count == 1)
+        #expect(decks.first == updatedDeck)
+    }
+
+    @Test func returnsNilForMissingID() async throws {
+        let context = try makeModelContext()
+        let repository = SwiftDataDeckRepository(modelContext: context)
+
+        let deck = try await repository.deck(id: UUID())
+
+        #expect(deck == nil)
+    }
+
+    private func makeModelContext() throws -> ModelContext {
+        let container = try ModelContainerFactory.make(isStoredInMemoryOnly: true)
+        return ModelContext(container)
+    }
+
+    private func makeDeck(idValue: Int, name: String) -> Deck {
+        Deck(
+            id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", idValue))!,
+            name: name,
+            createdAt: Date(timeIntervalSince1970: 1_800),
+            updatedAt: Date(timeIntervalSince1970: 3_600),
+            isArchived: false
+        )
+    }
+}
