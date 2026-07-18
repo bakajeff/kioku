@@ -1,0 +1,87 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Kioku
+
+struct SwiftDataCardRepositoryTests {
+    @Test func insertsCard() async throws {
+        let repository = try makeRepository()
+        let card = makeCard(idValue: 1, deckID: makeDeck(idValue: 1, name: "Japanese").id, front: "Question")
+
+        try await repository.save(card)
+
+        let savedCard = try await repository.card(id: card.id)
+        #expect(savedCard == card)
+    }
+
+    @Test func readsCardByID() async throws {
+        let repository = try makeRepository()
+        let card = makeCard(idValue: 1, deckID: makeDeck(idValue: 1, name: "Japanese").id, front: "Question")
+        try await repository.save(card)
+
+        let savedCard = try await repository.card(id: card.id)
+
+        #expect(savedCard == card)
+    }
+
+    @Test func listsCardsByDeckID() async throws {
+        let repository = try makeRepository()
+        let deckID = makeDeck(idValue: 1, name: "Japanese").id
+        let otherDeckID = makeDeck(idValue: 2, name: "Spanish").id
+        let firstCard = makeCard(idValue: 1, deckID: deckID, front: "A")
+        let secondCard = makeCard(idValue: 2, deckID: deckID, front: "B")
+        let otherCard = makeCard(idValue: 3, deckID: otherDeckID, front: "C")
+        try await repository.save(firstCard)
+        try await repository.save(secondCard)
+        try await repository.save(otherCard)
+
+        let cards = try await repository.cards(deckID: deckID)
+
+        #expect(Set(cards.map(\.id)) == [firstCard.id, secondCard.id])
+    }
+
+    @Test func updatesExistingRecordWithoutDuplication() async throws {
+        let repository = try makeRepository()
+        let card = makeCard(idValue: 1, deckID: makeDeck(idValue: 1, name: "Japanese").id, front: "Question")
+        let updatedCard = Card(
+            id: card.id,
+            deckID: card.deckID,
+            front: "Updated",
+            back: "Updated Back",
+            createdAt: card.createdAt,
+            updatedAt: Date(timeIntervalSince1970: 9_000)
+        )
+        try await repository.save(card)
+
+        try await repository.save(updatedCard)
+
+        let cards = try await repository.cards(deckID: card.deckID)
+        #expect(cards.count == 1)
+        #expect(cards.first == updatedCard)
+    }
+
+    @Test func deletesCardByID() async throws {
+        let repository = try makeRepository()
+        let card = makeCard(idValue: 1, deckID: makeDeck(idValue: 1, name: "Japanese").id, front: "Question")
+        try await repository.save(card)
+
+        try await repository.delete(id: card.id)
+
+        let savedCard = try await repository.card(id: card.id)
+        #expect(savedCard == nil)
+    }
+
+    @Test func returnsNilForMissingID() async throws {
+        let repository = try makeRepository()
+
+        let card = try await repository.card(id: UUID())
+
+        #expect(card == nil)
+    }
+
+    private func makeRepository() throws -> SwiftDataCardRepository {
+        let container = try ModelContainerFactory.make(isStoredInMemoryOnly: true)
+        let context = ModelContext(container)
+        return SwiftDataCardRepository(modelContext: context)
+    }
+}

@@ -1,0 +1,26 @@
+import Foundation
+@testable import Kioku
+
+actor InMemoryCardRepository: CardRepository {
+    private var storage: [UUID: Card]
+
+    init(cards: [Card] = []) {
+        storage = Dictionary(uniqueKeysWithValues: cards.map { ($0.id, $0) })
+    }
+
+    func save(_ card: Card) {
+        storage[card.id] = card
+    }
+
+    func card(id: UUID) -> Card? {
+        storage[id]
+    }
+
+    func cards(deckID: UUID) -> [Card] {
+        storage.values.filter { $0.deckID == deckID }
+    }
+
+    func delete(id: UUID) {
+        storage[id] = nil
+    }
+}

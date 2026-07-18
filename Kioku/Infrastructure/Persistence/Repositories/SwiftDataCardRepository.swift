@@ -1,0 +1,55 @@
+import Foundation
+import SwiftData
+
+final class SwiftDataCardRepository: CardRepository, @unchecked Sendable {
+    private let modelContext: ModelContext
+
+    init(modelContext: ModelContext) {
+        self.modelContext = modelContext
+    }
+
+    func save(_ card: Card) async throws {
+        if let existingRecord = try fetchRecord(id: card.id) {
+            CardMapper.update(existingRecord, with: card)
+        } else {
+            modelContext.insert(CardMapper.toRecord(card))
+        }
+
+        try modelContext.save()
+    }
+
+    func card(id: UUID) async throws -> Card? {
+        try fetchRecord(id: id).map(CardMapper.toDomain)
+    }
+
+    func cards(deckID: UUID) async throws -> [Card] {
+        let descriptor = FetchDescriptor<CardRecord>(
+            predicate: #Predicate { record in
+                record.deckID == deckID
+            }
+        )
+        let records = try modelContext.fetch(descriptor)
+
+        return records.map(CardMapper.toDomain)
+    }
+
+    func delete(id: UUID) async throws {
+        guard let record = try fetchRecord(id: id) else {
+            return
+        }
+
+        modelContext.delete(record)
+        try modelContext.save()
+    }
+
+    private func fetchRecord(id: UUID) throws -> CardRecord? {
+        var descriptor = FetchDescriptor<CardRecord>(
+            predicate: #Predicate { record in
+                record.id == id
+            }
+        )
+        descriptor.fetchLimit = 1
+
+        return try modelContext.fetch(descriptor).first
+    }
+}
