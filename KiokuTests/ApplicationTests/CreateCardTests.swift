@@ -17,7 +17,15 @@ struct CreateCardTests {
 
         let card = try await createCard(deckID: deck.id, front: "Question", back: "Answer")
 
-        #expect(card == Card(id: cardID, deckID: deck.id, front: "Question", back: "Answer", createdAt: date, updatedAt: date))
+        #expect(card == Card(
+            id: cardID,
+            deckID: deck.id,
+            front: "Question",
+            back: "Answer",
+            createdAt: date,
+            updatedAt: date,
+            scheduling: .new(dueDate: date)
+        ))
         #expect(await repository.card(id: cardID) == card)
     }
 
@@ -73,6 +81,18 @@ struct CreateCardTests {
         #expect(card.id == cardID)
         #expect(card.createdAt == date)
         #expect(card.updatedAt == date)
+    }
+
+    @Test func createsInitialSchedulingState() async throws {
+        let deck = makeDeck(idValue: 1, name: "Japanese")
+        let date = Date(timeIntervalSince1970: 7_200)
+        let createCard = makeUseCase(deck: deck, date: date)
+
+        let card = try await createCard(deckID: deck.id, front: "Question", back: "Answer")
+
+        #expect(card.scheduling == .new(dueDate: date))
+        #expect(card.scheduling.dueDate == date)
+        #expect(card.scheduling.learningState == .new)
     }
 
     private func makeUseCase(

@@ -17,7 +17,8 @@ func makeCard(
     front: String,
     back: String = "Back",
     createdAt: Date = Date(timeIntervalSince1970: 1_800),
-    updatedAt: Date = Date(timeIntervalSince1970: 3_600)
+    updatedAt: Date = Date(timeIntervalSince1970: 3_600),
+    scheduling: SchedulingState? = nil
 ) -> Card {
     Card(
         id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", idValue))!,
@@ -25,6 +26,7 @@ func makeCard(
         front: front,
         back: back,
         createdAt: createdAt,
-        updatedAt: updatedAt
+        updatedAt: updatedAt,
+        scheduling: scheduling
     )
 }

@@ -36,7 +36,8 @@ struct CreateCard: Sendable {
             front: trimmedFront,
             back: trimmedBack,
             createdAt: date,
-            updatedAt: date
+            updatedAt: date,
+            scheduling: .new(dueDate: date)
         )
 
         try await cardRepository.save(card)

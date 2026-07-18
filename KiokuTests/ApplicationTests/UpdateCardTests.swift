@@ -30,6 +30,7 @@ struct UpdateCardTests {
         #expect(updatedCard.deckID == existingCard.deckID)
         #expect(updatedCard.createdAt == createdAt)
         #expect(updatedCard.updatedAt == updatedAt)
+        #expect(updatedCard.scheduling == existingCard.scheduling)
     }
 
     @Test func trimsText() async throws {

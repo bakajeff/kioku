@@ -26,7 +26,8 @@ struct UpdateCard: Sendable {
             front: trimmedFront,
             back: trimmedBack,
             createdAt: existingCard.createdAt,
-            updatedAt: clock.now
+            updatedAt: clock.now,
+            scheduling: existingCard.scheduling
         )
 
         try await repository.save(updatedCard)
