@@ -9,6 +9,12 @@ final class CardRecord {
     var back: String = ""
     var createdAt: Date = Date(timeIntervalSince1970: 0)
     var updatedAt: Date = Date(timeIntervalSince1970: 0)
+    var dueDate: Date = Date(timeIntervalSince1970: 0)
+    var lastReviewDate: Date? = nil
+    var stability: Double = 0
+    var difficulty: Double = 0
+    var learningStateRawValue: Int = LearningState.new.rawValue
+    var learningStep: Int? = nil
 
     var deck: DeckRecord? = nil
 
@@ -19,6 +25,12 @@ final class CardRecord {
         back: String = "",
         createdAt: Date = Date(timeIntervalSince1970: 0),
         updatedAt: Date = Date(timeIntervalSince1970: 0),
+        dueDate: Date = Date(timeIntervalSince1970: 0),
+        lastReviewDate: Date? = nil,
+        stability: Double = 0,
+        difficulty: Double = 0,
+        learningStateRawValue: Int = LearningState.new.rawValue,
+        learningStep: Int? = nil,
         deck: DeckRecord? = nil
     ) {
         self.id = id
@@ -27,6 +39,12 @@ final class CardRecord {
         self.back = back
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.dueDate = dueDate
+        self.lastReviewDate = lastReviewDate
+        self.stability = stability
+        self.difficulty = difficulty
+        self.learningStateRawValue = learningStateRawValue
+        self.learningStep = learningStep
         self.deck = deck
     }
 }

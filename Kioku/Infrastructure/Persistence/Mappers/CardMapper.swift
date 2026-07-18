@@ -8,7 +8,15 @@ enum CardMapper {
             front: record.front,
             back: record.back,
             createdAt: record.createdAt,
-            updatedAt: record.updatedAt
+            updatedAt: record.updatedAt,
+            scheduling: SchedulingState(
+                dueDate: record.dueDate,
+                lastReviewDate: record.lastReviewDate,
+                stability: record.stability,
+                difficulty: record.difficulty,
+                learningState: LearningState(rawValue: record.learningStateRawValue) ?? .new,
+                learningStep: record.learningStep
+            )
         )
     }
 
@@ -19,7 +27,13 @@ enum CardMapper {
             front: card.front,
             back: card.back,
             createdAt: card.createdAt,
-            updatedAt: card.updatedAt
+            updatedAt: card.updatedAt,
+            dueDate: card.scheduling.dueDate,
+            lastReviewDate: card.scheduling.lastReviewDate,
+            stability: card.scheduling.stability,
+            difficulty: card.scheduling.difficulty,
+            learningStateRawValue: card.scheduling.learningState.rawValue,
+            learningStep: card.scheduling.learningStep
         )
     }
 
@@ -30,5 +44,11 @@ enum CardMapper {
         record.back = card.back
         record.createdAt = card.createdAt
         record.updatedAt = card.updatedAt
+        record.dueDate = card.scheduling.dueDate
+        record.lastReviewDate = card.scheduling.lastReviewDate
+        record.stability = card.scheduling.stability
+        record.difficulty = card.scheduling.difficulty
+        record.learningStateRawValue = card.scheduling.learningState.rawValue
+        record.learningStep = card.scheduling.learningStep
     }
 }

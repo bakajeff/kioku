@@ -12,6 +12,12 @@ struct CardMapperTests {
         #expect(card.back == "Back")
         #expect(card.createdAt == Date(timeIntervalSince1970: 1_800))
         #expect(card.updatedAt == Date(timeIntervalSince1970: 3_600))
+        #expect(card.scheduling.dueDate == Date(timeIntervalSince1970: 5_400))
+        #expect(card.scheduling.lastReviewDate == Date(timeIntervalSince1970: 4_500))
+        #expect(card.scheduling.stability == 2.5)
+        #expect(card.scheduling.difficulty == 3.5)
+        #expect(card.scheduling.learningState == .review)
+        #expect(card.scheduling.learningStep == 2)
     }
 
     @Test func convertsDomainToRecord() {
@@ -21,7 +27,15 @@ struct CardMapperTests {
             front: "Front",
             back: "Back",
             createdAt: Date(timeIntervalSince1970: 5_400),
-            updatedAt: Date(timeIntervalSince1970: 7_200)
+            updatedAt: Date(timeIntervalSince1970: 7_200),
+            scheduling: SchedulingState(
+                dueDate: Date(timeIntervalSince1970: 9_000),
+                lastReviewDate: Date(timeIntervalSince1970: 8_000),
+                stability: 4.5,
+                difficulty: 5.5,
+                learningState: .relearning,
+                learningStep: 1
+            )
         )
 
         let record = CardMapper.toRecord(card)
@@ -32,6 +46,12 @@ struct CardMapperTests {
         #expect(record.back == card.back)
         #expect(record.createdAt == card.createdAt)
         #expect(record.updatedAt == card.updatedAt)
+        #expect(record.dueDate == card.scheduling.dueDate)
+        #expect(record.lastReviewDate == card.scheduling.lastReviewDate)
+        #expect(record.stability == card.scheduling.stability)
+        #expect(record.difficulty == card.scheduling.difficulty)
+        #expect(record.learningStateRawValue == card.scheduling.learningState.rawValue)
+        #expect(record.learningStep == card.scheduling.learningStep)
     }
 
     private func makeRecord() -> CardRecord {
@@ -41,7 +61,13 @@ struct CardMapperTests {
             front: "Front",
             back: "Back",
             createdAt: Date(timeIntervalSince1970: 1_800),
-            updatedAt: Date(timeIntervalSince1970: 3_600)
+            updatedAt: Date(timeIntervalSince1970: 3_600),
+            dueDate: Date(timeIntervalSince1970: 5_400),
+            lastReviewDate: Date(timeIntervalSince1970: 4_500),
+            stability: 2.5,
+            difficulty: 3.5,
+            learningStateRawValue: LearningState.review.rawValue,
+            learningStep: 2
         )
     }
 }

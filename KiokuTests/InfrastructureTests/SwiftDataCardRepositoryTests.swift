@@ -49,7 +49,15 @@ struct SwiftDataCardRepositoryTests {
             front: "Updated",
             back: "Updated Back",
             createdAt: card.createdAt,
-            updatedAt: Date(timeIntervalSince1970: 9_000)
+            updatedAt: Date(timeIntervalSince1970: 9_000),
+            scheduling: SchedulingState(
+                dueDate: Date(timeIntervalSince1970: 10_000),
+                lastReviewDate: Date(timeIntervalSince1970: 9_000),
+                stability: 6,
+                difficulty: 7,
+                learningState: .review,
+                learningStep: 3
+            )
         )
         try await repository.save(card)
 
@@ -58,6 +66,30 @@ struct SwiftDataCardRepositoryTests {
         let cards = try await repository.cards(deckID: card.deckID)
         #expect(cards.count == 1)
         #expect(cards.first == updatedCard)
+    }
+
+    @Test func persistsSchedulingState() async throws {
+        let repository = try makeRepository()
+        let scheduling = SchedulingState(
+            dueDate: Date(timeIntervalSince1970: 8_000),
+            lastReviewDate: Date(timeIntervalSince1970: 7_000),
+            stability: 3.25,
+            difficulty: 4.75,
+            learningState: .learning,
+            learningStep: 2
+        )
+        let card = makeCard(
+            idValue: 1,
+            deckID: makeDeck(idValue: 1, name: "Japanese").id,
+            front: "Question",
+            scheduling: scheduling
+        )
+
+        try await repository.save(card)
+
+        let savedCard = try await repository.card(id: card.id)
+        #expect(savedCard?.scheduling == scheduling)
+        #expect(savedCard == card)
     }
 
     @Test func deletesCardByID() async throws {
