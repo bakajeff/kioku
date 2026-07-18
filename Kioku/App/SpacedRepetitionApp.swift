@@ -18,7 +18,16 @@ struct KiokuApp: App {
             DeckListView(viewModel: DeckListViewModel(
                 createDeck: container.createDeck,
                 listDecks: container.listDecks
-            ))
+            )) { deck in
+                DeckDetailViewModel(
+                    deckID: deck.id,
+                    getDeck: container.getDeck,
+                    createCard: container.createCard,
+                    listCards: container.listCards,
+                    updateCard: container.updateCard,
+                    deleteCard: container.deleteCard
+                )
+            }
             .modelContainer(container.modelContainer)
         }
     }

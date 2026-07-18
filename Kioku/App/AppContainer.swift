@@ -4,9 +4,15 @@ import SwiftData
 final class AppContainer {
     let modelContainer: ModelContainer
     let createDeck: CreateDeck
+    let getDeck: GetDeck
     let listDecks: ListDecks
+    let createCard: CreateCard
+    let listCards: ListCards
+    let updateCard: UpdateCard
+    let deleteCard: DeleteCard
 
     private let deckRepository: SwiftDataDeckRepository
+    private let cardRepository: SwiftDataCardRepository
     private let clock: SystemClock
     private let uuidGenerator: SystemUUIDGenerator
 
@@ -15,10 +21,12 @@ final class AppContainer {
 
         let modelContext = ModelContext(modelContainer)
         let deckRepository = SwiftDataDeckRepository(modelContext: modelContext)
+        let cardRepository = SwiftDataCardRepository(modelContext: modelContext)
         let clock = SystemClock()
         let uuidGenerator = SystemUUIDGenerator()
 
         self.deckRepository = deckRepository
+        self.cardRepository = cardRepository
         self.clock = clock
         self.uuidGenerator = uuidGenerator
         createDeck = CreateDeck(
@@ -26,7 +34,17 @@ final class AppContainer {
             clock: clock,
             uuidGenerator: uuidGenerator
         )
+        getDeck = GetDeck(repository: deckRepository)
         listDecks = ListDecks(repository: deckRepository)
+        createCard = CreateCard(
+            deckRepository: deckRepository,
+            cardRepository: cardRepository,
+            clock: clock,
+            uuidGenerator: uuidGenerator
+        )
+        listCards = ListCards(deckRepository: deckRepository, cardRepository: cardRepository)
+        updateCard = UpdateCard(repository: cardRepository, clock: clock)
+        deleteCard = DeleteCard(repository: cardRepository)
     }
 
     convenience init() throws {

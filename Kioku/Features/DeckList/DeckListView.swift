@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DeckListView: View {
     @State var viewModel: DeckListViewModel
+    let makeDeckDetailViewModel: (Deck) -> DeckDetailViewModel
 
     var body: some View {
         NavigationStack {
@@ -10,7 +11,11 @@ struct DeckListView: View {
                     ContentUnavailableView("Nenhum baralho", systemImage: "rectangle.stack")
                 } else {
                     List(viewModel.decks) { deck in
-                        Text(deck.name)
+                        NavigationLink {
+                            DeckDetailView(viewModel: makeDeckDetailViewModel(deck))
+                        } label: {
+                            Text(deck.name)
+                        }
                     }
                 }
             }
@@ -55,6 +60,7 @@ struct DeckListView: View {
 
 #Preview {
     let repository = InMemoryPreviewDeckRepository()
+    let cardRepository = InMemoryPreviewCardRepository()
     let createDeck = CreateDeck(
         repository: repository,
         clock: SystemClock(),
@@ -62,7 +68,21 @@ struct DeckListView: View {
     )
     let listDecks = ListDecks(repository: repository)
 
-    DeckListView(viewModel: DeckListViewModel(createDeck: createDeck, listDecks: listDecks))
+    DeckListView(viewModel: DeckListViewModel(createDeck: createDeck, listDecks: listDecks)) { deck in
+        DeckDetailViewModel(
+            deckID: deck.id,
+            getDeck: GetDeck(repository: repository),
+            createCard: CreateCard(
+                deckRepository: repository,
+                cardRepository: cardRepository,
+                clock: SystemClock(),
+                uuidGenerator: SystemUUIDGenerator()
+            ),
+            listCards: ListCards(deckRepository: repository, cardRepository: cardRepository),
+            updateCard: UpdateCard(repository: cardRepository, clock: SystemClock()),
+            deleteCard: DeleteCard(repository: cardRepository)
+        )
+    }
 }
 
 private actor InMemoryPreviewDeckRepository: DeckRepository {
@@ -78,5 +98,25 @@ private actor InMemoryPreviewDeckRepository: DeckRepository {
 
     func allDecks() -> [Deck] {
         Array(decks.values)
+    }
+}
+
+private actor InMemoryPreviewCardRepository: CardRepository {
+    private var cards: [UUID: Card] = [:]
+
+    func save(_ card: Card) {
+        cards[card.id] = card
+    }
+
+    func card(id: UUID) -> Card? {
+        cards[id]
+    }
+
+    func cards(deckID: UUID) -> [Card] {
+        cards.values.filter { $0.deckID == deckID }
+    }
+
+    func delete(id: UUID) {
+        cards[id] = nil
     }
 }
