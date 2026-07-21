@@ -10,26 +10,30 @@ final class AppContainer {
     let listCards: ListCards
     let updateCard: UpdateCard
     let deleteCard: DeleteCard
+    let reviewCard: ReviewCard
 
     private let deckRepository: SwiftDataDeckRepository
     private let cardRepository: SwiftDataCardRepository
     private let reviewHistoryRepository: SwiftDataReviewHistoryRepository
+    private let schedulingEngine: FSRSSchedulingEngine
     private let clock: SystemClock
     private let uuidGenerator: SystemUUIDGenerator
 
-    init(modelContainer: ModelContainer) {
+    init(modelContainer: ModelContainer) throws {
         self.modelContainer = modelContainer
 
         let modelContext = ModelContext(modelContainer)
         let deckRepository = SwiftDataDeckRepository(modelContext: modelContext)
         let cardRepository = SwiftDataCardRepository(modelContext: modelContext)
         let reviewHistoryRepository = SwiftDataReviewHistoryRepository(modelContext: modelContext)
+        let schedulingEngine = FSRSSchedulingEngine(configuration: try SchedulerConfiguration())
         let clock = SystemClock()
         let uuidGenerator = SystemUUIDGenerator()
 
         self.deckRepository = deckRepository
         self.cardRepository = cardRepository
         self.reviewHistoryRepository = reviewHistoryRepository
+        self.schedulingEngine = schedulingEngine
         self.clock = clock
         self.uuidGenerator = uuidGenerator
         createDeck = CreateDeck(
@@ -48,6 +52,13 @@ final class AppContainer {
         listCards = ListCards(deckRepository: deckRepository, cardRepository: cardRepository)
         updateCard = UpdateCard(repository: cardRepository, clock: clock)
         deleteCard = DeleteCard(repository: cardRepository)
+        reviewCard = ReviewCard(
+            cardRepository: cardRepository,
+            reviewHistoryRepository: reviewHistoryRepository,
+            schedulingEngine: schedulingEngine,
+            clock: clock,
+            uuidGenerator: uuidGenerator
+        )
     }
 
     convenience init() throws {

@@ -3,4 +3,5 @@ enum DomainError: Error, Equatable {
     case emptyCardFront
     case cardNotFound
     case deckNotFound
+    case schedulingFailed
 }
