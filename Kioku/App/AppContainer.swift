@@ -13,6 +13,7 @@ final class AppContainer {
 
     private let deckRepository: SwiftDataDeckRepository
     private let cardRepository: SwiftDataCardRepository
+    private let reviewHistoryRepository: SwiftDataReviewHistoryRepository
     private let clock: SystemClock
     private let uuidGenerator: SystemUUIDGenerator
 
@@ -22,11 +23,13 @@ final class AppContainer {
         let modelContext = ModelContext(modelContainer)
         let deckRepository = SwiftDataDeckRepository(modelContext: modelContext)
         let cardRepository = SwiftDataCardRepository(modelContext: modelContext)
+        let reviewHistoryRepository = SwiftDataReviewHistoryRepository(modelContext: modelContext)
         let clock = SystemClock()
         let uuidGenerator = SystemUUIDGenerator()
 
         self.deckRepository = deckRepository
         self.cardRepository = cardRepository
+        self.reviewHistoryRepository = reviewHistoryRepository
         self.clock = clock
         self.uuidGenerator = uuidGenerator
         createDeck = CreateDeck(
