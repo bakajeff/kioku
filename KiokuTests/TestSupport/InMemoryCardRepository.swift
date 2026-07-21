@@ -16,6 +16,10 @@ actor InMemoryCardRepository: CardRepository {
         storage[id]
     }
 
+    func allCards() -> [Card] {
+        Array(storage.values)
+    }
+
     func cards(deckID: UUID) -> [Card] {
         storage.values.filter { $0.deckID == deckID }
     }

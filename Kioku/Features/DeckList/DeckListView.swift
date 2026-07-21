@@ -112,6 +112,10 @@ private actor InMemoryPreviewCardRepository: CardRepository {
         cards[id]
     }
 
+    func allCards() -> [Card] {
+        Array(cards.values)
+    }
+
     func cards(deckID: UUID) -> [Card] {
         cards.values.filter { $0.deckID == deckID }
     }

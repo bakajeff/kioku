@@ -40,6 +40,18 @@ struct SwiftDataCardRepositoryTests {
         #expect(Set(cards.map(\.id)) == [firstCard.id, secondCard.id])
     }
 
+    @Test func listsAllCards() async throws {
+        let repository = try makeRepository()
+        let firstCard = makeCard(idValue: 1, deckID: makeDeck(idValue: 1, name: "Japanese").id, front: "A")
+        let secondCard = makeCard(idValue: 2, deckID: makeDeck(idValue: 2, name: "Spanish").id, front: "B")
+        try await repository.save(firstCard)
+        try await repository.save(secondCard)
+
+        let cards = try await repository.allCards()
+
+        #expect(Set(cards.map(\.id)) == [firstCard.id, secondCard.id])
+    }
+
     @Test func updatesExistingRecordWithoutDuplication() async throws {
         let repository = try makeRepository()
         let card = makeCard(idValue: 1, deckID: makeDeck(idValue: 1, name: "Japanese").id, front: "Question")

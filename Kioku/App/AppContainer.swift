@@ -11,6 +11,7 @@ final class AppContainer {
     let updateCard: UpdateCard
     let deleteCard: DeleteCard
     let reviewCard: ReviewCard
+    let buildStudyQueue: BuildStudyQueue
 
     private let deckRepository: SwiftDataDeckRepository
     private let cardRepository: SwiftDataCardRepository
@@ -58,6 +59,11 @@ final class AppContainer {
             schedulingEngine: schedulingEngine,
             clock: clock,
             uuidGenerator: uuidGenerator
+        )
+        buildStudyQueue = BuildStudyQueue(
+            deckRepository: deckRepository,
+            cardRepository: cardRepository,
+            clock: clock
         )
     }
 

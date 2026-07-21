@@ -22,6 +22,13 @@ final class SwiftDataCardRepository: CardRepository, @unchecked Sendable {
         try fetchRecord(id: id).map(CardMapper.toDomain)
     }
 
+    func allCards() async throws -> [Card] {
+        let descriptor = FetchDescriptor<CardRecord>()
+        let records = try modelContext.fetch(descriptor)
+
+        return records.map(CardMapper.toDomain)
+    }
+
     func cards(deckID: UUID) async throws -> [Card] {
         let descriptor = FetchDescriptor<CardRecord>(
             predicate: #Predicate { record in
