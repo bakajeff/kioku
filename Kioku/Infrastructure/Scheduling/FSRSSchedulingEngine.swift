@@ -1,10 +1,19 @@
 import Foundation
+import class FSRS.FSRS
+import class FSRS.FSRSDefaults
+import struct FSRS.FSRSParameters
 
 final class FSRSSchedulingEngine: SchedulingEngine, @unchecked Sendable {
-    private let scheduler: FSRSScheduler
+    private let fsrs: FSRS
 
     init(configuration: SchedulerConfiguration) {
-        scheduler = FSRSScheduler(configuration: configuration)
+        fsrs = FSRS(
+            parameters: FSRSParameters(
+                requestRetention: configuration.desiredRetention,
+                maximumInterval: Double(configuration.maximumInterval),
+                w: FSRSDefaults.defaultWv6
+            )
+        )
     }
 
     func schedule(
@@ -14,12 +23,15 @@ final class FSRSSchedulingEngine: SchedulingEngine, @unchecked Sendable {
     ) throws -> SchedulingResult {
         let fsrsCard = FSRSSchedulingMapper.toFSRSCard(state, reviewedAt: reviewedAt)
         let fsrsRating = FSRSSchedulingMapper.toFSRSRating(rating)
+        let nextCard: FSRSCard
 
-        let nextCard = scheduler.schedule(card: fsrsCard, rating: fsrsRating, reviewedAt: reviewedAt)
-        let nextState = FSRSSchedulingMapper.toDomainState(
-            nextCard,
-            previousLearningStep: state.learningStep
-        )
+        do {
+            nextCard = try fsrs.next(card: fsrsCard, now: reviewedAt, grade: fsrsRating).card
+        } catch {
+            throw FSRSSchedulingEngineError.schedulingFailed
+        }
+
+        let nextState = FSRSSchedulingMapper.toDomainState(nextCard)
 
         return SchedulingResult(state: nextState)
     }

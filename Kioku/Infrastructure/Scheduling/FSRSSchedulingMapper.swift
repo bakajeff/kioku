@@ -15,6 +15,7 @@ enum FSRSSchedulingMapper {
             difficulty: state.difficulty,
             elapsedDays: elapsedDays(from: state.lastReviewDate, to: reviewedAt),
             scheduledDays: scheduledDays(from: state.lastReviewDate, to: state.dueDate),
+            learningSteps: state.learningStep ?? 0,
             reps: state.lastReviewDate == nil ? 0 : 1,
             lapses: 0,
             state: toFSRSCardState(state.learningState),
@@ -22,14 +23,14 @@ enum FSRSSchedulingMapper {
         )
     }
 
-    static func toDomainState(_ card: FSRSCard, previousLearningStep: Int?) -> SchedulingState {
+    static func toDomainState(_ card: FSRSCard) -> SchedulingState {
         SchedulingState(
             dueDate: card.due,
             lastReviewDate: card.lastReview,
             stability: card.stability,
             difficulty: card.difficulty,
             learningState: toDomainLearningState(card.state),
-            learningStep: previousLearningStep
+            learningStep: learningStep(from: card)
         )
     }
 
@@ -86,5 +87,14 @@ enum FSRSSchedulingMapper {
         }
 
         return max(dueDate.timeIntervalSince(lastReviewDate) / 86_400, 0)
+    }
+
+    private static func learningStep(from card: FSRSCard) -> Int? {
+        switch card.state {
+        case .learning, .relearning:
+            card.learningSteps
+        case .new, .review:
+            nil
+        }
     }
 }
