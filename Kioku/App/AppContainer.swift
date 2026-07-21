@@ -1,3 +1,4 @@
+import Foundation
 import SwiftData
 
 @MainActor
@@ -64,6 +65,14 @@ final class AppContainer {
             deckRepository: deckRepository,
             cardRepository: cardRepository,
             clock: clock
+        )
+    }
+
+    func makeStudySession(deckID: UUID? = nil) -> StudySession {
+        StudySession(
+            buildStudyQueue: buildStudyQueue,
+            reviewCard: reviewCard,
+            deckID: deckID
         )
     }
 
