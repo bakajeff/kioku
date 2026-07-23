@@ -3,8 +3,8 @@ import Testing
 @testable import Kioku
 
 struct CardMapperTests {
-    @Test func convertsRecordToDomain() {
-        let card = CardMapper.toDomain(makeRecord())
+    @Test func convertsRecordToDomain() throws {
+        let card = try CardMapper.toDomain(makeRecord())
 
         #expect(card.id == UUID(uuidString: "00000000-0000-0000-0000-000000000001")!)
         #expect(card.deckID == UUID(uuidString: "00000000-0000-0000-0000-000000000002")!)
@@ -54,7 +54,17 @@ struct CardMapperTests {
         #expect(record.learningStep == card.scheduling.learningStep)
     }
 
-    private func makeRecord() -> CardRecord {
+    @Test func rejectsInvalidLearningStateRawValue() {
+        let record = makeRecord(learningStateRawValue: 999)
+
+        #expect(throws: PersistenceMappingError.invalidLearningStateRawValue(999)) {
+            try CardMapper.toDomain(record)
+        }
+    }
+
+    private func makeRecord(
+        learningStateRawValue: Int = LearningState.review.rawValue
+    ) -> CardRecord {
         CardRecord(
             id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!,
             deckID: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!,
@@ -66,7 +76,7 @@ struct CardMapperTests {
             lastReviewDate: Date(timeIntervalSince1970: 4_500),
             stability: 2.5,
             difficulty: 3.5,
-            learningStateRawValue: LearningState.review.rawValue,
+            learningStateRawValue: learningStateRawValue,
             learningStep: 2
         )
     }

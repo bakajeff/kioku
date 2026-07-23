@@ -5,4 +5,5 @@ enum DomainError: Error, Equatable {
     case deckNotFound
     case schedulingFailed
     case studySessionFinished
+    case reviewAlreadyInProgress
 }

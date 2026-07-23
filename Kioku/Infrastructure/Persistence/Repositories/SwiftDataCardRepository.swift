@@ -19,14 +19,18 @@ final class SwiftDataCardRepository: CardRepository, @unchecked Sendable {
     }
 
     func card(id: UUID) async throws -> Card? {
-        try fetchRecord(id: id).map(CardMapper.toDomain)
+        guard let record = try fetchRecord(id: id) else {
+            return nil
+        }
+
+        return try CardMapper.toDomain(record)
     }
 
     func allCards() async throws -> [Card] {
         let descriptor = FetchDescriptor<CardRecord>()
         let records = try modelContext.fetch(descriptor)
 
-        return records.map(CardMapper.toDomain)
+        return try records.map { try CardMapper.toDomain($0) }
     }
 
     func cards(deckID: UUID) async throws -> [Card] {
@@ -37,7 +41,7 @@ final class SwiftDataCardRepository: CardRepository, @unchecked Sendable {
         )
         let records = try modelContext.fetch(descriptor)
 
-        return records.map(CardMapper.toDomain)
+        return try records.map { try CardMapper.toDomain($0) }
     }
 
     func delete(id: UUID) async throws {

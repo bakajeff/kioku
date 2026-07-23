@@ -1,8 +1,12 @@
 import Foundation
 
 enum CardMapper {
-    static func toDomain(_ record: CardRecord) -> Card {
-        Card(
+    static func toDomain(_ record: CardRecord) throws -> Card {
+        guard let learningState = LearningState(rawValue: record.learningStateRawValue) else {
+            throw PersistenceMappingError.invalidLearningStateRawValue(record.learningStateRawValue)
+        }
+
+        return Card(
             id: record.id,
             deckID: record.deckID,
             front: record.front,
@@ -14,7 +18,7 @@ enum CardMapper {
                 lastReviewDate: record.lastReviewDate,
                 stability: record.stability,
                 difficulty: record.difficulty,
-                learningState: LearningState(rawValue: record.learningStateRawValue) ?? .new,
+                learningState: learningState,
                 learningStep: record.learningStep
             )
         )

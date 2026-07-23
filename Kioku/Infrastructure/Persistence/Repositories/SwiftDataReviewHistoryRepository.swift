@@ -21,7 +21,11 @@ final class SwiftDataReviewHistoryRepository: ReviewHistoryRepository, @unchecke
     }
 
     func review(id: UUID) async throws -> Review? {
-        try fetchRecord(id: id).map(ReviewMapper.toDomain)
+        guard let record = try fetchRecord(id: id) else {
+            return nil
+        }
+
+        return try ReviewMapper.toDomain(record)
     }
 
     func reviews(cardID: UUID) async throws -> [Review] {
@@ -32,7 +36,7 @@ final class SwiftDataReviewHistoryRepository: ReviewHistoryRepository, @unchecke
         )
         let records = try modelContext.fetch(descriptor)
 
-        return records.map(ReviewMapper.toDomain).sortedByReviewChronology()
+        return try records.map { try ReviewMapper.toDomain($0) }.sortedByReviewChronology()
     }
 
     private func fetchRecord(id: UUID) throws -> ReviewRecord? {

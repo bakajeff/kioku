@@ -142,6 +142,33 @@ struct ReviewCardTests {
         }
         #expect(await cardRepository.card(id: card.id) == card)
     }
+
+    @Test func rejectsConcurrentReviewsForSameCard() async throws {
+        let card = makeCard(idValue: 1, deckID: UUID(), front: "Front")
+        let cardRepository = BlockingCardRepository(card: card)
+        let reviewHistoryRepository = InMemoryReviewHistoryRepository()
+        let reviewCard = ReviewCard(
+            cardRepository: cardRepository,
+            reviewHistoryRepository: reviewHistoryRepository,
+            schedulingEngine: RecordingSchedulingEngine(result: SchedulingResult(state: makeSchedulingState())),
+            clock: FixedClock(now: Date(timeIntervalSince1970: 9_000)),
+            uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "00000000-0000-0000-0000-000000000999")!)
+        )
+
+        let firstReviewTask = Task {
+            try await reviewCard(cardID: card.id, rating: .good)
+        }
+        await cardRepository.waitUntilCardLookupStarts()
+
+        await #expect(throws: DomainError.reviewAlreadyInProgress) {
+            try await reviewCard(cardID: card.id, rating: .easy)
+        }
+
+        await cardRepository.finishCardLookup()
+        _ = try await firstReviewTask.value
+
+        #expect(await reviewHistoryRepository.reviews(cardID: card.id).count == 1)
+    }
 }
 
 private struct SchedulingCall: Equatable, Sendable {
@@ -207,4 +234,58 @@ private actor FailingReviewHistoryRepository: ReviewHistoryRepository {
 
 private enum ReviewHistoryFailure: Error {
     case saveFailed
+}
+
+private actor BlockingCardRepository: CardRepository {
+    private var storage: [UUID: Card]
+    private var didStartCardLookup = false
+    private var lookupStartContinuations: [CheckedContinuation<Void, Never>] = []
+    private var lookupFinishContinuation: CheckedContinuation<Void, Never>?
+
+    init(card: Card) {
+        storage = [card.id: card]
+    }
+
+    func save(_ card: Card) {
+        storage[card.id] = card
+    }
+
+    func card(id: UUID) async -> Card? {
+        didStartCardLookup = true
+        lookupStartContinuations.forEach { $0.resume() }
+        lookupStartContinuations.removeAll()
+
+        await withCheckedContinuation { continuation in
+            lookupFinishContinuation = continuation
+        }
+
+        return storage[id]
+    }
+
+    func allCards() -> [Card] {
+        Array(storage.values)
+    }
+
+    func cards(deckID: UUID) -> [Card] {
+        storage.values.filter { $0.deckID == deckID }
+    }
+
+    func delete(id: UUID) {
+        storage[id] = nil
+    }
+
+    func waitUntilCardLookupStarts() async {
+        if didStartCardLookup {
+            return
+        }
+
+        await withCheckedContinuation { continuation in
+            lookupStartContinuations.append(continuation)
+        }
+    }
+
+    func finishCardLookup() {
+        lookupFinishContinuation?.resume()
+        lookupFinishContinuation = nil
+    }
 }

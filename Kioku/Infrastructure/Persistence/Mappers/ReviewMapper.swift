@@ -1,18 +1,28 @@
 import Foundation
 
 enum ReviewMapper {
-    static func toDomain(_ record: ReviewRecord) -> Review {
-        Review(
+    static func toDomain(_ record: ReviewRecord) throws -> Review {
+        guard let rating = ReviewRating(rawValue: record.ratingRawValue) else {
+            throw PersistenceMappingError.invalidReviewRatingRawValue(record.ratingRawValue)
+        }
+        guard let previousLearningState = LearningState(rawValue: record.previousLearningStateRawValue) else {
+            throw PersistenceMappingError.invalidLearningStateRawValue(record.previousLearningStateRawValue)
+        }
+        guard let resultingLearningState = LearningState(rawValue: record.resultingLearningStateRawValue) else {
+            throw PersistenceMappingError.invalidLearningStateRawValue(record.resultingLearningStateRawValue)
+        }
+
+        return Review(
             id: record.id,
             cardID: record.cardID,
             reviewedAt: record.reviewedAt,
-            rating: ReviewRating(rawValue: record.ratingRawValue) ?? .good,
+            rating: rating,
             previousScheduling: SchedulingState(
                 dueDate: record.previousDueDate,
                 lastReviewDate: record.previousLastReviewDate,
                 stability: record.previousStability,
                 difficulty: record.previousDifficulty,
-                learningState: LearningState(rawValue: record.previousLearningStateRawValue) ?? .new,
+                learningState: previousLearningState,
                 learningStep: record.previousLearningStep
             ),
             resultingScheduling: SchedulingState(
@@ -20,7 +30,7 @@ enum ReviewMapper {
                 lastReviewDate: record.resultingLastReviewDate,
                 stability: record.resultingStability,
                 difficulty: record.resultingDifficulty,
-                learningState: LearningState(rawValue: record.resultingLearningStateRawValue) ?? .new,
+                learningState: resultingLearningState,
                 learningStep: record.resultingLearningStep
             )
         )

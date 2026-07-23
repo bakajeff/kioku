@@ -3,8 +3,8 @@ import Testing
 @testable import Kioku
 
 struct ReviewMapperTests {
-    @Test func convertsRecordToDomain() {
-        let review = ReviewMapper.toDomain(makeRecord())
+    @Test func convertsRecordToDomain() throws {
+        let review = try ReviewMapper.toDomain(makeRecord())
 
         #expect(review.id == UUID(uuidString: "00000000-0000-0000-0000-000000000001")!)
         #expect(review.cardID == UUID(uuidString: "00000000-0000-0000-0000-000000000002")!)
@@ -34,7 +34,7 @@ struct ReviewMapperTests {
         expect(record, preservesResultingScheduling: review.resultingScheduling)
     }
 
-    @Test func updatesRecord() {
+    @Test func updatesRecord() throws {
         let record = makeRecord()
         let updatedReview = makeReview(
             idValue: 1,
@@ -47,26 +47,54 @@ struct ReviewMapperTests {
 
         ReviewMapper.update(record, with: updatedReview)
 
-        #expect(ReviewMapper.toDomain(record) == updatedReview)
+        #expect(try ReviewMapper.toDomain(record) == updatedReview)
     }
 
-    private func makeRecord() -> ReviewRecord {
+    @Test func rejectsInvalidRatingRawValue() {
+        let record = makeRecord(ratingRawValue: 999)
+
+        #expect(throws: PersistenceMappingError.invalidReviewRatingRawValue(999)) {
+            try ReviewMapper.toDomain(record)
+        }
+    }
+
+    @Test func rejectsInvalidPreviousLearningStateRawValue() {
+        let record = makeRecord(previousLearningStateRawValue: 998)
+
+        #expect(throws: PersistenceMappingError.invalidLearningStateRawValue(998)) {
+            try ReviewMapper.toDomain(record)
+        }
+    }
+
+    @Test func rejectsInvalidResultingLearningStateRawValue() {
+        let record = makeRecord(resultingLearningStateRawValue: 997)
+
+        #expect(throws: PersistenceMappingError.invalidLearningStateRawValue(997)) {
+            try ReviewMapper.toDomain(record)
+        }
+    }
+
+    private func makeRecord(
+        ratingRawValue: Int = ReviewRating.hard.rawValue,
+        previousLearningStateRawValue: Int = LearningState.learning.rawValue,
+        resultingLearningStateRawValue: Int = LearningState.review.rawValue
+    ) -> ReviewRecord {
         ReviewRecord(
             id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!,
             cardID: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!,
             reviewedAt: Date(timeIntervalSince1970: 7_200),
-            ratingRawValue: ReviewRating.hard.rawValue,
+            ratingRawValue: ratingRawValue,
             previousDueDate: Date(timeIntervalSince1970: 5_400),
             previousLastReviewDate: Date(timeIntervalSince1970: 3_600),
             previousStability: 2.5,
             previousDifficulty: 3.5,
-            previousLearningStateRawValue: LearningState.learning.rawValue,
+            previousLearningStateRawValue: previousLearningStateRawValue,
             previousLearningStep: 1,
             resultingDueDate: Date(timeIntervalSince1970: 86_400),
             resultingLastReviewDate: Date(timeIntervalSince1970: 7_200),
             resultingStability: 4.5,
             resultingDifficulty: 5.5,
-            resultingLearningStateRawValue: LearningState.review.rawValue,
+            resultingLearningStateRawValue: resultingLearningStateRawValue,
             resultingLearningStep: nil
         )
     }

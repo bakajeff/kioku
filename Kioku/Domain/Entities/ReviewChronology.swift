@@ -1,7 +1,7 @@
 import Foundation
 
 extension Sequence where Element == Review {
-    func sortedByReviewChronology() -> [Review] {
+    nonisolated func sortedByReviewChronology() -> [Review] {
         sorted {
             if $0.reviewedAt == $1.reviewedAt {
                 return $0.id.uuidString < $1.id.uuidString

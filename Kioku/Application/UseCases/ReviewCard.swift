@@ -1,11 +1,13 @@
 import Foundation
 
-struct ReviewCard: Sendable {
+@MainActor
+final class ReviewCard: @unchecked Sendable {
     private let cardRepository: any CardRepository
     private let reviewHistoryRepository: any ReviewHistoryRepository
     private let schedulingEngine: any SchedulingEngine
     private let clock: any Clock
     private let uuidGenerator: any UUIDGenerator
+    private var cardIDsBeingReviewed: Set<UUID> = []
 
     init(
         cardRepository: any CardRepository,
@@ -22,6 +24,14 @@ struct ReviewCard: Sendable {
     }
 
     func callAsFunction(cardID: UUID, rating: ReviewRating) async throws -> Card {
+        guard !cardIDsBeingReviewed.contains(cardID) else {
+            throw DomainError.reviewAlreadyInProgress
+        }
+        cardIDsBeingReviewed.insert(cardID)
+        defer {
+            cardIDsBeingReviewed.remove(cardID)
+        }
+
         guard let existingCard = try await cardRepository.card(id: cardID) else {
             throw DomainError.cardNotFound
         }
