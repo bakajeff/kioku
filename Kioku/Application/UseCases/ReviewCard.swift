@@ -1,37 +1,42 @@
 import Foundation
 
-@MainActor
-final class ReviewCard: @unchecked Sendable {
+struct ReviewCard: Sendable {
     private let cardRepository: any CardRepository
     private let reviewHistoryRepository: any ReviewHistoryRepository
     private let schedulingEngine: any SchedulingEngine
     private let clock: any Clock
     private let uuidGenerator: any UUIDGenerator
-    private var cardIDsBeingReviewed: Set<UUID> = []
+    private let inProgressReviews: ReviewInProgressTracker
 
     init(
         cardRepository: any CardRepository,
         reviewHistoryRepository: any ReviewHistoryRepository,
         schedulingEngine: any SchedulingEngine,
         clock: any Clock,
-        uuidGenerator: any UUIDGenerator
+        uuidGenerator: any UUIDGenerator,
+        inProgressReviews: ReviewInProgressTracker = ReviewInProgressTracker()
     ) {
         self.cardRepository = cardRepository
         self.reviewHistoryRepository = reviewHistoryRepository
         self.schedulingEngine = schedulingEngine
         self.clock = clock
         self.uuidGenerator = uuidGenerator
+        self.inProgressReviews = inProgressReviews
     }
 
     func callAsFunction(cardID: UUID, rating: ReviewRating) async throws -> Card {
-        guard !cardIDsBeingReviewed.contains(cardID) else {
-            throw DomainError.reviewAlreadyInProgress
+        try await inProgressReviews.beginReview(cardID: cardID)
+        do {
+            let reviewedCard = try await review(cardID: cardID, rating: rating)
+            await inProgressReviews.finishReview(cardID: cardID)
+            return reviewedCard
+        } catch {
+            await inProgressReviews.finishReview(cardID: cardID)
+            throw error
         }
-        cardIDsBeingReviewed.insert(cardID)
-        defer {
-            cardIDsBeingReviewed.remove(cardID)
-        }
+    }
 
+    private func review(cardID: UUID, rating: ReviewRating) async throws -> Card {
         guard let existingCard = try await cardRepository.card(id: cardID) else {
             throw DomainError.cardNotFound
         }
@@ -69,5 +74,21 @@ final class ReviewCard: @unchecked Sendable {
         }
 
         return updatedCard
+    }
+}
+
+actor ReviewInProgressTracker {
+    private var cardIDsBeingReviewed: Set<UUID> = []
+
+    func beginReview(cardID: UUID) throws {
+        guard !cardIDsBeingReviewed.contains(cardID) else {
+            throw DomainError.reviewAlreadyInProgress
+        }
+
+        cardIDsBeingReviewed.insert(cardID)
+    }
+
+    func finishReview(cardID: UUID) {
+        cardIDsBeingReviewed.remove(cardID)
     }
 }
