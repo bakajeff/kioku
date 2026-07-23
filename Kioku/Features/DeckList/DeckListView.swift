@@ -2,7 +2,7 @@ import SwiftUI
 
 struct DeckListView: View {
     @State var viewModel: DeckListViewModel
-    let makeDeckDetailViewModel: (Deck) -> DeckDetailViewModel
+    let makeDeckDetailView: (Deck) -> DeckDetailView
 
     var body: some View {
         NavigationStack {
@@ -12,7 +12,7 @@ struct DeckListView: View {
                 } else {
                     List(viewModel.decks) { deck in
                         NavigationLink {
-                            DeckDetailView(viewModel: makeDeckDetailViewModel(deck))
+                            makeDeckDetailView(deck)
                         } label: {
                             Text(deck.name)
                         }
@@ -69,19 +69,44 @@ struct DeckListView: View {
     let listDecks = ListDecks(repository: repository)
 
     DeckListView(viewModel: DeckListViewModel(createDeck: createDeck, listDecks: listDecks)) { deck in
-        DeckDetailViewModel(
-            deckID: deck.id,
-            getDeck: GetDeck(repository: repository),
-            createCard: CreateCard(
-                deckRepository: repository,
-                cardRepository: cardRepository,
-                clock: SystemClock(),
-                uuidGenerator: SystemUUIDGenerator()
-            ),
-            listCards: ListCards(deckRepository: repository, cardRepository: cardRepository),
-            updateCard: UpdateCard(repository: cardRepository, clock: SystemClock()),
-            deleteCard: DeleteCard(repository: cardRepository)
+        let clock = SystemClock()
+        let uuidGenerator = SystemUUIDGenerator()
+        let buildStudyQueue = BuildStudyQueue(
+            deckRepository: repository,
+            cardRepository: cardRepository,
+            clock: clock
         )
+        let reviewCard = ReviewCard(
+            cardRepository: cardRepository,
+            reviewHistoryRepository: InMemoryPreviewReviewHistoryRepository(),
+            schedulingEngine: PreviewSchedulingEngine(),
+            clock: clock,
+            uuidGenerator: uuidGenerator
+        )
+
+        return DeckDetailView(
+            viewModel: DeckDetailViewModel(
+                deckID: deck.id,
+                getDeck: GetDeck(repository: repository),
+                createCard: CreateCard(
+                    deckRepository: repository,
+                    cardRepository: cardRepository,
+                    clock: clock,
+                    uuidGenerator: uuidGenerator
+                ),
+                listCards: ListCards(deckRepository: repository, cardRepository: cardRepository),
+                updateCard: UpdateCard(repository: cardRepository, clock: clock),
+                deleteCard: DeleteCard(repository: cardRepository)
+            )
+        ) {
+            StudyViewModel(
+                session: StudySession(
+                    buildStudyQueue: buildStudyQueue,
+                    reviewCard: reviewCard,
+                    deckID: deck.id
+                )
+            )
+        }
     }
 }
 
@@ -122,5 +147,42 @@ private actor InMemoryPreviewCardRepository: CardRepository {
 
     func delete(id: UUID) {
         cards[id] = nil
+    }
+}
+
+private actor InMemoryPreviewReviewHistoryRepository: ReviewHistoryRepository {
+    private var reviews: [UUID: Review] = [:]
+
+    func save(_ review: Review) {
+        reviews[review.id] = review
+    }
+
+    func review(id: UUID) -> Review? {
+        reviews[id]
+    }
+
+    func reviews(cardID: UUID) -> [Review] {
+        reviews.values
+            .filter { $0.cardID == cardID }
+            .sortedByReviewChronology()
+    }
+}
+
+private struct PreviewSchedulingEngine: SchedulingEngine {
+    func schedule(
+        state: SchedulingState,
+        rating: ReviewRating,
+        reviewedAt: Date
+    ) -> SchedulingResult {
+        SchedulingResult(
+            state: SchedulingState(
+                dueDate: reviewedAt.addingTimeInterval(86_400),
+                lastReviewDate: reviewedAt,
+                stability: max(state.stability, 1),
+                difficulty: max(state.difficulty, 1),
+                learningState: .review,
+                learningStep: nil
+            )
+        )
     }
 }

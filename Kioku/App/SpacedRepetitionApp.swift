@@ -19,14 +19,18 @@ struct KiokuApp: App {
                 createDeck: container.createDeck,
                 listDecks: container.listDecks
             )) { deck in
-                DeckDetailViewModel(
-                    deckID: deck.id,
-                    getDeck: container.getDeck,
-                    createCard: container.createCard,
-                    listCards: container.listCards,
-                    updateCard: container.updateCard,
-                    deleteCard: container.deleteCard
-                )
+                DeckDetailView(
+                    viewModel: DeckDetailViewModel(
+                        deckID: deck.id,
+                        getDeck: container.getDeck,
+                        createCard: container.createCard,
+                        listCards: container.listCards,
+                        updateCard: container.updateCard,
+                        deleteCard: container.deleteCard
+                    )
+                ) {
+                    StudyViewModel(session: container.makeStudySession(deckID: deck.id))
+                }
             }
             .modelContainer(container.modelContainer)
         }

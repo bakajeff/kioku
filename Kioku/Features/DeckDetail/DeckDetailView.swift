@@ -3,6 +3,7 @@ import SwiftUI
 struct DeckDetailView: View {
     @State var viewModel: DeckDetailViewModel
     @State private var editorState: CardEditorState?
+    let makeStudyViewModel: () -> StudyViewModel
 
     var body: some View {
         Group {
@@ -39,6 +40,14 @@ struct DeckDetailView: View {
         }
         .navigationTitle(viewModel.deck?.name ?? "Baralho")
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink {
+                    StudyView(viewModel: makeStudyViewModel())
+                } label: {
+                    Label("Estudar", systemImage: "play.fill")
+                }
+                .accessibilityIdentifier("deckDetail.study")
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     editorState = .creating

@@ -1,0 +1,274 @@
+import Foundation
+import Testing
+@testable import Kioku
+
+@MainActor
+struct StudyViewModelTests {
+    @Test func startsSessionWithCurrentCard() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let dependencies = makeDependencies(cards: [card], now: now)
+
+        await dependencies.viewModel.start()
+
+        #expect(dependencies.viewModel.currentCard == card)
+        #expect(dependencies.viewModel.reviewedCount == 0)
+        #expect(dependencies.viewModel.totalCount == 1)
+        #expect(!dependencies.viewModel.isAnswerRevealed)
+        #expect(!dependencies.viewModel.isEmpty)
+        #expect(!dependencies.viewModel.isFinished)
+    }
+
+    @Test func startsEmptySession() async throws {
+        let dependencies = makeDependencies(cards: [])
+
+        await dependencies.viewModel.start()
+
+        #expect(dependencies.viewModel.currentCard == nil)
+        #expect(dependencies.viewModel.reviewedCount == 0)
+        #expect(dependencies.viewModel.totalCount == 0)
+        #expect(dependencies.viewModel.isEmpty)
+        #expect(!dependencies.viewModel.isFinished)
+    }
+
+    @Test func revealsAnswer() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let dependencies = makeDependencies(cards: [card], now: now)
+        await dependencies.viewModel.start()
+
+        dependencies.viewModel.revealAnswer()
+
+        #expect(dependencies.viewModel.isAnswerRevealed)
+    }
+
+    @Test func answersAndAdvancesToNextCard() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let firstCard = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let secondCard = makeDueCard(idValue: 2, deckID: UUID(), now: now)
+        let dependencies = makeDependencies(cards: [firstCard, secondCard], now: now)
+        await dependencies.viewModel.start()
+        dependencies.viewModel.revealAnswer()
+
+        await dependencies.viewModel.answer(.good)
+
+        #expect(dependencies.viewModel.currentCard == secondCard)
+        #expect(dependencies.viewModel.reviewedCount == 1)
+        #expect(dependencies.viewModel.totalCount == 2)
+        #expect(!dependencies.viewModel.isAnswerRevealed)
+        #expect(dependencies.viewModel.errorMessage == nil)
+    }
+
+    @Test func finishesAfterLastAnswer() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let dependencies = makeDependencies(cards: [card], now: now)
+        await dependencies.viewModel.start()
+        dependencies.viewModel.revealAnswer()
+
+        await dependencies.viewModel.answer(.easy)
+
+        #expect(dependencies.viewModel.currentCard == nil)
+        #expect(dependencies.viewModel.reviewedCount == 1)
+        #expect(dependencies.viewModel.totalCount == 1)
+        #expect(dependencies.viewModel.isFinished)
+    }
+
+    @Test func doesNotAnswerBeforeReveal() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let reviewHistoryRepository = CountingReviewHistoryRepository()
+        let dependencies = makeDependencies(
+            cards: [card],
+            now: now,
+            reviewHistoryRepository: reviewHistoryRepository
+        )
+        await dependencies.viewModel.start()
+
+        await dependencies.viewModel.answer(.good)
+
+        #expect(dependencies.viewModel.currentCard == card)
+        #expect(dependencies.viewModel.reviewedCount == 0)
+        #expect(await reviewHistoryRepository.saveCallCount == 0)
+    }
+
+    @Test func blocksDuplicateAnswerWhileReviewing() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let reviewHistoryRepository = BlockingReviewHistoryRepository()
+        let dependencies = makeDependencies(
+            cards: [card],
+            now: now,
+            reviewHistoryRepository: reviewHistoryRepository
+        )
+        await dependencies.viewModel.start()
+        dependencies.viewModel.revealAnswer()
+
+        let answerTask = Task {
+            await dependencies.viewModel.answer(.good)
+        }
+        await reviewHistoryRepository.waitUntilSaveStarts()
+
+        #expect(dependencies.viewModel.isReviewing)
+        await dependencies.viewModel.answer(.easy)
+        #expect(await reviewHistoryRepository.saveCallCount == 1)
+
+        await reviewHistoryRepository.finishSave()
+        await answerTask.value
+    }
+
+    @Test func keepsCurrentCardVisibleWhenReviewFails() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let dependencies = makeDependencies(
+            cards: [card],
+            now: now,
+            schedulingEngine: FailingStudyViewSchedulingEngine()
+        )
+        await dependencies.viewModel.start()
+        dependencies.viewModel.revealAnswer()
+
+        await dependencies.viewModel.answer(.again)
+
+        #expect(dependencies.viewModel.currentCard == card)
+        #expect(dependencies.viewModel.reviewedCount == 0)
+        #expect(dependencies.viewModel.isAnswerRevealed)
+        #expect(dependencies.viewModel.errorMessage == "Nao foi possivel registrar a resposta.")
+        #expect(!dependencies.viewModel.isReviewing)
+    }
+
+    private func makeDependencies(
+        cards: [Card],
+        now: Date = Date(timeIntervalSince1970: 10_000),
+        schedulingEngine: any SchedulingEngine = StudyViewSchedulingEngine(),
+        reviewHistoryRepository: any ReviewHistoryRepository = CountingReviewHistoryRepository()
+    ) -> StudyViewModelDependencies {
+        let cardRepository = InMemoryCardRepository(cards: cards)
+        let deckRepository = InMemoryDeckRepository()
+        let buildStudyQueue = BuildStudyQueue(
+            deckRepository: deckRepository,
+            cardRepository: cardRepository,
+            clock: FixedClock(now: now)
+        )
+        let reviewCard = ReviewCard(
+            cardRepository: cardRepository,
+            reviewHistoryRepository: reviewHistoryRepository,
+            schedulingEngine: schedulingEngine,
+            clock: FixedClock(now: now),
+            uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "00000000-0000-0000-0000-000000000999")!)
+        )
+        let session = StudySession(buildStudyQueue: buildStudyQueue, reviewCard: reviewCard)
+
+        return StudyViewModelDependencies(
+            viewModel: StudyViewModel(session: session)
+        )
+    }
+
+    private func makeDueCard(idValue: Int, deckID: UUID, now: Date) -> Card {
+        makeCard(
+            idValue: idValue,
+            deckID: deckID,
+            front: String(idValue),
+            scheduling: makeSchedulingState(dueDate: now, learningState: .review)
+        )
+    }
+}
+
+private struct StudyViewModelDependencies {
+    let viewModel: StudyViewModel
+}
+
+private actor CountingReviewHistoryRepository: ReviewHistoryRepository {
+    private var storage: [UUID: Review] = [:]
+    private(set) var saveCallCount = 0
+
+    func save(_ review: Review) {
+        saveCallCount += 1
+        storage[review.id] = review
+    }
+
+    func review(id: UUID) -> Review? {
+        storage[id]
+    }
+
+    func reviews(cardID: UUID) -> [Review] {
+        storage.values
+            .filter { $0.cardID == cardID }
+            .sortedByReviewChronology()
+    }
+}
+
+private actor BlockingReviewHistoryRepository: ReviewHistoryRepository {
+    private var storage: [UUID: Review] = [:]
+    private(set) var saveCallCount = 0
+    private var didStartSave = false
+    private var startContinuations: [CheckedContinuation<Void, Never>] = []
+    private var finishContinuation: CheckedContinuation<Void, Never>?
+
+    func save(_ review: Review) async {
+        saveCallCount += 1
+        didStartSave = true
+        startContinuations.forEach { $0.resume() }
+        startContinuations.removeAll()
+
+        await withCheckedContinuation { continuation in
+            finishContinuation = continuation
+        }
+        storage[review.id] = review
+    }
+
+    func review(id: UUID) -> Review? {
+        storage[id]
+    }
+
+    func reviews(cardID: UUID) -> [Review] {
+        storage.values
+            .filter { $0.cardID == cardID }
+            .sortedByReviewChronology()
+    }
+
+    func waitUntilSaveStarts() async {
+        if didStartSave {
+            return
+        }
+
+        await withCheckedContinuation { continuation in
+            startContinuations.append(continuation)
+        }
+    }
+
+    func finishSave() {
+        finishContinuation?.resume()
+        finishContinuation = nil
+    }
+}
+
+private struct StudyViewSchedulingEngine: SchedulingEngine {
+    func schedule(
+        state: SchedulingState,
+        rating: ReviewRating,
+        reviewedAt: Date
+    ) -> SchedulingResult {
+        SchedulingResult(
+            state: makeSchedulingState(
+                dueDate: Date(timeIntervalSince1970: 20_000),
+                lastReviewDate: reviewedAt,
+                learningState: .review
+            )
+        )
+    }
+}
+
+private struct FailingStudyViewSchedulingEngine: SchedulingEngine {
+    func schedule(
+        state: SchedulingState,
+        rating: ReviewRating,
+        reviewedAt: Date
+    ) throws -> SchedulingResult {
+        throw StudyViewSchedulingFailure.failed
+    }
+}
+
+private enum StudyViewSchedulingFailure: Error {
+    case failed
+}
