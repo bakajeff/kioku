@@ -4,6 +4,7 @@ struct DeckDetailView: View {
     @State var viewModel: DeckDetailViewModel
     @State private var editorState: CardEditorState?
     let makeStudyViewModel: () -> StudyViewModel
+    let makeCardDetailsViewModel: (Card) -> CardDetailsViewModel
 
     var body: some View {
         Group {
@@ -12,8 +13,8 @@ struct DeckDetailView: View {
             } else {
                 List {
                     ForEach(viewModel.cards) { card in
-                        Button {
-                            editorState = .editing(card)
+                        NavigationLink {
+                            CardDetailsView(viewModel: makeCardDetailsViewModel(card))
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(card.front)
@@ -25,7 +26,14 @@ struct DeckDetailView: View {
                                 }
                             }
                         }
-                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("deckDetail.card.\(card.id.uuidString)")
+                        .swipeActions {
+                            Button {
+                                editorState = .editing(card)
+                            } label: {
+                                Label("Editar", systemImage: "pencil")
+                            }
+                        }
                     }
                     .onDelete { offsets in
                         let cardsToDelete = offsets.map { viewModel.cards[$0] }

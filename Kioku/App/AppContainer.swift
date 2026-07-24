@@ -13,6 +13,7 @@ final class AppContainer {
     let listCards: ListCards
     let updateCard: UpdateCard
     let deleteCard: DeleteCard
+    let getCardDetails: GetCardDetails
     let reviewCard: ReviewCard
     let buildStudyQueue: BuildStudyQueue
 
@@ -58,6 +59,12 @@ final class AppContainer {
         listCards = ListCards(deckRepository: deckRepository, cardRepository: cardRepository)
         updateCard = UpdateCard(repository: cardRepository, clock: clock)
         deleteCard = DeleteCard(repository: cardRepository)
+        getCardDetails = GetCardDetails(
+            deckRepository: deckRepository,
+            cardRepository: cardRepository,
+            reviewHistoryRepository: reviewHistoryRepository,
+            clock: clock
+        )
         reviewCard = ReviewCard(
             cardRepository: cardRepository,
             reviewHistoryRepository: reviewHistoryRepository,

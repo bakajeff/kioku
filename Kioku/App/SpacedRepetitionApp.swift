@@ -32,6 +32,11 @@ struct KiokuApp: App {
                     )
                 ) {
                     StudyViewModel(session: container.makeStudySession(deckID: deck.id))
+                } makeCardDetailsViewModel: { card in
+                    CardDetailsViewModel(
+                        cardID: card.id,
+                        getCardDetails: container.getCardDetails
+                    )
                 }
             }
             .modelContainer(container.modelContainer)

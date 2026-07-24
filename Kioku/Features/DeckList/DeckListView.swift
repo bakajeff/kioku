@@ -180,6 +180,16 @@ struct DeckListView: View {
                     deckID: deck.id
                 )
             )
+        } makeCardDetailsViewModel: { card in
+            CardDetailsViewModel(
+                cardID: card.id,
+                getCardDetails: GetCardDetails(
+                    deckRepository: repository,
+                    cardRepository: cardRepository,
+                    reviewHistoryRepository: InMemoryPreviewReviewHistoryRepository(),
+                    clock: clock
+                )
+            )
         }
     }
 }
