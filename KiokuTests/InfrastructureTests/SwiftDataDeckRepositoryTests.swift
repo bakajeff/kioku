@@ -68,6 +68,34 @@ struct SwiftDataDeckRepositoryTests {
         #expect(deck == nil)
     }
 
+    @Test func deletesDeckAndDependentCardsAndReviews() async throws {
+        let context = try makeModelContext()
+        let deckRepository = SwiftDataDeckRepository(modelContext: context)
+        let cardRepository = SwiftDataCardRepository(modelContext: context)
+        let reviewHistoryRepository = SwiftDataReviewHistoryRepository(modelContext: context)
+        let deck = makeDeck(idValue: 1, name: "Japanese")
+        let otherDeck = makeDeck(idValue: 2, name: "Spanish")
+        let card = makeCard(idValue: 1, deckID: deck.id, front: "Question")
+        let otherCard = makeCard(idValue: 2, deckID: otherDeck.id, front: "Other")
+        let review = makeReview(idValue: 1, cardID: card.id)
+        let otherReview = makeReview(idValue: 2, cardID: otherCard.id)
+        try await deckRepository.save(deck)
+        try await deckRepository.save(otherDeck)
+        try await cardRepository.save(card)
+        try await cardRepository.save(otherCard)
+        try await reviewHistoryRepository.save(review)
+        try await reviewHistoryRepository.save(otherReview)
+
+        try await deckRepository.delete(id: deck.id)
+
+        #expect(try await deckRepository.deck(id: deck.id) == nil)
+        #expect(try await cardRepository.card(id: card.id) == nil)
+        #expect(try await reviewHistoryRepository.review(id: review.id) == nil)
+        #expect(try await deckRepository.deck(id: otherDeck.id) == otherDeck)
+        #expect(try await cardRepository.card(id: otherCard.id) == otherCard)
+        #expect(try await reviewHistoryRepository.review(id: otherReview.id) == otherReview)
+    }
+
     private func makeModelContext() throws -> ModelContext {
         let container = try ModelContainerFactory.make(isStoredInMemoryOnly: true)
         return ModelContext(container)

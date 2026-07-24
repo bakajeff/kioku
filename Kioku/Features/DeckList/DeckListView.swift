@@ -3,6 +3,8 @@ import SwiftUI
 struct DeckListView: View {
     @State var viewModel: DeckListViewModel
     let makeDeckDetailView: (Deck) -> DeckDetailView
+    @State private var deckBeingRenamed: Deck?
+    @State private var renameDraft = ""
 
     var body: some View {
         NavigationStack {
@@ -15,6 +17,20 @@ struct DeckListView: View {
                             makeDeckDetailView(deck)
                         } label: {
                             Text(deck.name)
+                        }
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                viewModel.requestDeleteDeck(deck)
+                            } label: {
+                                Label("Excluir", systemImage: "trash")
+                            }
+
+                            Button {
+                                deckBeingRenamed = deck
+                                renameDraft = deck.name
+                            } label: {
+                                Label("Renomear", systemImage: "pencil")
+                            }
                         }
                     }
                 }
@@ -29,6 +45,7 @@ struct DeckListView: View {
                     } label: {
                         Label("Criar baralho", systemImage: "plus")
                     }
+                    .disabled(viewModel.isLoading)
                 }
             }
             .overlay {
@@ -51,6 +68,56 @@ struct DeckListView: View {
             } message: {
                 Text(viewModel.errorMessage ?? "")
             }
+            .alert(
+                "Renomear baralho",
+                isPresented: Binding(
+                    get: { deckBeingRenamed != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            deckBeingRenamed = nil
+                        }
+                    }
+                )
+            ) {
+                TextField("Nome", text: $renameDraft)
+                Button("Salvar") {
+                    guard let deck = deckBeingRenamed else {
+                        return
+                    }
+
+                    Task {
+                        if await viewModel.renameDeck(deck, name: renameDraft) {
+                            deckBeingRenamed = nil
+                        }
+                    }
+                }
+                Button("Cancelar", role: .cancel) {
+                    deckBeingRenamed = nil
+                }
+            }
+            .confirmationDialog(
+                "Excluir baralho?",
+                isPresented: Binding(
+                    get: { viewModel.deckPendingDeletion != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            viewModel.cancelDeleteDeck()
+                        }
+                    }
+                ),
+                presenting: viewModel.deckPendingDeletion
+            ) { deck in
+                Button("Excluir", role: .destructive) {
+                    Task {
+                        await viewModel.confirmDeleteDeck(deck)
+                    }
+                }
+                Button("Cancelar", role: .cancel) {
+                    viewModel.cancelDeleteDeck()
+                }
+            } message: { deck in
+                Text("Todos os cartoes e historico de revisao de \(deck.name) serao excluidos.")
+            }
             .task {
                 await viewModel.loadDecks()
             }
@@ -67,8 +134,15 @@ struct DeckListView: View {
         uuidGenerator: SystemUUIDGenerator()
     )
     let listDecks = ListDecks(repository: repository)
+    let updateDeck = UpdateDeck(repository: repository, clock: SystemClock())
+    let deleteDeck = DeleteDeck(repository: repository)
 
-    DeckListView(viewModel: DeckListViewModel(createDeck: createDeck, listDecks: listDecks)) { deck in
+    DeckListView(viewModel: DeckListViewModel(
+        createDeck: createDeck,
+        listDecks: listDecks,
+        updateDeck: updateDeck,
+        deleteDeck: deleteDeck
+    )) { deck in
         let clock = SystemClock()
         let uuidGenerator = SystemUUIDGenerator()
         let buildStudyQueue = BuildStudyQueue(
@@ -123,6 +197,10 @@ private actor InMemoryPreviewDeckRepository: DeckRepository {
 
     func allDecks() -> [Deck] {
         Array(decks.values)
+    }
+
+    func delete(id: UUID) {
+        decks[id] = nil
     }
 }
 

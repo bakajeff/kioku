@@ -17,7 +17,9 @@ struct KiokuApp: App {
         WindowGroup {
             DeckListView(viewModel: DeckListViewModel(
                 createDeck: container.createDeck,
-                listDecks: container.listDecks
+                listDecks: container.listDecks,
+                updateDeck: container.updateDeck,
+                deleteDeck: container.deleteDeck
             )) { deck in
                 DeckDetailView(
                     viewModel: DeckDetailViewModel(

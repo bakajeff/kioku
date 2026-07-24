@@ -7,6 +7,8 @@ final class AppContainer {
     let createDeck: CreateDeck
     let getDeck: GetDeck
     let listDecks: ListDecks
+    let updateDeck: UpdateDeck
+    let deleteDeck: DeleteDeck
     let createCard: CreateCard
     let listCards: ListCards
     let updateCard: UpdateCard
@@ -45,6 +47,8 @@ final class AppContainer {
         )
         getDeck = GetDeck(repository: deckRepository)
         listDecks = ListDecks(repository: deckRepository)
+        updateDeck = UpdateDeck(repository: deckRepository, clock: clock)
+        deleteDeck = DeleteDeck(repository: deckRepository)
         createCard = CreateCard(
             deckRepository: deckRepository,
             cardRepository: cardRepository,

@@ -4,7 +4,7 @@ import Foundation
 actor InMemoryReviewHistoryRepository: ReviewHistoryRepository {
     private var storage: [UUID: Review]
 
-    @MainActor init(reviews: [Review] = []) {
+    init(reviews: [Review] = []) {
         storage = Dictionary(uniqueKeysWithValues: reviews.map { ($0.id, $0) })
     }
 
@@ -24,5 +24,9 @@ actor InMemoryReviewHistoryRepository: ReviewHistoryRepository {
 
     func allReviews() -> [Review] {
         storage.values.sortedByReviewChronology()
+    }
+
+    func deleteReviews(cardID: UUID) {
+        storage = storage.filter { $0.value.cardID != cardID }
     }
 }
