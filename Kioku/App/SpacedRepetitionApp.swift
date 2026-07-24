@@ -31,7 +31,7 @@ struct KiokuApp: App {
                         deleteCard: container.deleteCard
                     )
                 ) {
-                    StudyViewModel(session: container.makeStudySession(deckID: deck.id))
+                    container.makeStudyViewModel(deckID: deck.id)
                 } makeCardDetailsViewModel: { card in
                     CardDetailsViewModel(
                         cardID: card.id,

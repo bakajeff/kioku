@@ -21,6 +21,7 @@ final class AppContainer {
     private let cardRepository: SwiftDataCardRepository
     private let reviewHistoryRepository: SwiftDataReviewHistoryRepository
     private let schedulingEngine: FSRSSchedulingEngine
+    private let speechSynthesizer: AppleSpeechSynthesizer
     private let clock: SystemClock
     private let uuidGenerator: SystemUUIDGenerator
 
@@ -32,6 +33,7 @@ final class AppContainer {
         let cardRepository = SwiftDataCardRepository(modelContext: modelContext)
         let reviewHistoryRepository = SwiftDataReviewHistoryRepository(modelContext: modelContext)
         let schedulingEngine = FSRSSchedulingEngine(configuration: try SchedulerConfiguration())
+        let speechSynthesizer = AppleSpeechSynthesizer()
         let clock = SystemClock()
         let uuidGenerator = SystemUUIDGenerator()
 
@@ -39,6 +41,7 @@ final class AppContainer {
         self.cardRepository = cardRepository
         self.reviewHistoryRepository = reviewHistoryRepository
         self.schedulingEngine = schedulingEngine
+        self.speechSynthesizer = speechSynthesizer
         self.clock = clock
         self.uuidGenerator = uuidGenerator
         createDeck = CreateDeck(
@@ -84,6 +87,13 @@ final class AppContainer {
             buildStudyQueue: buildStudyQueue,
             reviewCard: reviewCard,
             deckID: deckID
+        )
+    }
+
+    func makeStudyViewModel(deckID: UUID? = nil) -> StudyViewModel {
+        StudyViewModel(
+            session: makeStudySession(deckID: deckID),
+            speechSynthesizer: speechSynthesizer
         )
     }
 

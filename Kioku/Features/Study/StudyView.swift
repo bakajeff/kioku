@@ -37,6 +37,9 @@ struct StudyView: View {
         .task {
             await viewModel.start()
         }
+        .onDisappear {
+            viewModel.stopSpeaking()
+        }
     }
 
     private func studyContent(_ card: Card) -> some View {
@@ -47,9 +50,22 @@ struct StudyView: View {
                 .accessibilityIdentifier("study.progress")
 
             VStack(alignment: .leading, spacing: 16) {
-                Text("Frente")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                HStack {
+                    Text("Frente")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button {
+                        viewModel.speakCurrentCardFront()
+                    } label: {
+                        Label("Ouvir frente", systemImage: "speaker.wave.2")
+                            .labelStyle(.iconOnly)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Ouvir frente do cartao")
+                    .accessibilityHint("Reproduz a frente do cartao atual")
+                    .accessibilityIdentifier("study.speakFront")
+                }
                 Text(card.front)
                     .font(.title2)
                     .fontWeight(.semibold)

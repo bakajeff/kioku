@@ -137,12 +137,124 @@ struct StudyViewModelTests {
         #expect(!dependencies.viewModel.isReviewing)
     }
 
+    @Test func requestsFrontSpeechForCurrentCard() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let speechSynthesizer = SpySpeechSynthesizer()
+        let dependencies = makeDependencies(
+            cards: [card],
+            now: now,
+            speechSynthesizer: speechSynthesizer
+        )
+        await dependencies.viewModel.start()
+
+        dependencies.viewModel.speakCurrentCardFront()
+
+        #expect(speechSynthesizer.spokenTexts == [card.front])
+    }
+
+    @Test func allowsRepeatingFrontSpeech() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let speechSynthesizer = SpySpeechSynthesizer()
+        let dependencies = makeDependencies(
+            cards: [card],
+            now: now,
+            speechSynthesizer: speechSynthesizer
+        )
+        await dependencies.viewModel.start()
+
+        dependencies.viewModel.speakCurrentCardFront()
+        dependencies.viewModel.speakCurrentCardFront()
+
+        #expect(speechSynthesizer.spokenTexts == [card.front, card.front])
+    }
+
+    @Test func doesNotRequestSpeechWithoutCurrentCard() async throws {
+        let speechSynthesizer = SpySpeechSynthesizer()
+        let dependencies = makeDependencies(cards: [], speechSynthesizer: speechSynthesizer)
+        await dependencies.viewModel.start()
+
+        dependencies.viewModel.speakCurrentCardFront()
+
+        #expect(speechSynthesizer.spokenTexts.isEmpty)
+    }
+
+    @Test func stopsSpeechWhenAdvancingToNextCard() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let firstCard = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let secondCard = makeDueCard(idValue: 2, deckID: UUID(), now: now)
+        let speechSynthesizer = SpySpeechSynthesizer()
+        let dependencies = makeDependencies(
+            cards: [firstCard, secondCard],
+            now: now,
+            speechSynthesizer: speechSynthesizer
+        )
+        await dependencies.viewModel.start()
+        speechSynthesizer.reset()
+        dependencies.viewModel.revealAnswer()
+
+        await dependencies.viewModel.answer(.good)
+
+        #expect(dependencies.viewModel.currentCard == secondCard)
+        #expect(speechSynthesizer.stopCallCount == 1)
+    }
+
+    @Test func stopsSpeechWhenSessionFinishes() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let speechSynthesizer = SpySpeechSynthesizer()
+        let dependencies = makeDependencies(
+            cards: [card],
+            now: now,
+            speechSynthesizer: speechSynthesizer
+        )
+        await dependencies.viewModel.start()
+        speechSynthesizer.reset()
+        dependencies.viewModel.revealAnswer()
+
+        await dependencies.viewModel.answer(.easy)
+
+        #expect(dependencies.viewModel.isFinished)
+        #expect(speechSynthesizer.stopCallCount == 1)
+    }
+
+    @Test func stopSpeakingStopsSpeech() async throws {
+        let speechSynthesizer = SpySpeechSynthesizer()
+        let dependencies = makeDependencies(cards: [], speechSynthesizer: speechSynthesizer)
+
+        dependencies.viewModel.stopSpeaking()
+
+        #expect(speechSynthesizer.stopCallCount == 1)
+    }
+
+    @Test func speechFailureDoesNotChangeStudyFlow() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let speechSynthesizer = FailingSpeechSynthesizer()
+        let dependencies = makeDependencies(
+            cards: [card],
+            now: now,
+            speechSynthesizer: speechSynthesizer
+        )
+        await dependencies.viewModel.start()
+
+        dependencies.viewModel.speakCurrentCardFront()
+
+        #expect(dependencies.viewModel.currentCard == card)
+        #expect(dependencies.viewModel.reviewedCount == 0)
+        #expect(dependencies.viewModel.errorMessage == nil)
+        #expect(speechSynthesizer.stopCallCount == 2)
+    }
+
     private func makeDependencies(
         cards: [Card],
         now: Date = Date(timeIntervalSince1970: 10_000),
         schedulingEngine: any SchedulingEngine = StudyViewSchedulingEngine(),
-        reviewHistoryRepository: any ReviewHistoryRepository = CountingReviewHistoryRepository()
+        reviewHistoryRepository: any ReviewHistoryRepository = CountingReviewHistoryRepository(),
+        speechSynthesizer: (any SpeechSynthesizer)? = nil
     ) -> StudyViewModelDependencies {
+        let speechSynthesizer = speechSynthesizer ?? SpySpeechSynthesizer()
         let cardRepository = InMemoryCardRepository(cards: cards)
         let deckRepository = InMemoryDeckRepository()
         let buildStudyQueue = BuildStudyQueue(
@@ -160,7 +272,7 @@ struct StudyViewModelTests {
         let session = StudySession(buildStudyQueue: buildStudyQueue, reviewCard: reviewCard)
 
         return StudyViewModelDependencies(
-            viewModel: StudyViewModel(session: session)
+            viewModel: StudyViewModel(session: session, speechSynthesizer: speechSynthesizer)
         )
     }
 
@@ -270,5 +382,41 @@ private struct FailingStudyViewSchedulingEngine: SchedulingEngine {
 }
 
 private enum StudyViewSchedulingFailure: Error {
+    case failed
+}
+
+@MainActor
+private final class SpySpeechSynthesizer: SpeechSynthesizer {
+    private(set) var spokenTexts: [String] = []
+    private(set) var stopCallCount = 0
+
+    func speak(_ text: String) {
+        spokenTexts.append(text)
+    }
+
+    func stop() {
+        stopCallCount += 1
+    }
+
+    func reset() {
+        spokenTexts.removeAll()
+        stopCallCount = 0
+    }
+}
+
+@MainActor
+private final class FailingSpeechSynthesizer: SpeechSynthesizer {
+    private(set) var stopCallCount = 0
+
+    func speak(_ text: String) throws {
+        throw SpeechFailure.failed
+    }
+
+    func stop() {
+        stopCallCount += 1
+    }
+}
+
+private enum SpeechFailure: Error {
     case failed
 }

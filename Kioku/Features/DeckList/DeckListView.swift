@@ -178,7 +178,8 @@ struct DeckListView: View {
                     buildStudyQueue: buildStudyQueue,
                     reviewCard: reviewCard,
                     deckID: deck.id
-                )
+                ),
+                speechSynthesizer: PreviewSpeechSynthesizer()
             )
         } makeCardDetailsViewModel: { card in
             CardDetailsViewModel(
@@ -273,4 +274,11 @@ private struct PreviewSchedulingEngine: SchedulingEngine {
             )
         )
     }
+}
+
+@MainActor
+private final class PreviewSpeechSynthesizer: SpeechSynthesizer {
+    func speak(_ text: String) {}
+
+    func stop() {}
 }
