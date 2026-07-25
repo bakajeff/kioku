@@ -149,25 +149,53 @@ struct DeckListView: View {
     private func deckRow(_ deck: Deck) -> some View {
         let summary = viewModel.summary(for: deck)
 
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(deck.name)
-                .font(.headline)
-                .foregroundStyle(.primary)
-                .lineLimit(2)
+        return HStack(spacing: 12) {
+            Image(systemName: "rectangle.stack.fill")
+                .font(.title3)
+                .foregroundStyle(.tint)
+                .frame(width: 28)
+                .accessibilityHidden(true)
 
-            HStack(spacing: 12) {
-                Label(cardCountText(summary.totalCards), systemImage: "rectangle.stack")
-                Label(studyCountText(summary.cardsAvailableToStudy), systemImage: studyCountIcon(summary.cardsAvailableToStudy))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(deck.name)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+
+                Text(summaryText(summary))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .labelStyle(.titleAndIcon)
+
+            Spacer(minLength: 12)
+
+            statusIndicator(for: summary)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             "\(deck.name), \(cardCountAccessibilityText(summary.totalCards)), \(studyCountAccessibilityText(summary.cardsAvailableToStudy))"
         )
+    }
+
+    @ViewBuilder
+    private func statusIndicator(for summary: DeckListItemSummary) -> some View {
+        if summary.cardsAvailableToStudy == 0 {
+            Image(systemName: "checkmark.circle")
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        } else {
+            Text("\(summary.cardsAvailableToStudy)")
+                .font(.headline)
+                .foregroundStyle(.tint)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func summaryText(_ summary: DeckListItemSummary) -> String {
+        "\(cardCountText(summary.totalCards)) - \(studyCountText(summary.cardsAvailableToStudy))"
     }
 
     private func cardCountText(_ count: Int) -> String {
@@ -176,10 +204,6 @@ struct DeckListView: View {
 
     private func studyCountText(_ count: Int) -> String {
         count == 0 ? "Tudo em dia" : "\(count) para estudar"
-    }
-
-    private func studyCountIcon(_ count: Int) -> String {
-        count == 0 ? "checkmark.circle" : "play.circle"
     }
 
     private func cardCountAccessibilityText(_ count: Int) -> String {
