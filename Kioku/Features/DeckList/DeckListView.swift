@@ -10,32 +10,54 @@ struct DeckListView: View {
         NavigationStack {
             Group {
                 if viewModel.decks.isEmpty {
-                    ContentUnavailableView("Nenhum baralho", systemImage: "rectangle.stack")
-                } else {
-                    List(viewModel.decks) { deck in
-                        NavigationLink {
-                            makeDeckDetailView(deck)
+                    ContentUnavailableView {
+                        Label("Nenhum baralho", systemImage: "rectangle.stack")
+                    } description: {
+                        Text("Crie um baralho para começar a estudar.")
+                    } actions: {
+                        Button {
+                            Task {
+                                await viewModel.createSampleDeck()
+                            }
                         } label: {
-                            Text(deck.name)
+                            Label("Criar baralho", systemImage: "plus")
                         }
-                        .swipeActions {
-                            Button(role: .destructive) {
-                                viewModel.requestDeleteDeck(deck)
-                            } label: {
-                                Label("Excluir", systemImage: "trash")
-                            }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(viewModel.isLoading)
+                    }
+                    .accessibilityIdentifier("deckList.empty")
+                } else {
+                    List {
+                        Section {
+                            ForEach(viewModel.decks) { deck in
+                                NavigationLink {
+                                    makeDeckDetailView(deck)
+                                } label: {
+                                    deckRow(deck)
+                                }
+                                .swipeActions {
+                                    Button {
+                                        deckBeingRenamed = deck
+                                        renameDraft = deck.name
+                                    } label: {
+                                        Label("Renomear", systemImage: "pencil")
+                                    }
 
-                            Button {
-                                deckBeingRenamed = deck
-                                renameDraft = deck.name
-                            } label: {
-                                Label("Renomear", systemImage: "pencil")
+                                    Button(role: .destructive) {
+                                        viewModel.requestDeleteDeck(deck)
+                                    } label: {
+                                        Label("Excluir", systemImage: "trash")
+                                    }
+                                }
                             }
+                        } header: {
+                            Text("Baralhos")
                         }
                     }
                 }
             }
-            .navigationTitle("Baralhos")
+            .navigationTitle("Estudar")
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -123,6 +145,50 @@ struct DeckListView: View {
             }
         }
     }
+
+    private func deckRow(_ deck: Deck) -> some View {
+        let summary = viewModel.summary(for: deck)
+
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(deck.name)
+                .font(.headline)
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+
+            HStack(spacing: 12) {
+                Label(cardCountText(summary.totalCards), systemImage: "rectangle.stack")
+                Label(studyCountText(summary.cardsAvailableToStudy), systemImage: studyCountIcon(summary.cardsAvailableToStudy))
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .labelStyle(.titleAndIcon)
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            "\(deck.name), \(cardCountAccessibilityText(summary.totalCards)), \(studyCountAccessibilityText(summary.cardsAvailableToStudy))"
+        )
+    }
+
+    private func cardCountText(_ count: Int) -> String {
+        count == 1 ? "1 cartao" : "\(count) cartoes"
+    }
+
+    private func studyCountText(_ count: Int) -> String {
+        count == 0 ? "Tudo em dia" : "\(count) para estudar"
+    }
+
+    private func studyCountIcon(_ count: Int) -> String {
+        count == 0 ? "checkmark.circle" : "play.circle"
+    }
+
+    private func cardCountAccessibilityText(_ count: Int) -> String {
+        count == 1 ? "1 cartao" : "\(count) cartoes"
+    }
+
+    private func studyCountAccessibilityText(_ count: Int) -> String {
+        count == 0 ? "nenhum cartao disponivel para estudo" : "\(count) cartoes disponiveis para estudo"
+    }
 }
 
 #Preview {
@@ -140,6 +206,12 @@ struct DeckListView: View {
     DeckListView(viewModel: DeckListViewModel(
         createDeck: createDeck,
         listDecks: listDecks,
+        listCards: ListCards(deckRepository: repository, cardRepository: cardRepository),
+        buildStudyQueue: BuildStudyQueue(
+            deckRepository: repository,
+            cardRepository: cardRepository,
+            clock: SystemClock()
+        ),
         updateDeck: updateDeck,
         deleteDeck: deleteDeck
     )) { deck in

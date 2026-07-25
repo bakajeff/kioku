@@ -18,6 +18,8 @@ struct KiokuApp: App {
             DeckListView(viewModel: DeckListViewModel(
                 createDeck: container.createDeck,
                 listDecks: container.listDecks,
+                listCards: container.listCards,
+                buildStudyQueue: container.buildStudyQueue,
                 updateDeck: container.updateDeck,
                 deleteDeck: container.deleteDeck
             )) { deck in
