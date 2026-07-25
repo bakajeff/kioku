@@ -8,11 +8,13 @@ final class DeckDetailViewModel {
     private let getDeck: GetDeck
     private let createCardUseCase: CreateCard
     private let listCardsUseCase: ListCards
+    private let buildStudyQueue: BuildStudyQueue
     private let updateCardUseCase: UpdateCard
     private let deleteCardUseCase: DeleteCard
 
     private(set) var deck: Deck?
     private(set) var cards: [Card] = []
+    private(set) var summary = DeckDetailSummary(totalCards: 0, cardsAvailableToStudy: 0)
     var errorMessage: String?
     private(set) var isLoading = false
 
@@ -21,6 +23,7 @@ final class DeckDetailViewModel {
         getDeck: GetDeck,
         createCard: CreateCard,
         listCards: ListCards,
+        buildStudyQueue: BuildStudyQueue,
         updateCard: UpdateCard,
         deleteCard: DeleteCard
     ) {
@@ -28,6 +31,7 @@ final class DeckDetailViewModel {
         self.getDeck = getDeck
         createCardUseCase = createCard
         listCardsUseCase = listCards
+        self.buildStudyQueue = buildStudyQueue
         updateCardUseCase = updateCard
         deleteCardUseCase = deleteCard
     }
@@ -39,6 +43,11 @@ final class DeckDetailViewModel {
         do {
             deck = try await getDeck(id: deckID)
             cards = try await listCardsUseCase(deckID: deckID)
+            let studyQueue = try await buildStudyQueue(deckID: deckID)
+            summary = DeckDetailSummary(
+                totalCards: cards.count,
+                cardsAvailableToStudy: studyQueue.count
+            )
             errorMessage = nil
         } catch DomainError.deckNotFound {
             errorMessage = "Baralho nao encontrado."
@@ -89,4 +98,9 @@ final class DeckDetailViewModel {
             errorMessage = "Nao foi possivel excluir o cartao."
         }
     }
+}
+
+struct DeckDetailSummary: Equatable, Sendable {
+    let totalCards: Int
+    let cardsAvailableToStudy: Int
 }

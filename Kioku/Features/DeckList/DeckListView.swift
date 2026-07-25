@@ -241,6 +241,7 @@ struct DeckListView: View {
                     uuidGenerator: uuidGenerator
                 ),
                 listCards: ListCards(deckRepository: repository, cardRepository: cardRepository),
+                buildStudyQueue: buildStudyQueue,
                 updateCard: UpdateCard(repository: cardRepository, clock: clock),
                 deleteCard: DeleteCard(repository: cardRepository)
             )

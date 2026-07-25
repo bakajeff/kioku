@@ -29,6 +29,7 @@ struct KiokuApp: App {
                         getDeck: container.getDeck,
                         createCard: container.createCard,
                         listCards: container.listCards,
+                        buildStudyQueue: container.buildStudyQueue,
                         updateCard: container.updateCard,
                         deleteCard: container.deleteCard
                     )
