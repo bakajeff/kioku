@@ -3,6 +3,7 @@ import SwiftUI
 struct DeckListView: View {
     @State var viewModel: DeckListViewModel
     let makeDeckDetailView: (Deck) -> DeckDetailView
+    @State private var isCreatingDeck = false
     @State private var deckBeingRenamed: Deck?
     @State private var renameDraft = ""
 
@@ -16,9 +17,7 @@ struct DeckListView: View {
                         Text("Crie um baralho para começar a estudar.")
                     } actions: {
                         Button {
-                            Task {
-                                await viewModel.createSampleDeck()
-                            }
+                            isCreatingDeck = true
                         } label: {
                             Label("Criar baralho", systemImage: "plus")
                         }
@@ -61,9 +60,7 @@ struct DeckListView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        Task {
-                            await viewModel.createSampleDeck()
-                        }
+                        isCreatingDeck = true
                     } label: {
                         Label("Criar baralho", systemImage: "plus")
                     }
@@ -74,6 +71,13 @@ struct DeckListView: View {
                 if viewModel.isLoading {
                     ProgressView()
                 }
+            }
+            .sheet(isPresented: $isCreatingDeck) {
+                DeckEditorView(title: "Novo baralho", name: "") { name in
+                    await viewModel.createDeck(named: name)
+                }
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
             }
             .alert(
                 "Erro",
@@ -212,6 +216,69 @@ struct DeckListView: View {
 
     private func studyCountAccessibilityText(_ count: Int) -> String {
         count == 0 ? "nenhum cartao disponivel para estudo" : "\(count) cartoes disponiveis para estudo"
+    }
+}
+
+private struct DeckEditorView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    let title: String
+    @State private var name: String
+    let save: (String) async -> Bool
+
+    init(title: String, name: String, save: @escaping (String) async -> Bool) {
+        self.title = title
+        _name = State(initialValue: name)
+        self.save = save
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Nome", text: $name)
+                    .textInputAutocapitalization(.sentences)
+                    .submitLabel(.done)
+                    .onSubmit {
+                        Task {
+                            await saveAndDismiss()
+                        }
+                    }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color(uiColor: .systemGroupedBackground))
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label("Cancelar", systemImage: "xmark")
+                            .labelStyle(.iconOnly)
+                    }
+                    .foregroundStyle(.secondary)
+                }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        Task {
+                            await saveAndDismiss()
+                        }
+                    } label: {
+                        Label("Salvar", systemImage: "checkmark")
+                            .labelStyle(.iconOnly)
+                    }
+                    .foregroundStyle(.tint)
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+
+    private func saveAndDismiss() async {
+        if await save(name) {
+            dismiss()
+        }
     }
 }
 

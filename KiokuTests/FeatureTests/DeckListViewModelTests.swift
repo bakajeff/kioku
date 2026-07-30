@@ -47,13 +47,28 @@ struct DeckListViewModelTests {
     @Test func createDeckRefreshesSummaries() async throws {
         let dependencies = makeDependencies(decks: [])
 
-        await dependencies.viewModel.createSampleDeck()
+        let didCreate = await dependencies.viewModel.createDeck(named: "Japanese")
 
         let deck = try #require(dependencies.viewModel.decks.first)
+        #expect(didCreate)
+        #expect(deck.name == "Japanese")
         #expect(dependencies.viewModel.summary(for: deck) == DeckListItemSummary(
             totalCards: 0,
             cardsAvailableToStudy: 0
         ))
+        #expect(dependencies.viewModel.errorMessage == nil)
+        #expect(!dependencies.viewModel.isLoading)
+    }
+
+    @Test func createDeckReportsValidationFailure() async throws {
+        let dependencies = makeDependencies(decks: [])
+
+        let didCreate = await dependencies.viewModel.createDeck(named: "  ")
+
+        #expect(!didCreate)
+        #expect(dependencies.viewModel.decks.isEmpty)
+        #expect(dependencies.viewModel.errorMessage == "Informe um nome para o baralho.")
+        #expect(!dependencies.viewModel.isLoading)
     }
 
     @Test func renameDeckRefreshesList() async throws {

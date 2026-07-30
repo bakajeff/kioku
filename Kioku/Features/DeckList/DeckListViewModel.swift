@@ -4,7 +4,7 @@ import Observation
 @MainActor
 @Observable
 final class DeckListViewModel {
-    private let createDeck: CreateDeck
+    private let createDeckUseCase: CreateDeck
     private let listDecks: ListDecks
     private let listCards: ListCards
     private let buildStudyQueue: BuildStudyQueue
@@ -25,7 +25,7 @@ final class DeckListViewModel {
         updateDeck: UpdateDeck,
         deleteDeck: DeleteDeck
     ) {
-        self.createDeck = createDeck
+        self.createDeckUseCase = createDeck
         self.listDecks = listDecks
         self.listCards = listCards
         self.buildStudyQueue = buildStudyQueue
@@ -53,23 +53,26 @@ final class DeckListViewModel {
         }
     }
 
-    func createSampleDeck() async {
+    func createDeck(named name: String) async -> Bool {
         guard !isLoading else {
-            return
+            return false
         }
 
         isLoading = true
         defer { isLoading = false }
 
         do {
-            _ = try await createDeck(name: "Novo baralho")
+            _ = try await createDeckUseCase(name: name)
             try await refreshDecks()
             errorMessage = nil
+            return true
         } catch DomainError.emptyDeckName {
             errorMessage = "Informe um nome para o baralho."
         } catch {
             errorMessage = "Nao foi possivel criar o baralho."
         }
+
+        return false
     }
 
     func renameDeck(_ deck: Deck, name: String) async -> Bool {
