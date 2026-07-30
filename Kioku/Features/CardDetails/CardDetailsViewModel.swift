@@ -43,3 +43,22 @@ final class CardDetailsViewModel {
         }
     }
 }
+
+#if DEBUG
+extension CardDetailsViewModel {
+    static func preview(
+        details: CardDetails? = nil,
+        isLoading: Bool = false,
+        errorMessage: String? = nil
+    ) -> CardDetailsViewModel {
+        let previewDetails = details ?? PreviewFixtures.shortCardDetails
+        let viewModel = PreviewUseCaseFactory().makeCardDetailsViewModel(
+            cardID: previewDetails.id
+        )
+        viewModel.details = previewDetails
+        viewModel.isLoading = isLoading
+        viewModel.errorMessage = errorMessage
+        return viewModel
+    }
+}
+#endif

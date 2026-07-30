@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CardDetailsView: View {
     @State var viewModel: CardDetailsViewModel
+    var loadsOnAppear = true
 
     var body: some View {
         Group {
@@ -32,6 +33,10 @@ struct CardDetailsView: View {
             Text(viewModel.errorMessage ?? "")
         }
         .task {
+            guard loadsOnAppear else {
+                return
+            }
+
             await viewModel.load()
         }
     }
@@ -151,6 +156,51 @@ struct CardDetailsView: View {
 
         let days = hours / 24
         return "\(days)d"
+    }
+}
+
+#Preview("Card Detail - With History") {
+    NavigationStack {
+        CardDetailsView(
+            viewModel: .preview(details: PreviewFixtures.shortCardDetails),
+            loadsOnAppear: false
+        )
+    }
+}
+
+#Preview("Card Detail - No History") {
+    NavigationStack {
+        CardDetailsView(
+            viewModel: .preview(details: PreviewFixtures.learningCardDetails),
+            loadsOnAppear: false
+        )
+    }
+}
+
+#Preview("Card Detail - Long Content") {
+    NavigationStack {
+        CardDetailsView(
+            viewModel: .preview(details: PreviewFixtures.longCardDetails),
+            loadsOnAppear: false
+        )
+    }
+}
+
+#Preview("Card Detail - Loading") {
+    NavigationStack {
+        CardDetailsView(
+            viewModel: .preview(isLoading: true),
+            loadsOnAppear: false
+        )
+    }
+}
+
+#Preview("Card Detail - Error") {
+    NavigationStack {
+        CardDetailsView(
+            viewModel: .preview(errorMessage: "Nao foi possivel carregar os detalhes do cartao."),
+            loadsOnAppear: false
+        )
     }
 }
 

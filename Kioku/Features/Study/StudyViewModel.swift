@@ -97,3 +97,27 @@ final class StudyViewModel {
         }
     }
 }
+
+#if DEBUG
+extension StudyViewModel {
+    static func preview(
+        currentCard: Card? = nil,
+        reviewedCount: Int = 0,
+        totalCount: Int = 1,
+        isAnswerRevealed: Bool = false,
+        isLoading: Bool = false,
+        isReviewing: Bool = false,
+        errorMessage: String? = nil
+    ) -> StudyViewModel {
+        let viewModel = PreviewUseCaseFactory().makeStudyViewModel(deckID: currentCard?.deckID)
+        viewModel.currentCard = currentCard
+        viewModel.reviewedCount = reviewedCount
+        viewModel.totalCount = totalCount
+        viewModel.isAnswerRevealed = isAnswerRevealed
+        viewModel.isLoading = isLoading
+        viewModel.isReviewing = isReviewing
+        viewModel.errorMessage = errorMessage
+        return viewModel
+    }
+}
+#endif

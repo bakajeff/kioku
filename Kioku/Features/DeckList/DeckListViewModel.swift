@@ -154,3 +154,24 @@ struct DeckListItemSummary: Equatable, Sendable {
     let totalCards: Int
     let cardsAvailableToStudy: Int
 }
+
+#if DEBUG
+extension DeckListViewModel {
+    static func preview(
+        decks: [Deck]? = nil,
+        summaries: [UUID: DeckListItemSummary]? = nil,
+        isLoading: Bool = false,
+        errorMessage: String? = nil
+    ) -> DeckListViewModel {
+        let previewDecks = decks ?? PreviewFixtures.decks
+        let viewModel = PreviewUseCaseFactory(decks: previewDecks).makeDeckListViewModel()
+        viewModel.decks = previewDecks
+        viewModel.summaries = summaries ?? Dictionary(
+            uniqueKeysWithValues: previewDecks.map { ($0.id, PreviewFixtures.summary(for: $0)) }
+        )
+        viewModel.isLoading = isLoading
+        viewModel.errorMessage = errorMessage
+        return viewModel
+    }
+}
+#endif

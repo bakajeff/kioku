@@ -2,6 +2,7 @@ import SwiftUI
 
 struct StudyView: View {
     @State var viewModel: StudyViewModel
+    var startsOnAppear = true
 
     var body: some View {
         Group {
@@ -32,6 +33,10 @@ struct StudyView: View {
             Text(viewModel.errorMessage ?? "")
         }
         .task {
+            guard startsOnAppear else {
+                return
+            }
+
             await viewModel.start()
         }
         .onDisappear {
@@ -251,5 +256,81 @@ struct StudyView: View {
         let totalCount = viewModel.totalCount
         let cardText = totalCount == 1 ? "1 cartao revisado." : "\(totalCount) cartoes revisados."
         return "\(cardText) Bom trabalho."
+    }
+}
+
+#Preview("Study - Question Hidden") {
+    NavigationStack {
+        StudyView(
+            viewModel: .preview(currentCard: PreviewFixtures.shortCard, totalCount: 3),
+            startsOnAppear: false
+        )
+    }
+}
+
+#Preview("Study - Answer Revealed") {
+    NavigationStack {
+        StudyView(
+            viewModel: .preview(
+                currentCard: PreviewFixtures.shortCard,
+                reviewedCount: 1,
+                totalCount: 3,
+                isAnswerRevealed: true
+            ),
+            startsOnAppear: false
+        )
+    }
+}
+
+#Preview("Study - Long Content") {
+    NavigationStack {
+        StudyView(
+            viewModel: .preview(
+                currentCard: PreviewFixtures.longCard,
+                totalCount: 2,
+                isAnswerRevealed: true
+            ),
+            startsOnAppear: false
+        )
+    }
+}
+
+#Preview("Study - Loading") {
+    NavigationStack {
+        StudyView(
+            viewModel: .preview(isLoading: true),
+            startsOnAppear: false
+        )
+    }
+}
+
+#Preview("Study - Empty") {
+    NavigationStack {
+        StudyView(
+            viewModel: .preview(currentCard: nil, totalCount: 0),
+            startsOnAppear: false
+        )
+    }
+}
+
+#Preview("Study - Error") {
+    NavigationStack {
+        StudyView(
+            viewModel: .preview(
+                currentCard: PreviewFixtures.shortCard,
+                totalCount: 1,
+                errorMessage: "Nao foi possivel iniciar a sessao."
+            ),
+            startsOnAppear: false
+        )
+    }
+}
+
+#Preview("Study - Completed Session") {
+    NavigationStack {
+        StudyView(
+            viewModel: .preview(currentCard: nil, reviewedCount: 3, totalCount: 3),
+            startsOnAppear: false
+        )
     }
 }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DeckDetailView: View {
     @State var viewModel: DeckDetailViewModel
+    var loadsOnAppear = true
     @State private var editorState: CardEditorState?
     let makeStudyViewModel: () -> StudyViewModel
     let makeCardDetailsViewModel: (Card) -> CardDetailsViewModel
@@ -66,6 +67,10 @@ struct DeckDetailView: View {
             }
         }
         .task {
+            guard loadsOnAppear else {
+                return
+            }
+
             await viewModel.load()
         }
     }
@@ -173,6 +178,88 @@ struct DeckDetailView: View {
     private func studyCountText(_ count: Int) -> String {
         count == 0 ? "Tudo em dia" : "\(count) para estudar"
     }
+}
+
+#Preview("Deck Detail - Cards Due") {
+    NavigationStack {
+        DeckDetailView(
+            viewModel: .preview(),
+            loadsOnAppear: false,
+            makeStudyViewModel: { .preview(currentCard: PreviewFixtures.shortCard, totalCount: 2) },
+            makeCardDetailsViewModel: { card in
+                PreviewUseCaseFactory().makeCardDetailsViewModel(cardID: card.id)
+            }
+        )
+    }
+}
+
+#Preview("Deck Detail - Empty") {
+    NavigationStack {
+        DeckDetailView(
+            viewModel: .preview(deck: PreviewFixtures.emptyDeck, cards: []),
+            loadsOnAppear: false,
+            makeStudyViewModel: { .preview(currentCard: nil, totalCount: 0) },
+            makeCardDetailsViewModel: { card in
+                PreviewUseCaseFactory().makeCardDetailsViewModel(cardID: card.id)
+            }
+        )
+    }
+}
+
+#Preview("Deck Detail - No Cards Due") {
+    NavigationStack {
+        DeckDetailView(
+            viewModel: .preview(deck: PreviewFixtures.languageDeck, cards: [PreviewFixtures.futureCard]),
+            loadsOnAppear: false,
+            makeStudyViewModel: { .preview(currentCard: nil, totalCount: 0) },
+            makeCardDetailsViewModel: { card in
+                PreviewUseCaseFactory().makeCardDetailsViewModel(cardID: card.id)
+            }
+        )
+    }
+}
+
+#Preview("Deck Detail - Long Content") {
+    NavigationStack {
+        DeckDetailView(
+            viewModel: .preview(
+                deck: PreviewFixtures.longNamedDeck,
+                cards: [PreviewFixtures.longCard, PreviewFixtures.specialCharactersCard]
+            ),
+            loadsOnAppear: false,
+            makeStudyViewModel: { .preview(currentCard: PreviewFixtures.longCard, totalCount: 2) },
+            makeCardDetailsViewModel: { card in
+                PreviewUseCaseFactory().makeCardDetailsViewModel(cardID: card.id)
+            }
+        )
+    }
+}
+
+#Preview("Deck Detail - Error") {
+    NavigationStack {
+        DeckDetailView(
+            viewModel: .preview(errorMessage: "Nao foi possivel carregar os cartoes."),
+            loadsOnAppear: false,
+            makeStudyViewModel: { .preview(currentCard: PreviewFixtures.shortCard, totalCount: 2) },
+            makeCardDetailsViewModel: { card in
+                PreviewUseCaseFactory().makeCardDetailsViewModel(cardID: card.id)
+            }
+        )
+    }
+}
+
+#Preview("Card Editor - Create Empty") {
+    CardEditorView(title: "Novo cartao", front: "", back: "") { _, _ in true }
+        .presentationDetents([.medium])
+}
+
+#Preview("Card Editor - Edit Long Content") {
+    CardEditorView(
+        title: "Editar cartao",
+        front: PreviewFixtures.longCard.front,
+        back: PreviewFixtures.longCard.back
+    ) { _, _ in true }
+    .presentationDetents([.medium])
 }
 
 private enum CardEditorState: Identifiable {

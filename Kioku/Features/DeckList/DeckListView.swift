@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DeckListView: View {
     @State var viewModel: DeckListViewModel
+    var loadsOnAppear = true
     let makeDeckDetailView: (Deck) -> DeckDetailView
     @State private var isCreatingDeck = false
     @State private var deckBeingRenamed: Deck?
@@ -78,8 +79,7 @@ struct DeckListView: View {
                 DeckEditorView(title: "Novo baralho", name: "") { name in
                     await viewModel.createDeck(named: name)
                 }
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
+                .presentationDetents([.large])
             }
             .alert(
                 "Erro",
@@ -147,6 +147,10 @@ struct DeckListView: View {
                 Text("Todos os cartoes e historico de revisao de \(deck.name) serao excluidos.")
             }
             .task {
+                guard loadsOnAppear else {
+                    return
+                }
+
                 await viewModel.loadDecks()
             }
         }
@@ -284,167 +288,53 @@ private struct DeckEditorView: View {
     }
 }
 
-#Preview {
-    let repository = InMemoryPreviewDeckRepository()
-    let cardRepository = InMemoryPreviewCardRepository()
-    let createDeck = CreateDeck(
-        repository: repository,
-        clock: SystemClock(),
-        uuidGenerator: SystemUUIDGenerator()
-    )
-    let listDecks = ListDecks(repository: repository)
-    let updateDeck = UpdateDeck(repository: repository, clock: SystemClock())
-    let deleteDeck = DeleteDeck(repository: repository)
-
-    DeckListView(viewModel: DeckListViewModel(
-        createDeck: createDeck,
-        listDecks: listDecks,
-        listCards: ListCards(deckRepository: repository, cardRepository: cardRepository),
-        buildStudyQueue: BuildStudyQueue(
-            deckRepository: repository,
-            cardRepository: cardRepository,
-            clock: SystemClock()
+#if DEBUG
+private func previewDeckDetailView(for deck: Deck) -> DeckDetailView {
+    let factory = PreviewUseCaseFactory()
+    return DeckDetailView(
+        viewModel: .preview(
+            deck: deck,
+            cards: PreviewFixtures.cards.filter { $0.deckID == deck.id }
         ),
-        updateDeck: updateDeck,
-        deleteDeck: deleteDeck
-    )) { deck in
-        let clock = SystemClock()
-        let uuidGenerator = SystemUUIDGenerator()
-        let buildStudyQueue = BuildStudyQueue(
-            deckRepository: repository,
-            cardRepository: cardRepository,
-            clock: clock
-        )
-        let reviewCard = ReviewCard(
-            cardRepository: cardRepository,
-            reviewHistoryRepository: InMemoryPreviewReviewHistoryRepository(),
-            schedulingEngine: PreviewSchedulingEngine(),
-            clock: clock,
-            uuidGenerator: uuidGenerator
-        )
-
-        return DeckDetailView(
-            viewModel: DeckDetailViewModel(
-                deckID: deck.id,
-                getDeck: GetDeck(repository: repository),
-                createCard: CreateCard(
-                    deckRepository: repository,
-                    cardRepository: cardRepository,
-                    clock: clock,
-                    uuidGenerator: uuidGenerator
-                ),
-                listCards: ListCards(deckRepository: repository, cardRepository: cardRepository),
-                buildStudyQueue: buildStudyQueue,
-                updateCard: UpdateCard(repository: cardRepository, clock: clock),
-                deleteCard: DeleteCard(repository: cardRepository)
-            )
-        ) {
-            StudyViewModel(
-                session: StudySession(
-                    buildStudyQueue: buildStudyQueue,
-                    reviewCard: reviewCard,
-                    deckID: deck.id
-                ),
-                speechSynthesizer: PreviewSpeechSynthesizer()
-            )
-        } makeCardDetailsViewModel: { card in
-            CardDetailsViewModel(
-                cardID: card.id,
-                getCardDetails: GetCardDetails(
-                    deckRepository: repository,
-                    cardRepository: cardRepository,
-                    reviewHistoryRepository: InMemoryPreviewReviewHistoryRepository(),
-                    clock: clock
-                )
-            )
+        loadsOnAppear: false,
+        makeStudyViewModel: { .preview(currentCard: PreviewFixtures.shortCard, totalCount: 2) },
+        makeCardDetailsViewModel: { card in
+            factory.makeCardDetailsViewModel(cardID: card.id)
         }
+    )
+}
+#endif
+
+#Preview("Deck List - With Decks") {
+    DeckListView(viewModel: .preview(), loadsOnAppear: false) { deck in
+        previewDeckDetailView(for: deck)
     }
 }
 
-private actor InMemoryPreviewDeckRepository: DeckRepository {
-    private var decks: [UUID: Deck] = [:]
-
-    func save(_ deck: Deck) {
-        decks[deck.id] = deck
-    }
-
-    func deck(id: UUID) -> Deck? {
-        decks[id]
-    }
-
-    func allDecks() -> [Deck] {
-        Array(decks.values)
-    }
-
-    func delete(id: UUID) {
-        decks[id] = nil
+#Preview("Deck List - Empty") {
+    DeckListView(viewModel: .preview(decks: []), loadsOnAppear: false) { deck in
+        previewDeckDetailView(for: deck)
     }
 }
 
-private actor InMemoryPreviewCardRepository: CardRepository {
-    private var cards: [UUID: Card] = [:]
-
-    func save(_ card: Card) {
-        cards[card.id] = card
-    }
-
-    func card(id: UUID) -> Card? {
-        cards[id]
-    }
-
-    func allCards() -> [Card] {
-        Array(cards.values)
-    }
-
-    func cards(deckID: UUID) -> [Card] {
-        cards.values.filter { $0.deckID == deckID }
-    }
-
-    func delete(id: UUID) {
-        cards[id] = nil
+#Preview("Deck List - Many Decks") {
+    DeckListView(viewModel: .preview(decks: PreviewFixtures.manyDecks), loadsOnAppear: false) { deck in
+        previewDeckDetailView(for: deck)
     }
 }
 
-private actor InMemoryPreviewReviewHistoryRepository: ReviewHistoryRepository {
-    private var reviews: [UUID: Review] = [:]
-
-    func save(_ review: Review) {
-        reviews[review.id] = review
-    }
-
-    func review(id: UUID) -> Review? {
-        reviews[id]
-    }
-
-    func reviews(cardID: UUID) -> [Review] {
-        reviews.values
-            .filter { $0.cardID == cardID }
-            .sortedByReviewChronology()
+#Preview("Deck List - Loading") {
+    DeckListView(viewModel: .preview(isLoading: true), loadsOnAppear: false) { deck in
+        previewDeckDetailView(for: deck)
     }
 }
 
-private struct PreviewSchedulingEngine: SchedulingEngine {
-    func schedule(
-        state: SchedulingState,
-        rating: ReviewRating,
-        reviewedAt: Date
-    ) -> SchedulingResult {
-        SchedulingResult(
-            state: SchedulingState(
-                dueDate: reviewedAt.addingTimeInterval(86_400),
-                lastReviewDate: reviewedAt,
-                stability: max(state.stability, 1),
-                difficulty: max(state.difficulty, 1),
-                learningState: .review,
-                learningStep: nil
-            )
-        )
+#Preview("Deck List - Error") {
+    DeckListView(
+        viewModel: .preview(errorMessage: "Nao foi possivel carregar os baralhos."),
+        loadsOnAppear: false
+    ) { deck in
+        previewDeckDetailView(for: deck)
     }
 }
 
-@MainActor
-private final class PreviewSpeechSynthesizer: SpeechSynthesizer {
-    func speak(_ text: String) {}
-
-    func stop() {}
-}
