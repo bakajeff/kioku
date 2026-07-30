@@ -123,7 +123,7 @@ struct DeckListView: View {
                     deckBeingRenamed = nil
                 }
             }
-            .confirmationDialog(
+            .alert(
                 "Excluir baralho?",
                 isPresented: Binding(
                     get: { viewModel.deckPendingDeletion != nil },
