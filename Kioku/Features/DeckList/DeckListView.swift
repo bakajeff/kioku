@@ -35,17 +35,19 @@ struct DeckListView: View {
                                     deckRow(deck)
                                 }
                                 .swipeActions {
+                                    Button(role: .destructive) {
+                                        viewModel.requestDeleteDeck(deck)
+                                    } label: {
+                                        Label("Excluir", systemImage: "trash")
+                                            .labelStyle(.iconOnly)
+                                    }
+
                                     Button {
                                         deckBeingRenamed = deck
                                         renameDraft = deck.name
                                     } label: {
                                         Label("Renomear", systemImage: "pencil")
-                                    }
-
-                                    Button(role: .destructive) {
-                                        viewModel.requestDeleteDeck(deck)
-                                    } label: {
-                                        Label("Excluir", systemImage: "trash")
+                                            .labelStyle(.iconOnly)
                                     }
                                 }
                             }
