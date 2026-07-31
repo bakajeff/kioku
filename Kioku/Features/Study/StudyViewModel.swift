@@ -37,9 +37,9 @@ final class StudyViewModel {
             isAnswerRevealed = false
             errorMessage = nil
         } catch DomainError.deckNotFound {
-            errorMessage = "Baralho nao encontrado."
+            errorMessage = "Deck not found."
         } catch {
-            errorMessage = "Nao foi possivel iniciar a sessao."
+            errorMessage = "Unable to start study session."
         }
     }
 
@@ -76,9 +76,9 @@ final class StudyViewModel {
             isAnswerRevealed = false
             errorMessage = nil
         } catch DomainError.studySessionFinished {
-            errorMessage = "A sessao ja terminou."
+            errorMessage = "The study session has already ended."
         } catch {
-            errorMessage = "Nao foi possivel registrar a resposta."
+            errorMessage = "Unable to save your review."
         }
     }
 

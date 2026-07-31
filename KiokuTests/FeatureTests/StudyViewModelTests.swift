@@ -133,7 +133,7 @@ struct StudyViewModelTests {
         #expect(dependencies.viewModel.currentCard == card)
         #expect(dependencies.viewModel.reviewedCount == 0)
         #expect(dependencies.viewModel.isAnswerRevealed)
-        #expect(dependencies.viewModel.errorMessage == "Nao foi possivel registrar a resposta.")
+        #expect(dependencies.viewModel.errorMessage == "Unable to save your review.")
         #expect(!dependencies.viewModel.isReviewing)
     }
 

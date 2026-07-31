@@ -67,7 +67,7 @@ struct DeckListViewModelTests {
 
         #expect(!didCreate)
         #expect(dependencies.viewModel.decks.isEmpty)
-        #expect(dependencies.viewModel.errorMessage == "Informe um nome para o baralho.")
+        #expect(dependencies.viewModel.errorMessage == "Enter a deck name.")
         #expect(!dependencies.viewModel.isLoading)
     }
 
@@ -105,7 +105,7 @@ struct DeckListViewModelTests {
 
         #expect(!didRename)
         #expect(dependencies.viewModel.decks == [deck])
-        #expect(dependencies.viewModel.errorMessage == "Informe um nome para o baralho.")
+        #expect(dependencies.viewModel.errorMessage == "Enter a deck name.")
         #expect(!dependencies.viewModel.isLoading)
     }
 

@@ -50,9 +50,9 @@ final class DeckDetailViewModel {
             )
             errorMessage = nil
         } catch DomainError.deckNotFound {
-            errorMessage = "Baralho nao encontrado."
+            errorMessage = "Deck not found."
         } catch {
-            errorMessage = "Nao foi possivel carregar os cartoes."
+            errorMessage = "Unable to load cards."
         }
     }
 
@@ -62,11 +62,11 @@ final class DeckDetailViewModel {
             await load()
             return true
         } catch DomainError.emptyCardFront {
-            errorMessage = "Informe a frente do cartao."
+            errorMessage = "Enter the card front."
         } catch DomainError.deckNotFound {
-            errorMessage = "Baralho nao encontrado."
+            errorMessage = "Deck not found."
         } catch {
-            errorMessage = "Nao foi possivel criar o cartao."
+            errorMessage = "Unable to create card."
         }
 
         return false
@@ -78,11 +78,11 @@ final class DeckDetailViewModel {
             await load()
             return true
         } catch DomainError.emptyCardFront {
-            errorMessage = "Informe a frente do cartao."
+            errorMessage = "Enter the card front."
         } catch DomainError.cardNotFound {
-            errorMessage = "Cartao nao encontrado."
+            errorMessage = "Card not found."
         } catch {
-            errorMessage = "Nao foi possivel atualizar o cartao."
+            errorMessage = "Unable to update card."
         }
 
         return false
@@ -93,9 +93,9 @@ final class DeckDetailViewModel {
             try await deleteCardUseCase(id: card.id)
             await load()
         } catch DomainError.cardNotFound {
-            errorMessage = "Cartao nao encontrado."
+            errorMessage = "Card not found."
         } catch {
-            errorMessage = "Nao foi possivel excluir o cartao."
+            errorMessage = "Unable to delete card."
         }
     }
 }

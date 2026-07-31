@@ -21,14 +21,14 @@ struct DeckDetailView: View {
                 }
             }
         }
-        .navigationTitle(viewModel.deck?.name ?? "Baralho")
+        .navigationTitle(viewModel.deck?.name ?? String(localized: "Deck"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     editorState = .creating
                 } label: {
-                    Label("Criar cartao", systemImage: "plus")
+                    Label("Add Card", systemImage: "plus")
                 }
             }
         }
@@ -38,7 +38,7 @@ struct DeckDetailView: View {
             }
         }
         .alert(
-            "Erro",
+            "Error",
             isPresented: Binding(
                 get: { viewModel.errorMessage != nil },
                 set: { isPresented in
@@ -50,7 +50,7 @@ struct DeckDetailView: View {
         ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(viewModel.errorMessage ?? "")
+            Text(LocalizedStringKey(viewModel.errorMessage ?? ""))
         }
         .sheet(item: $editorState) { state in
             CardEditorView(
@@ -81,26 +81,26 @@ struct DeckDetailView: View {
                 Text(cardCountText(viewModel.summary.totalCards))
                     .foregroundStyle(.secondary)
             } label: {
-                Label("Cartoes", systemImage: "rectangle.stack")
+                Label("Cards", systemImage: "rectangle.stack")
             }
 
             LabeledContent {
                 Text(studyCountText(viewModel.summary.cardsAvailableToStudy))
                     .foregroundStyle(.secondary)
             } label: {
-                Label("Para estudar", systemImage: studyCountIcon)
+                Label("To Study", systemImage: studyCountIcon)
             }
 
             if viewModel.summary.cardsAvailableToStudy > 0 {
                 NavigationLink {
                     StudyView(viewModel: makeStudyViewModel())
                 } label: {
-                    Label("Estudar agora", systemImage: "play.fill")
+                    Label("Study Now", systemImage: "play.fill")
                         .font(.headline)
                         .foregroundStyle(.tint)
                 }
                 .accessibilityIdentifier("deckDetail.study")
-                .accessibilityHint("Inicia uma sessao de estudo para este baralho")
+                .accessibilityHint("Starts a study session for this deck")
             }
         }
     }
@@ -108,14 +108,14 @@ struct DeckDetailView: View {
     private var emptyCardsSection: some View {
         Section {
             ContentUnavailableView {
-                Label("Nenhum cartao", systemImage: "rectangle.stack.badge.plus")
+                Label("No Cards", systemImage: "rectangle.stack.badge.plus")
             } description: {
-                Text("Use o botao adicionar para criar o primeiro cartao.")
+                Text("Use the add button to create your first card.")
             }
             .frame(maxWidth: .infinity, minHeight: 220)
             .accessibilityIdentifier("deckDetail.empty")
         } footer: {
-            Text("Depois de criar cartoes, eles aparecerao aqui.")
+            Text("After you create cards, they will appear here.")
         }
     }
 
@@ -132,7 +132,7 @@ struct DeckDetailView: View {
                     Button {
                         editorState = .editing(card)
                     } label: {
-                        Label("Editar", systemImage: "pencil")
+                        Label("Edit", systemImage: "pencil")
                     }
                 }
             }
@@ -145,7 +145,7 @@ struct DeckDetailView: View {
                 }
             }
         } header: {
-            Text("Cartoes")
+            Text("Cards")
         }
     }
 
@@ -172,11 +172,13 @@ struct DeckDetailView: View {
     }
 
     private func cardCountText(_ count: Int) -> String {
-        count == 1 ? "1 cartao" : "\(count) cartoes"
+        String(localized: "\(count) cards", comment: "Number of cards in a deck.")
     }
 
     private func studyCountText(_ count: Int) -> String {
-        count == 0 ? "Tudo em dia" : "\(count) para estudar"
+        count == 0
+            ? String(localized: "All caught up", comment: "No cards are due for study.")
+            : String(localized: "\(count) to study", comment: "Number of cards due for study.")
     }
 }
 
@@ -238,7 +240,7 @@ struct DeckDetailView: View {
 #Preview("Deck Detail - Error") {
     NavigationStack {
         DeckDetailView(
-            viewModel: .preview(errorMessage: "Nao foi possivel carregar os cartoes."),
+            viewModel: .preview(errorMessage: "Unable to load cards."),
             loadsOnAppear: false,
             makeStudyViewModel: { .preview(currentCard: PreviewFixtures.shortCard, totalCount: 2) },
             makeCardDetailsViewModel: { card in
@@ -249,13 +251,13 @@ struct DeckDetailView: View {
 }
 
 #Preview("Card Editor - Create Empty") {
-    CardEditorView(title: "Novo cartao", front: "", back: "") { _, _ in true }
+    CardEditorView(title: "New Card", front: "", back: "") { _, _ in true }
         .presentationDetents([.medium])
 }
 
 #Preview("Card Editor - Edit Long Content") {
     CardEditorView(
-        title: "Editar cartao",
+        title: "Edit Card",
         front: PreviewFixtures.longCard.front,
         back: PreviewFixtures.longCard.back
     ) { _, _ in true }
@@ -284,12 +286,12 @@ private enum CardEditorState: Identifiable {
         }
     }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .creating:
-            "Novo cartao"
+            "New Card"
         case .editing:
-            "Editar cartao"
+            "Edit Card"
         }
     }
 }

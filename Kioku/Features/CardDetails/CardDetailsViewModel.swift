@@ -33,13 +33,13 @@ final class CardDetailsViewModel {
             errorMessage = nil
         } catch DomainError.cardNotFound {
             details = nil
-            errorMessage = "Cartao nao encontrado."
+            errorMessage = "Card not found."
         } catch DomainError.deckNotFound {
             details = nil
-            errorMessage = "Baralho nao encontrado."
+            errorMessage = "Deck not found."
         } catch {
             details = nil
-            errorMessage = "Nao foi possivel carregar os detalhes do cartao."
+            errorMessage = "Unable to load card details."
         }
     }
 }

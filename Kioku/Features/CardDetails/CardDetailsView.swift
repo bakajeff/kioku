@@ -12,13 +12,13 @@ struct CardDetailsView: View {
             } else if let details = viewModel.details {
                 detailsContent(details)
             } else {
-                ContentUnavailableView("Detalhes indisponiveis", systemImage: "doc.text.magnifyingglass")
+                ContentUnavailableView("Details Unavailable", systemImage: "doc.text.magnifyingglass")
                     .accessibilityIdentifier("cardDetails.unavailable")
             }
         }
-        .navigationTitle("Detalhes")
+        .navigationTitle("Details")
         .alert(
-            "Erro",
+            "Error",
             isPresented: Binding(
                 get: { viewModel.errorMessage != nil },
                 set: { isPresented in
@@ -30,7 +30,7 @@ struct CardDetailsView: View {
         ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(viewModel.errorMessage ?? "")
+            Text(LocalizedStringKey(viewModel.errorMessage ?? ""))
         }
         .task {
             guard loadsOnAppear else {
@@ -44,43 +44,45 @@ struct CardDetailsView: View {
     private func detailsContent(_ details: CardDetails) -> some View {
         List {
             Section("Card") {
-                LabeledContent("Frente", value: details.front)
+                LabeledContent("Front", value: details.front)
                     .accessibilityIdentifier("cardDetails.front")
-                LabeledContent("Verso", value: details.back.isEmpty ? "Sem verso" : details.back)
+                LabeledContent("Back", value: details.back.isEmpty ? String(localized: "No back") : details.back)
                     .accessibilityIdentifier("cardDetails.back")
-                LabeledContent("Baralho", value: details.deckName)
+                LabeledContent("Deck", value: details.deckName)
                 LabeledContent("ID", value: details.id.uuidString)
                     .font(.caption)
-                LabeledContent("Criado") {
+                LabeledContent("Created") {
                     Text(details.createdAt, format: .dateTime.day().month().year().hour().minute())
                 }
-                LabeledContent("Atualizado") {
+                LabeledContent("Last Modified") {
                     Text(details.updatedAt, format: .dateTime.day().month().year().hour().minute())
                 }
             }
 
             Section("Scheduling") {
-                LabeledContent("Estado", value: details.scheduling.learningState.displayName)
+                LabeledContent("State") {
+                    Text(details.scheduling.learningState.localizedTitle)
+                }
                     .accessibilityIdentifier("cardDetails.scheduling.state")
-                LabeledContent("Proxima revisao") {
+                LabeledContent("Next Review") {
                     Text(details.scheduling.dueDate, format: .dateTime.day().month().year().hour().minute())
                 }
-                LabeledContent("Tempo restante", value: intervalUntilText(details.scheduling.timeUntilDue))
-                LabeledContent("Ultima revisao") {
+                LabeledContent("Time Remaining", value: intervalUntilText(details.scheduling.timeUntilDue))
+                LabeledContent("Last Review") {
                     if let lastReviewDate = details.scheduling.lastReviewDate {
                         Text(lastReviewDate, format: .dateTime.day().month().year().hour().minute())
                     } else {
-                        Text("Nunca")
+                        Text("Never")
                     }
                 }
                 if let timeSinceLastReview = details.scheduling.timeSinceLastReview {
-                    LabeledContent("Desde a ultima revisao", value: durationText(timeSinceLastReview))
+                    LabeledContent("Since Last Review", value: durationText(timeSinceLastReview))
                 }
-                LabeledContent("Estabilidade", value: formattedNumber(details.scheduling.stability))
-                LabeledContent("Dificuldade", value: formattedNumber(details.scheduling.difficulty))
+                LabeledContent("Stability", value: formattedNumber(details.scheduling.stability))
+                LabeledContent("Difficulty", value: formattedNumber(details.scheduling.difficulty))
             }
 
-            Section("Resumo") {
+            Section("Summary") {
                 LabeledContent("Total", value: "\(details.reviewSummary.totalCount)")
                 LabeledContent("Again", value: "\(details.reviewSummary.againCount)")
                 LabeledContent("Hard", value: "\(details.reviewSummary.hardCount)")
@@ -90,28 +92,28 @@ struct CardDetailsView: View {
 
             Section("Review History") {
                 if details.reviewHistory.isEmpty {
-                    ContentUnavailableView("Sem revisoes", systemImage: "clock.badge.questionmark")
+                    ContentUnavailableView("No Reviews", systemImage: "clock.badge.questionmark")
                         .accessibilityIdentifier("cardDetails.history.empty")
                 } else {
                     ForEach(details.reviewHistory) { review in
                         VStack(alignment: .leading, spacing: 8) {
                             Text(review.reviewedAt, format: .dateTime.day().month().year().hour().minute())
                                 .font(.headline)
-                            Text(review.rating.displayName)
+                            Text(review.rating.localizedTitle)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
 
                             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
                                 GridRow {
-                                    Text("Estado")
-                                    Text("\(review.previousLearningState.displayName) -> \(review.resultingLearningState.displayName)")
+                                    Text("State")
+                                    Text(stateTransitionText(from: review.previousLearningState, to: review.resultingLearningState))
                                 }
                                 GridRow {
-                                    Text("Estabilidade")
+                                    Text("Stability")
                                     Text("\(formattedNumber(review.previousStability)) -> \(formattedNumber(review.resultingStability))")
                                 }
                                 GridRow {
-                                    Text("Dificuldade")
+                                    Text("Difficulty")
                                     Text("\(formattedNumber(review.previousDifficulty)) -> \(formattedNumber(review.resultingDifficulty))")
                                 }
                             }
@@ -132,30 +134,44 @@ struct CardDetailsView: View {
 
     private func intervalUntilText(_ interval: TimeInterval) -> String {
         if interval < 0 {
-            return "Atrasado ha \(durationText(abs(interval)))"
+            return String(
+                localized: "Overdue by \(durationText(abs(interval)))",
+                comment: "Relative due date for a card that is overdue."
+            )
         }
 
-        return "Em \(durationText(interval))"
+        return String(
+            localized: "In \(durationText(interval))",
+            comment: "Relative due date for a card that is due in the future."
+        )
     }
 
     private func durationText(_ interval: TimeInterval) -> String {
         let seconds = Int(interval.rounded())
-        if seconds < 60 {
-            return "\(seconds)s"
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .abbreviated
+        formatter.maximumUnitCount = 1
+        formatter.allowedUnits = if seconds < 60 {
+            [.second]
+        } else if seconds < 3_600 {
+            [.minute]
+        } else if seconds < 86_400 {
+            [.hour]
+        } else {
+            [.day]
         }
 
-        let minutes = seconds / 60
-        if minutes < 60 {
-            return "\(minutes)min"
-        }
+        return formatter.string(from: TimeInterval(seconds)) ?? String(
+            localized: "\(seconds) seconds",
+            comment: "Fallback duration in seconds."
+        )
+    }
 
-        let hours = minutes / 60
-        if hours < 24 {
-            return "\(hours)h"
-        }
-
-        let days = hours / 24
-        return "\(days)d"
+    private func stateTransitionText(from previous: LearningState, to resulting: LearningState) -> String {
+        String(
+            localized: "\(String(localized: previous.localizedTitle)) -> \(String(localized: resulting.localizedTitle))",
+            comment: "Learning state transition in review history."
+        )
     }
 }
 
@@ -198,14 +214,14 @@ struct CardDetailsView: View {
 #Preview("Card Detail - Error") {
     NavigationStack {
         CardDetailsView(
-            viewModel: .preview(errorMessage: "Nao foi possivel carregar os detalhes do cartao."),
+            viewModel: .preview(errorMessage: "Unable to load card details."),
             loadsOnAppear: false
         )
     }
 }
 
 private extension LearningState {
-    var displayName: String {
+    var localizedTitle: LocalizedStringResource {
         switch self {
         case .new:
             "New"
@@ -220,7 +236,7 @@ private extension LearningState {
 }
 
 private extension ReviewRating {
-    var displayName: String {
+    var localizedTitle: LocalizedStringResource {
         switch self {
         case .again:
             "Again"

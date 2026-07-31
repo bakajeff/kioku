@@ -16,9 +16,9 @@ struct StudyView: View {
                 studyContent(card)
             }
         }
-        .navigationTitle("Estudar")
+        .navigationTitle("Study")
         .alert(
-            "Erro",
+            "Error",
             isPresented: Binding(
                 get: { viewModel.errorMessage != nil },
                 set: { isPresented in
@@ -30,7 +30,7 @@ struct StudyView: View {
         ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(viewModel.errorMessage ?? "")
+            Text(LocalizedStringKey(viewModel.errorMessage ?? ""))
         }
         .task {
             guard startsOnAppear else {
@@ -45,23 +45,23 @@ struct StudyView: View {
     }
 
     private var loadingState: some View {
-        ProgressView("Preparando sessao")
+        ProgressView("Preparing study session")
             .controlSize(.regular)
             .accessibilityIdentifier("study.loading")
     }
 
     private var emptyState: some View {
         ContentUnavailableView(
-            "Tudo em dia",
+            "All Caught Up",
             systemImage: "checkmark.circle",
-            description: Text("Nao ha cartoes para estudar agora.")
+            description: Text("There are no cards to study right now.")
         )
         .accessibilityIdentifier("study.empty")
     }
 
     private var finishedState: some View {
         ContentUnavailableView {
-            Label("Sessao concluida", systemImage: "checkmark.circle.fill")
+            Label("Session Completed", systemImage: "checkmark.circle.fill")
         } description: {
             Text(finishedSummaryText)
         }
@@ -110,8 +110,8 @@ struct StudyView: View {
             }
 
             ProgressView(value: Double(viewModel.reviewedCount), total: Double(max(viewModel.totalCount, 1)))
-                .accessibilityLabel("Progresso da sessao")
-                .accessibilityValue("\(viewModel.reviewedCount) de \(viewModel.totalCount)")
+                .accessibilityLabel("Study session progress")
+                .accessibilityValue("\(viewModel.reviewedCount) of \(viewModel.totalCount)")
                 .accessibilityIdentifier("study.progress")
         }
     }
@@ -119,7 +119,7 @@ struct StudyView: View {
     private func frontSection(_ card: Card) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 12) {
-                Text("Frente")
+                Text("Front")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .textCase(.uppercase)
@@ -129,14 +129,14 @@ struct StudyView: View {
                 Button {
                     viewModel.speakCurrentCardFront()
                 } label: {
-                    Label("Ouvir frente", systemImage: "speaker.wave.2")
+                    Label("Listen to Front", systemImage: "speaker.wave.2")
                         .labelStyle(.iconOnly)
                 }
                 .buttonStyle(.glass)
                 .controlSize(.small)
                 .buttonBorderShape(.circle)
-                .accessibilityLabel("Ouvir frente do cartao")
-                .accessibilityHint("Reproduz a frente do cartao atual")
+                .accessibilityLabel("Listen to card front")
+                .accessibilityHint("Plays the front of the current card")
                 .accessibilityIdentifier("study.speakFront")
             }
 
@@ -156,12 +156,12 @@ struct StudyView: View {
             Divider()
                 .padding(.vertical, 2)
 
-            Text("Verso")
+            Text("Back")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
 
-            Text(card.back.isEmpty ? "Sem verso" : card.back)
+            Text(card.back.isEmpty ? String(localized: "No back") : card.back)
                 .font(.title3)
                 .foregroundStyle(card.back.isEmpty ? .secondary : .primary)
                 .lineSpacing(4)
@@ -194,7 +194,7 @@ struct StudyView: View {
         Button {
             viewModel.revealAnswer()
         } label: {
-            Label("Mostrar resposta", systemImage: "eye")
+            Label("Show Answer", systemImage: "eye")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.glassProminent)
@@ -206,20 +206,20 @@ struct StudyView: View {
     private var ratingButtons: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                ratingButton("Again", systemImage: "arrow.counterclockwise", rating: .again)
-                ratingButton("Hard", systemImage: "exclamationmark", rating: .hard)
-                ratingButton("Good", systemImage: "checkmark", rating: .good)
-                ratingButton("Easy", systemImage: "sparkles", rating: .easy)
+                ratingButton("Again", identifier: "again", systemImage: "arrow.counterclockwise", rating: .again)
+                ratingButton("Hard", identifier: "hard", systemImage: "exclamationmark", rating: .hard)
+                ratingButton("Good", identifier: "good", systemImage: "checkmark", rating: .good)
+                ratingButton("Easy", identifier: "easy", systemImage: "sparkles", rating: .easy)
             }
 
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 GridRow {
-                    ratingButton("Again", systemImage: "arrow.counterclockwise", rating: .again)
-                    ratingButton("Hard", systemImage: "exclamationmark", rating: .hard)
+                    ratingButton("Again", identifier: "again", systemImage: "arrow.counterclockwise", rating: .again)
+                    ratingButton("Hard", identifier: "hard", systemImage: "exclamationmark", rating: .hard)
                 }
                 GridRow {
-                    ratingButton("Good", systemImage: "checkmark", rating: .good)
-                    ratingButton("Easy", systemImage: "sparkles", rating: .easy)
+                    ratingButton("Good", identifier: "good", systemImage: "checkmark", rating: .good)
+                    ratingButton("Easy", identifier: "easy", systemImage: "sparkles", rating: .easy)
                 }
             }
         }
@@ -227,7 +227,12 @@ struct StudyView: View {
         .accessibilityIdentifier("study.ratingButtons")
     }
 
-    private func ratingButton(_ title: String, systemImage: String, rating: ReviewRating) -> some View {
+    private func ratingButton(
+        _ title: LocalizedStringResource,
+        identifier: String,
+        systemImage: String,
+        rating: ReviewRating
+    ) -> some View {
         Button {
             Task {
                 await viewModel.answer(rating)
@@ -240,22 +245,27 @@ struct StudyView: View {
         .buttonStyle(.glass)
         .buttonBorderShape(.capsule)
         .controlSize(.large)
-        .accessibilityIdentifier("study.rating.\(title.lowercased())")
+        .accessibilityIdentifier("study.rating.\(identifier)")
     }
 
     private var progressTitle: String {
-        "\(viewModel.reviewedCount) de \(viewModel.totalCount) estudados"
+        String(
+            localized: "\(viewModel.reviewedCount) of \(viewModel.totalCount) studied",
+            comment: "Study progress title. Example: 2 of 10 studied."
+        )
     }
 
     private var remainingText: String {
         let remainingCount = max(viewModel.totalCount - viewModel.reviewedCount, 0)
-        return remainingCount == 1 ? "1 restante" : "\(remainingCount) restantes"
+        return String(localized: "\(remainingCount) remaining", comment: "Cards remaining in the study session.")
     }
 
     private var finishedSummaryText: String {
         let totalCount = viewModel.totalCount
-        let cardText = totalCount == 1 ? "1 cartao revisado." : "\(totalCount) cartoes revisados."
-        return "\(cardText) Bom trabalho."
+        return String(
+            localized: "\(totalCount) cards reviewed. Nice work.",
+            comment: "Summary shown when a study session is completed."
+        )
     }
 }
 
@@ -319,7 +329,7 @@ struct StudyView: View {
             viewModel: .preview(
                 currentCard: PreviewFixtures.shortCard,
                 totalCount: 1,
-                errorMessage: "Nao foi possivel iniciar a sessao."
+                errorMessage: "Unable to start study session."
             ),
             startsOnAppear: false
         )

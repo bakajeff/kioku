@@ -3,7 +3,7 @@ import SwiftUI
 struct CardEditorView: View {
     @Environment(\.dismiss) private var dismiss
 
-    let title: String
+    let title: LocalizedStringResource
     @State private var front: String
     @State private var back: String
     let save: (String, String) async -> Bool
@@ -13,7 +13,7 @@ struct CardEditorView: View {
     }
 
     init(
-        title: String,
+        title: LocalizedStringResource,
         front: String,
         back: String,
         save: @escaping (String, String) async -> Bool
@@ -28,9 +28,9 @@ struct CardEditorView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Frente", text: $front, axis: .vertical)
+                    TextField("Front", text: $front, axis: .vertical)
                         .lineLimit(3, reservesSpace: true)
-                    TextField("Verso", text: $back, axis: .vertical)
+                    TextField("Back", text: $back, axis: .vertical)
                         .lineLimit(3, reservesSpace: true)
                 }
             }
@@ -41,7 +41,7 @@ struct CardEditorView: View {
                     Button {
                         dismiss()
                     } label: {
-                        Label("Cancelar", systemImage: "xmark")
+                        Label("Cancel", systemImage: "xmark")
                             .labelStyle(.iconOnly)
                     }
                     .foregroundStyle(.secondary)
@@ -54,7 +54,7 @@ struct CardEditorView: View {
                             }
                         }
                     } label: {
-                        Label("Salvar", systemImage: "checkmark")
+                        Label("Save", systemImage: "checkmark")
                             .labelStyle(.iconOnly)
                     }
                     .disabled(!canSave)

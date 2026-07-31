@@ -23,7 +23,7 @@ struct CardDetailsViewModelTests {
         await viewModel.load()
 
         #expect(viewModel.details == nil)
-        #expect(viewModel.errorMessage == "Cartao nao encontrado.")
+        #expect(viewModel.errorMessage == "Card not found.")
         #expect(!viewModel.isLoading)
     }
 
@@ -34,7 +34,7 @@ struct CardDetailsViewModelTests {
         await viewModel.load()
 
         #expect(viewModel.details == nil)
-        #expect(viewModel.errorMessage == "Baralho nao encontrado.")
+        #expect(viewModel.errorMessage == "Deck not found.")
         #expect(!viewModel.isLoading)
     }
 

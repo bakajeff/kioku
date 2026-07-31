@@ -13,14 +13,14 @@ struct DeckListView: View {
             Group {
                 if viewModel.decks.isEmpty {
                     ContentUnavailableView {
-                        Label("Nenhum baralho", systemImage: "rectangle.stack")
+                        Label("No Decks", systemImage: "rectangle.stack")
                     } description: {
-                        Text("Crie um baralho para começar a estudar.")
+                        Text("Create a deck to start studying.")
                     } actions: {
                         Button {
                             isCreatingDeck = true
                         } label: {
-                            Label("Criar baralho", systemImage: "plus")
+                            Label("Add Deck", systemImage: "plus")
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(viewModel.isLoading)
@@ -39,7 +39,7 @@ struct DeckListView: View {
                                     Button(role: .destructive) {
                                         viewModel.requestDeleteDeck(deck)
                                     } label: {
-                                        Label("Excluir", systemImage: "trash")
+                                        Label("Delete", systemImage: "trash")
                                             .labelStyle(.iconOnly)
                                     }
 
@@ -47,25 +47,25 @@ struct DeckListView: View {
                                         deckBeingRenamed = deck
                                         renameDraft = deck.name
                                     } label: {
-                                        Label("Renomear", systemImage: "pencil")
+                                        Label("Rename", systemImage: "pencil")
                                             .labelStyle(.iconOnly)
                                     }
                                 }
                             }
                         } header: {
-                            Text("Baralhos")
+                            Text("Decks")
                         }
                     }
                 }
             }
-            .navigationTitle("Estudar")
+            .navigationTitle("Study")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         isCreatingDeck = true
                     } label: {
-                        Label("Criar baralho", systemImage: "plus")
+                        Label("Add Deck", systemImage: "plus")
                     }
                     .disabled(viewModel.isLoading)
                 }
@@ -76,13 +76,13 @@ struct DeckListView: View {
                 }
             }
             .sheet(isPresented: $isCreatingDeck) {
-                DeckEditorView(title: "Novo baralho", name: "") { name in
+                DeckEditorView(title: "New Deck", name: "") { name in
                     await viewModel.createDeck(named: name)
                 }
                 .presentationDetents([.large])
             }
             .alert(
-                "Erro",
+                "Error",
                 isPresented: Binding(
                     get: { viewModel.errorMessage != nil },
                     set: { isPresented in
@@ -94,10 +94,10 @@ struct DeckListView: View {
             ) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text(viewModel.errorMessage ?? "")
+                Text(LocalizedStringKey(viewModel.errorMessage ?? ""))
             }
             .alert(
-                "Renomear baralho",
+                "Rename Deck",
                 isPresented: Binding(
                     get: { deckBeingRenamed != nil },
                     set: { isPresented in
@@ -107,8 +107,8 @@ struct DeckListView: View {
                     }
                 )
             ) {
-                TextField("Nome", text: $renameDraft)
-                Button("Salvar") {
+                TextField("Name", text: $renameDraft)
+                Button("Save") {
                     guard let deck = deckBeingRenamed else {
                         return
                     }
@@ -119,12 +119,12 @@ struct DeckListView: View {
                         }
                     }
                 }
-                Button("Cancelar", role: .cancel) {
+                Button("Cancel", role: .cancel) {
                     deckBeingRenamed = nil
                 }
             }
             .alert(
-                "Excluir baralho?",
+                "Delete Deck?",
                 isPresented: Binding(
                     get: { viewModel.deckPendingDeletion != nil },
                     set: { isPresented in
@@ -135,16 +135,16 @@ struct DeckListView: View {
                 ),
                 presenting: viewModel.deckPendingDeletion
             ) { deck in
-                Button("Excluir", role: .destructive) {
+                Button("Delete", role: .destructive) {
                     Task {
                         await viewModel.confirmDeleteDeck(deck)
                     }
                 }
-                Button("Cancelar", role: .cancel) {
+                Button("Cancel", role: .cancel) {
                     viewModel.cancelDeleteDeck()
                 }
             } message: { deck in
-                Text("Todos os cartoes e historico de revisao de \(deck.name) serao excluidos.")
+                Text("All cards and review history in \(deck.name) will be deleted.")
             }
             .task {
                 guard loadsOnAppear else {
@@ -205,34 +205,41 @@ struct DeckListView: View {
     }
 
     private func summaryText(_ summary: DeckListItemSummary) -> String {
-        "\(cardCountText(summary.totalCards)) - \(studyCountText(summary.cardsAvailableToStudy))"
+        String(
+            localized: "\(cardCountText(summary.totalCards)) - \(studyCountText(summary.cardsAvailableToStudy))",
+            comment: "Deck row summary. Example: 3 cards - 1 to study."
+        )
     }
 
     private func cardCountText(_ count: Int) -> String {
-        count == 1 ? "1 cartao" : "\(count) cartoes"
+        String(localized: "\(count) cards", comment: "Number of cards in a deck.")
     }
 
     private func studyCountText(_ count: Int) -> String {
-        count == 0 ? "Tudo em dia" : "\(count) para estudar"
+        count == 0
+            ? String(localized: "All caught up", comment: "No cards are due for study.")
+            : String(localized: "\(count) to study", comment: "Number of cards due for study.")
     }
 
     private func cardCountAccessibilityText(_ count: Int) -> String {
-        count == 1 ? "1 cartao" : "\(count) cartoes"
+        String(localized: "\(count) cards", comment: "Accessibility text for number of cards.")
     }
 
     private func studyCountAccessibilityText(_ count: Int) -> String {
-        count == 0 ? "nenhum cartao disponivel para estudo" : "\(count) cartoes disponiveis para estudo"
+        count == 0
+            ? String(localized: "no cards available to study", comment: "Accessibility text when no cards are due.")
+            : String(localized: "\(count) cards available to study", comment: "Accessibility text for cards due.")
     }
 }
 
 private struct DeckEditorView: View {
     @Environment(\.dismiss) private var dismiss
 
-    let title: String
+    let title: LocalizedStringResource
     @State private var name: String
     let save: (String) async -> Bool
 
-    init(title: String, name: String, save: @escaping (String) async -> Bool) {
+    init(title: LocalizedStringResource, name: String, save: @escaping (String) async -> Bool) {
         self.title = title
         _name = State(initialValue: name)
         self.save = save
@@ -241,7 +248,7 @@ private struct DeckEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Nome", text: $name)
+                TextField("Name", text: $name)
                     .textInputAutocapitalization(.sentences)
                     .submitLabel(.done)
                     .onSubmit {
@@ -259,7 +266,7 @@ private struct DeckEditorView: View {
                     Button {
                         dismiss()
                     } label: {
-                        Label("Cancelar", systemImage: "xmark")
+                        Label("Cancel", systemImage: "xmark")
                             .labelStyle(.iconOnly)
                     }
                     .foregroundStyle(.secondary)
@@ -271,7 +278,7 @@ private struct DeckEditorView: View {
                             await saveAndDismiss()
                         }
                     } label: {
-                        Label("Salvar", systemImage: "checkmark")
+                        Label("Save", systemImage: "checkmark")
                             .labelStyle(.iconOnly)
                     }
                     .foregroundStyle(.tint)
@@ -331,10 +338,9 @@ private func previewDeckDetailView(for deck: Deck) -> DeckDetailView {
 
 #Preview("Deck List - Error") {
     DeckListView(
-        viewModel: .preview(errorMessage: "Nao foi possivel carregar os baralhos."),
+        viewModel: .preview(errorMessage: "Unable to load decks."),
         loadsOnAppear: false
     ) { deck in
         previewDeckDetailView(for: deck)
     }
 }
-

@@ -49,7 +49,7 @@ final class DeckListViewModel {
             try await refreshDecks()
             errorMessage = nil
         } catch {
-            errorMessage = "Nao foi possivel carregar os baralhos."
+            errorMessage = "Unable to load decks."
         }
     }
 
@@ -67,9 +67,9 @@ final class DeckListViewModel {
             errorMessage = nil
             return true
         } catch DomainError.emptyDeckName {
-            errorMessage = "Informe um nome para o baralho."
+            errorMessage = "Enter a deck name."
         } catch {
-            errorMessage = "Nao foi possivel criar o baralho."
+            errorMessage = "Unable to create deck."
         }
 
         return false
@@ -89,11 +89,11 @@ final class DeckListViewModel {
             errorMessage = nil
             return true
         } catch DomainError.emptyDeckName {
-            errorMessage = "Informe um nome para o baralho."
+            errorMessage = "Enter a deck name."
         } catch DomainError.deckNotFound {
-            errorMessage = "Baralho nao encontrado."
+            errorMessage = "Deck not found."
         } catch {
-            errorMessage = "Nao foi possivel renomear o baralho."
+            errorMessage = "Unable to rename deck."
         }
 
         return false
@@ -122,9 +122,9 @@ final class DeckListViewModel {
             errorMessage = nil
         } catch DomainError.deckNotFound {
             deckPendingDeletion = nil
-            errorMessage = "Baralho nao encontrado."
+            errorMessage = "Deck not found."
         } catch {
-            errorMessage = "Nao foi possivel excluir o baralho."
+            errorMessage = "Unable to delete deck."
         }
     }
 
