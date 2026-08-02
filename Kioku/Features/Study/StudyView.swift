@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct StudyView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     @State var viewModel: StudyViewModel
     var startsOnAppear = true
 
@@ -17,6 +20,7 @@ struct StudyView: View {
             }
         }
         .navigationTitle("Study")
+        .navigationBarTitleDisplayMode(.inline)
         .localizedErrorAlert(viewModel.errorMessage) {
             viewModel.errorMessage = nil
         }
@@ -58,43 +62,34 @@ struct StudyView: View {
 
     private func studyContent(_ card: Card) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 24) {
                 progressHeader
-
-                VStack(alignment: .leading, spacing: 22) {
-                    frontSection(card)
-
-                    if viewModel.isAnswerRevealed {
-                        answerSection(card)
-                            .transition(.opacity.combined(with: .move(edge: .top)))
-                    }
-                }
-                .padding(.horizontal, 2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .animation(.snappy(duration: 0.22), value: viewModel.isAnswerRevealed)
+                studyCard(card)
             }
-            .padding(.horizontal)
-            .padding(.top, 16)
-            .padding(.bottom, 120)
+            .frame(maxWidth: 720)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 32)
+            .frame(maxWidth: .infinity)
         }
+        .background(Color(uiColor: .systemGroupedBackground))
         .safeAreaInset(edge: .bottom) {
             bottomControls
         }
-        .navigationBarTitleDisplayMode(.large)
     }
 
     private var progressHeader: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(progressTitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
 
                 Spacer(minLength: 12)
 
                 Text(remainingText)
-                    .font(.footnote)
-                    .foregroundStyle(.tertiary)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
 
             ProgressView(value: Double(viewModel.reviewedCount), total: Double(max(viewModel.totalCount, 1)))
@@ -104,11 +99,33 @@ struct StudyView: View {
         }
     }
 
+    private func studyCard(_ card: Card) -> some View {
+        VStack(alignment: .leading, spacing: 24) {
+            frontSection(card)
+
+            if viewModel.isAnswerRevealed {
+                answerSection(card)
+                    .transition(
+                        reduceMotion
+                            ? .opacity
+                            : .opacity.combined(with: .move(edge: .top))
+                    )
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            Color(uiColor: .secondarySystemGroupedBackground),
+            in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+        )
+        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: viewModel.isAnswerRevealed)
+    }
+
     private func frontSection(_ card: Card) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .center, spacing: 12) {
                 Text("Front")
-                    .font(.caption)
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .textCase(.uppercase)
 
@@ -117,11 +134,11 @@ struct StudyView: View {
                 Button {
                     viewModel.speakCurrentCardFront()
                 } label: {
-                    Label("Listen to Front", systemImage: "speaker.wave.2")
-                        .labelStyle(.iconOnly)
+                    Image(systemName: "speaker.wave.2")
+                        .frame(width: 44, height: 44)
+                        .contentShape(.circle)
                 }
-                .buttonStyle(.glass)
-                .controlSize(.small)
+                .buttonStyle(.bordered)
                 .buttonBorderShape(.circle)
                 .accessibilityLabel("Listen to card front")
                 .accessibilityHint("Plays the front of the current card")
@@ -140,12 +157,11 @@ struct StudyView: View {
     }
 
     private func answerSection(_ card: Card) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             Divider()
-                .padding(.vertical, 2)
 
             Text("Back")
-                .font(.caption)
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
 
@@ -161,21 +177,29 @@ struct StudyView: View {
 
     @ViewBuilder
     private var bottomControls: some View {
-        VStack(spacing: 12) {
-            if viewModel.isReviewing {
-                ProgressView()
-                    .controlSize(.regular)
-            }
-
+        VStack {
             if viewModel.isAnswerRevealed {
                 ratingButtons
             } else {
                 revealAnswerButton
             }
         }
-        .padding(.horizontal)
-        .padding(.top, 10)
-        .padding(.bottom, 10)
+        .frame(maxWidth: 560)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+        .overlay(alignment: .top) {
+            Divider()
+        }
+        .overlay {
+            if viewModel.isReviewing {
+                ProgressView()
+                    .controlSize(.regular)
+                    .padding(12)
+                    .background(.regularMaterial, in: Circle())
+            }
+        }
     }
 
     private var revealAnswerButton: some View {
@@ -184,41 +208,45 @@ struct StudyView: View {
         } label: {
             Label("Show Answer", systemImage: "eye")
                 .frame(maxWidth: .infinity)
+                .frame(minHeight: 44)
         }
-        .buttonStyle(.glassProminent)
-        .buttonBorderShape(.capsule)
+        .buttonStyle(.borderedProminent)
         .controlSize(.large)
         .accessibilityIdentifier("study.revealAnswer")
     }
 
+    @ViewBuilder
     private var ratingButtons: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                ratingButton("Again", identifier: "again", systemImage: "arrow.counterclockwise", rating: .again)
-                ratingButton("Hard", identifier: "hard", systemImage: "exclamationmark", rating: .hard)
-                ratingButton("Good", identifier: "good", systemImage: "checkmark", rating: .good)
-                ratingButton("Easy", identifier: "easy", systemImage: "sparkles", rating: .easy)
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 8) {
+                ratingButton("Again", identifier: "again", systemImage: "xmark", tint: .red, rating: .again)
+                ratingButton("Hard", identifier: "hard", systemImage: "exclamationmark", tint: .orange, rating: .hard)
+                ratingButton("Good", identifier: "good", systemImage: "checkmark", tint: .blue, rating: .good)
+                ratingButton("Easy", identifier: "easy", systemImage: "sparkles", tint: .green, rating: .easy)
             }
-
+            .disabled(viewModel.isReviewing)
+            .accessibilityIdentifier("study.ratingButtons")
+        } else {
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 GridRow {
-                    ratingButton("Again", identifier: "again", systemImage: "arrow.counterclockwise", rating: .again)
-                    ratingButton("Hard", identifier: "hard", systemImage: "exclamationmark", rating: .hard)
+                    ratingButton("Again", identifier: "again", systemImage: "xmark", tint: .red, rating: .again)
+                    ratingButton("Hard", identifier: "hard", systemImage: "exclamationmark", tint: .orange, rating: .hard)
                 }
                 GridRow {
-                    ratingButton("Good", identifier: "good", systemImage: "checkmark", rating: .good)
-                    ratingButton("Easy", identifier: "easy", systemImage: "sparkles", rating: .easy)
+                    ratingButton("Good", identifier: "good", systemImage: "checkmark", tint: .blue, rating: .good)
+                    ratingButton("Easy", identifier: "easy", systemImage: "sparkles", tint: .green, rating: .easy)
                 }
             }
+            .disabled(viewModel.isReviewing)
+            .accessibilityIdentifier("study.ratingButtons")
         }
-        .disabled(viewModel.isReviewing)
-        .accessibilityIdentifier("study.ratingButtons")
     }
 
     private func ratingButton(
         _ title: LocalizedStringResource,
         identifier: String,
         systemImage: String,
+        tint: Color,
         rating: ReviewRating
     ) -> some View {
         Button {
@@ -228,11 +256,11 @@ struct StudyView: View {
         } label: {
             Label(title, systemImage: systemImage)
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 38)
+                .frame(minHeight: 44)
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.capsule)
+        .buttonStyle(.bordered)
         .controlSize(.large)
+        .tint(tint)
         .accessibilityIdentifier("study.rating.\(identifier)")
     }
 
