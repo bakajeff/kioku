@@ -17,20 +17,8 @@ struct CardDetailsView: View {
             }
         }
         .navigationTitle("Details")
-        .alert(
-            "Error",
-            isPresented: Binding(
-                get: { viewModel.errorMessage != nil },
-                set: { isPresented in
-                    if !isPresented {
-                        viewModel.errorMessage = nil
-                    }
-                }
-            )
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(LocalizedStringKey(viewModel.errorMessage ?? ""))
+        .localizedErrorAlert(viewModel.errorMessage) {
+            viewModel.errorMessage = nil
         }
         .task {
             guard loadsOnAppear else {

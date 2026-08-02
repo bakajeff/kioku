@@ -13,7 +13,7 @@ final class DeckListViewModel {
 
     private(set) var decks: [Deck] = []
     private(set) var summaries: [UUID: DeckListItemSummary] = [:]
-    var errorMessage: String?
+    var errorMessage: LocalizedStringResource?
     private(set) var isLoading = false
     private(set) var deckPendingDeletion: Deck?
 
@@ -161,7 +161,7 @@ extension DeckListViewModel {
         decks: [Deck]? = nil,
         summaries: [UUID: DeckListItemSummary]? = nil,
         isLoading: Bool = false,
-        errorMessage: String? = nil
+        errorMessage: LocalizedStringResource? = nil
     ) -> DeckListViewModel {
         let previewDecks = decks ?? PreviewFixtures.decks
         let viewModel = PreviewUseCaseFactory(decks: previewDecks).makeDeckListViewModel()

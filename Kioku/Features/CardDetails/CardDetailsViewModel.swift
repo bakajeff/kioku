@@ -9,7 +9,7 @@ final class CardDetailsViewModel {
 
     private(set) var details: CardDetails?
     private(set) var isLoading = false
-    var errorMessage: String?
+    var errorMessage: LocalizedStringResource?
 
     init(cardID: UUID, getCardDetails: GetCardDetails) {
         self.cardID = cardID
@@ -49,7 +49,7 @@ extension CardDetailsViewModel {
     static func preview(
         details: CardDetails? = nil,
         isLoading: Bool = false,
-        errorMessage: String? = nil
+        errorMessage: LocalizedStringResource? = nil
     ) -> CardDetailsViewModel {
         let previewDetails = details ?? PreviewFixtures.shortCardDetails
         let viewModel = PreviewUseCaseFactory().makeCardDetailsViewModel(

@@ -15,7 +15,7 @@ final class DeckDetailViewModel {
     private(set) var deck: Deck?
     private(set) var cards: [Card] = []
     private(set) var summary = DeckDetailSummary(totalCards: 0, cardsAvailableToStudy: 0)
-    var errorMessage: String?
+    var errorMessage: LocalizedStringResource?
     private(set) var isLoading = false
 
     init(
@@ -112,7 +112,7 @@ extension DeckDetailViewModel {
         cards: [Card]? = nil,
         summary: DeckDetailSummary? = nil,
         isLoading: Bool = false,
-        errorMessage: String? = nil
+        errorMessage: LocalizedStringResource? = nil
     ) -> DeckDetailViewModel {
         let previewDeck = deck ?? PreviewFixtures.languageDeck
         let previewCards = cards ?? PreviewFixtures.cards.filter { $0.deckID == previewDeck.id }

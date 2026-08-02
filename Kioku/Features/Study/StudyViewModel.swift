@@ -13,7 +13,7 @@ final class StudyViewModel {
     private(set) var isAnswerRevealed = false
     private(set) var isLoading = false
     private(set) var isReviewing = false
-    var errorMessage: String?
+    var errorMessage: LocalizedStringResource?
 
     init(session: StudySession, speechSynthesizer: any SpeechSynthesizer) {
         self.session = session
@@ -107,7 +107,7 @@ extension StudyViewModel {
         isAnswerRevealed: Bool = false,
         isLoading: Bool = false,
         isReviewing: Bool = false,
-        errorMessage: String? = nil
+        errorMessage: LocalizedStringResource? = nil
     ) -> StudyViewModel {
         let viewModel = PreviewUseCaseFactory().makeStudyViewModel(deckID: currentCard?.deckID)
         viewModel.currentCard = currentCard
