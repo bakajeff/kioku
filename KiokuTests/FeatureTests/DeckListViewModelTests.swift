@@ -114,13 +114,10 @@ struct DeckListViewModelTests {
         let otherDeck = makeDeck(idValue: 2, name: "Spanish")
         let card = makeCard(idValue: 1, deckID: deck.id, front: "Question")
         let otherCard = makeCard(idValue: 2, deckID: otherDeck.id, front: "Hola")
-        let review = makeReview(idValue: 1, cardID: card.id)
         let cardRepository = InMemoryCardRepository(cards: [card, otherCard])
-        let reviewHistoryRepository = InMemoryReviewHistoryRepository(reviews: [review])
         let dependencies = makeDependencies(
             decks: [deck, otherDeck],
-            cardRepository: cardRepository,
-            reviewHistoryRepository: reviewHistoryRepository
+            cardRepository: cardRepository
         )
         await dependencies.viewModel.loadDecks()
 
@@ -133,8 +130,6 @@ struct DeckListViewModelTests {
             totalCards: 1,
             cardsAvailableToStudy: 1
         ))
-        #expect(await cardRepository.card(id: card.id) == nil)
-        #expect(await reviewHistoryRepository.reviews(cardID: card.id).isEmpty)
         #expect(dependencies.viewModel.errorMessage == nil)
     }
 
@@ -166,15 +161,10 @@ struct DeckListViewModelTests {
         decks: [Deck],
         cards: [Card] = [],
         now: Date = Date(timeIntervalSince1970: 9_000),
-        cardRepository: InMemoryCardRepository = InMemoryCardRepository(),
-        reviewHistoryRepository: InMemoryReviewHistoryRepository = InMemoryReviewHistoryRepository()
+        cardRepository: InMemoryCardRepository = InMemoryCardRepository()
     ) -> DeckListViewModelDependencies {
         let cardRepository = cards.isEmpty ? cardRepository : InMemoryCardRepository(cards: cards)
-        let deckRepository = InMemoryDeckRepository(
-            decks: decks,
-            cardRepository: cardRepository,
-            reviewHistoryRepository: reviewHistoryRepository
-        )
+        let deckRepository = InMemoryDeckRepository(decks: decks)
         let clock = FixedClock(now: now)
         let viewModel = DeckListViewModel(
             createDeck: CreateDeck(

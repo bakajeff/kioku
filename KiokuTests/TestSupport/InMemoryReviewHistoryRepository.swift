@@ -25,8 +25,4 @@ actor InMemoryReviewHistoryRepository: ReviewHistoryRepository {
     func allReviews() -> [Review] {
         storage.values.sortedByReviewChronology()
     }
-
-    func deleteReviews(cardID: UUID) {
-        storage = storage.filter { $0.value.cardID != cardID }
-    }
 }

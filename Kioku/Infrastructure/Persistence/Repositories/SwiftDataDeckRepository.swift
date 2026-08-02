@@ -71,7 +71,11 @@ final class SwiftDataDeckRepository: DeckRepository, @unchecked Sendable {
             return []
         }
 
-        let descriptor = FetchDescriptor<ReviewRecord>()
-        return try modelContext.fetch(descriptor).filter { cardIDs.contains($0.cardID) }
+        let descriptor = FetchDescriptor<ReviewRecord>(
+            predicate: #Predicate { record in
+                cardIDs.contains(record.cardID)
+            }
+        )
+        return try modelContext.fetch(descriptor)
     }
 }
