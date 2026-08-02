@@ -5,6 +5,7 @@ import SwiftData
 final class DeckRecord {
     var id: UUID = UUID()
     var name: String = ""
+    var speechLanguageCode: String = SpeechLanguage.defaultLanguage.rawValue
     var createdAt: Date = Date(timeIntervalSince1970: 0)
     var updatedAt: Date = Date(timeIntervalSince1970: 0)
     var isArchived: Bool = false
@@ -15,6 +16,7 @@ final class DeckRecord {
     init(
         id: UUID = UUID(),
         name: String = "",
+        speechLanguageCode: String = SpeechLanguage.defaultLanguage.rawValue,
         createdAt: Date = Date(timeIntervalSince1970: 0),
         updatedAt: Date = Date(timeIntervalSince1970: 0),
         isArchived: Bool = false,
@@ -22,6 +24,7 @@ final class DeckRecord {
     ) {
         self.id = id
         self.name = name
+        self.speechLanguageCode = speechLanguageCode
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.isArchived = isArchived

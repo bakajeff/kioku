@@ -5,7 +5,7 @@ import Observation
 @Observable
 final class StudyViewModel {
     private let session: StudySession
-    private let speechSynthesizer: any SpeechSynthesizer
+    private let speakCardFront: SpeakCardFront
 
     private(set) var currentCard: Card?
     private(set) var reviewedCount = 0
@@ -15,9 +15,9 @@ final class StudyViewModel {
     private(set) var isReviewing = false
     var errorMessage: LocalizedStringResource?
 
-    init(session: StudySession, speechSynthesizer: any SpeechSynthesizer) {
+    init(session: StudySession, speakCardFront: SpeakCardFront) {
         self.session = session
-        self.speechSynthesizer = speechSynthesizer
+        self.speakCardFront = speakCardFront
     }
 
     var isFinished: Bool {
@@ -51,15 +51,15 @@ final class StudyViewModel {
         isAnswerRevealed = true
     }
 
-    func speakCurrentCardFront() {
+    func speakCurrentCardFront() async {
         guard let currentCard else {
             return
         }
 
         do {
-            try speechSynthesizer.speak(currentCard.front)
+            try await speakCardFront(card: currentCard)
         } catch {
-            speechSynthesizer.stop()
+            speakCardFront.stop()
         }
     }
 
@@ -83,7 +83,7 @@ final class StudyViewModel {
     }
 
     func stopSpeaking() {
-        speechSynthesizer.stop()
+        speakCardFront.stop()
     }
 
     private func apply(_ state: StudySessionState) {
@@ -93,7 +93,7 @@ final class StudyViewModel {
         totalCount = state.totalCount
 
         if previousCardID != currentCard?.id {
-            speechSynthesizer.stop()
+            speakCardFront.stop()
         }
     }
 }

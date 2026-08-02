@@ -76,8 +76,8 @@ struct DeckListView: View {
                 }
             }
             .sheet(isPresented: $isCreatingDeck) {
-                DeckEditorView(title: "New Deck", name: "") { name in
-                    await viewModel.createDeck(named: name)
+                DeckEditorView(title: "New Deck", name: "") { name, speechLanguage in
+                    await viewModel.createDeck(named: name, speechLanguage: speechLanguage)
                 }
                 .presentationDetents([.large])
             }
@@ -225,25 +225,45 @@ private struct DeckEditorView: View {
 
     let title: LocalizedStringResource
     @State private var name: String
-    let save: (String) async -> Bool
+    @State private var speechLanguage: SpeechLanguage
+    let save: (String, SpeechLanguage) async -> Bool
 
-    init(title: LocalizedStringResource, name: String, save: @escaping (String) async -> Bool) {
+    init(
+        title: LocalizedStringResource,
+        name: String,
+        speechLanguage: SpeechLanguage = .defaultLanguage,
+        save: @escaping (String, SpeechLanguage) async -> Bool
+    ) {
         self.title = title
         _name = State(initialValue: name)
+        _speechLanguage = State(initialValue: speechLanguage)
         self.save = save
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Name", text: $name)
-                    .textInputAutocapitalization(.sentences)
-                    .submitLabel(.done)
-                    .onSubmit {
-                        Task {
-                            await saveAndDismiss()
+                Section {
+                    TextField("Name", text: $name)
+                        .textInputAutocapitalization(.sentences)
+                        .submitLabel(.done)
+                        .onSubmit {
+                            Task {
+                                await saveAndDismiss()
+                            }
+                        }
+                }
+
+                Section {
+                    Picker("Reading Language", selection: $speechLanguage) {
+                        ForEach(SpeechLanguage.allCases, id: \.self) { language in
+                            Text(language.displayName)
+                                .tag(language)
                         }
                     }
+                } footer: {
+                    Text("Used to read the front of cards in this deck.")
+                }
             }
             .scrollContentBackground(.hidden)
             .background(Color(uiColor: .systemGroupedBackground))
@@ -277,9 +297,15 @@ private struct DeckEditorView: View {
     }
 
     private func saveAndDismiss() async {
-        if await save(name) {
+        if await save(name, speechLanguage) {
             dismiss()
         }
+    }
+}
+
+private extension SpeechLanguage {
+    var displayName: String {
+        Locale.autoupdatingCurrent.localizedString(forIdentifier: rawValue) ?? rawValue
     }
 }
 

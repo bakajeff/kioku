@@ -10,6 +10,7 @@ struct DeckMapperTests {
         let record = DeckRecord(
             id: id,
             name: "Japanese",
+            speechLanguageCode: SpeechLanguage.japaneseJapan.rawValue,
             createdAt: createdAt,
             updatedAt: updatedAt,
             isArchived: true
@@ -17,13 +18,23 @@ struct DeckMapperTests {
 
         let deck = DeckMapper.toDomain(record)
 
-        #expect(deck == Deck(id: id, name: "Japanese", createdAt: createdAt, updatedAt: updatedAt, isArchived: true))
+        #expect(
+            deck == Deck(
+                id: id,
+                name: "Japanese",
+                speechLanguage: .japaneseJapan,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                isArchived: true
+            )
+        )
     }
 
     @Test func convertsDomainToRecord() {
         let deck = Deck(
             id: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!,
             name: "Japanese",
+            speechLanguage: .japaneseJapan,
             createdAt: Date(timeIntervalSince1970: 1_800),
             updatedAt: Date(timeIntervalSince1970: 3_600),
             isArchived: false
@@ -33,8 +44,17 @@ struct DeckMapperTests {
 
         #expect(record.id == deck.id)
         #expect(record.name == deck.name)
+        #expect(record.speechLanguageCode == SpeechLanguage.japaneseJapan.rawValue)
         #expect(record.createdAt == deck.createdAt)
         #expect(record.updatedAt == deck.updatedAt)
         #expect(record.isArchived == deck.isArchived)
+    }
+
+    @Test func defaultsUnknownPersistedLanguageToPortuguese() {
+        let record = DeckRecord(speechLanguageCode: "invalid")
+
+        let deck = DeckMapper.toDomain(record)
+
+        #expect(deck.speechLanguage == .portugueseBrazil)
     }
 }

@@ -6,12 +6,9 @@ import Testing
 struct AppleSpeechSynthesizerTests {
     @Test func requestsSpeech() throws {
         let systemSynthesizer = SpySystemSpeechSynthesizer()
-        let speechSynthesizer = AppleSpeechSynthesizer(
-            synthesizer: systemSynthesizer,
-            languageCode: "pt-BR"
-        )
+        let speechSynthesizer = AppleSpeechSynthesizer(synthesizer: systemSynthesizer)
 
-        try speechSynthesizer.speak("Frente do cartao")
+        try speechSynthesizer.speak("Frente do cartao", language: .portugueseBrazil)
 
         #expect(systemSynthesizer.spokenTexts == ["Frente do cartao"])
         #expect(systemSynthesizer.stopCallCount == 0)
@@ -31,7 +28,7 @@ struct AppleSpeechSynthesizerTests {
         let systemSynthesizer = SpySystemSpeechSynthesizer(isSpeaking: true)
         let speechSynthesizer = AppleSpeechSynthesizer(synthesizer: systemSynthesizer)
 
-        try speechSynthesizer.speak("Nova frente")
+        try speechSynthesizer.speak("Nova frente", language: .portugueseBrazil)
 
         #expect(systemSynthesizer.stopCallCount == 1)
         #expect(systemSynthesizer.spokenTexts == ["Nova frente"])
@@ -41,7 +38,7 @@ struct AppleSpeechSynthesizerTests {
         let systemSynthesizer = SpySystemSpeechSynthesizer(isSpeaking: true)
         let speechSynthesizer = AppleSpeechSynthesizer(synthesizer: systemSynthesizer)
 
-        try speechSynthesizer.speak("   \n  ")
+        try speechSynthesizer.speak("   \n  ", language: .portugueseBrazil)
 
         #expect(systemSynthesizer.stopCallCount == 1)
         #expect(systemSynthesizer.spokenTexts.isEmpty)
@@ -49,14 +46,24 @@ struct AppleSpeechSynthesizerTests {
 
     @Test func usesConfiguredLanguage() throws {
         let systemSynthesizer = SpySystemSpeechSynthesizer()
-        let speechSynthesizer = AppleSpeechSynthesizer(
-            synthesizer: systemSynthesizer,
-            languageCode: "en-US"
-        )
+        let speechSynthesizer = AppleSpeechSynthesizer(synthesizer: systemSynthesizer)
 
-        try speechSynthesizer.speak("Front")
+        try speechSynthesizer.speak("Front", language: .englishUnitedStates)
 
         #expect(systemSynthesizer.spokenUtterances.first?.voice?.language == "en-US")
+    }
+
+    @Test func rejectsUnavailableVoice() {
+        let systemSynthesizer = SpySystemSpeechSynthesizer()
+        let speechSynthesizer = AppleSpeechSynthesizer(
+            synthesizer: systemSynthesizer,
+            voiceProvider: { _ in nil }
+        )
+
+        #expect(throws: AppleSpeechSynthesizerError.voiceUnavailable) {
+            try speechSynthesizer.speak("Front", language: .englishUnitedStates)
+        }
+        #expect(systemSynthesizer.spokenTexts.isEmpty)
     }
 }
 

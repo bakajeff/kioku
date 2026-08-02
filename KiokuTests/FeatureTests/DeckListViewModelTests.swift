@@ -47,11 +47,15 @@ struct DeckListViewModelTests {
     @Test func createDeckRefreshesSummaries() async throws {
         let dependencies = makeDependencies(decks: [])
 
-        let didCreate = await dependencies.viewModel.createDeck(named: "Japanese")
+        let didCreate = await dependencies.viewModel.createDeck(
+            named: "Japanese",
+            speechLanguage: .japaneseJapan
+        )
 
         let deck = try #require(dependencies.viewModel.decks.first)
         #expect(didCreate)
         #expect(deck.name == "Japanese")
+        #expect(deck.speechLanguage == .japaneseJapan)
         #expect(dependencies.viewModel.summary(for: deck) == DeckListItemSummary(
             totalCards: 0,
             cardsAvailableToStudy: 0

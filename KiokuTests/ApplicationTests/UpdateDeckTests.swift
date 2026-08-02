@@ -20,6 +20,7 @@ struct UpdateDeckTests {
         let existingDeck = Deck(
             id: makeDeck(idValue: 1, name: "Japanese").id,
             name: "Old",
+            speechLanguage: .japaneseJapan,
             createdAt: createdAt,
             updatedAt: Date(timeIntervalSince1970: 3_600),
             isArchived: true
@@ -35,6 +36,7 @@ struct UpdateDeckTests {
         #expect(updatedDeck.createdAt == createdAt)
         #expect(updatedDeck.updatedAt == updatedAt)
         #expect(updatedDeck.isArchived)
+        #expect(updatedDeck.speechLanguage == .japaneseJapan)
     }
 
     @Test func trimsName() async throws {

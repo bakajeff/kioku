@@ -1,10 +1,16 @@
 import Foundation
 @testable import Kioku
 
-func makeDeck(idValue: Int, name: String, isArchived: Bool = false) -> Deck {
+func makeDeck(
+    idValue: Int,
+    name: String,
+    speechLanguage: SpeechLanguage = .defaultLanguage,
+    isArchived: Bool = false
+) -> Deck {
     Deck(
         id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", idValue))!,
         name: name,
+        speechLanguage: speechLanguage,
         createdAt: Date(timeIntervalSince1970: 1_800),
         updatedAt: Date(timeIntervalSince1970: 1_800),
         isArchived: isArchived

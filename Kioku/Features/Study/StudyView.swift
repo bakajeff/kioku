@@ -131,9 +131,11 @@ struct StudyView: View {
 
                 Spacer(minLength: 12)
 
-                Button {
-                    viewModel.speakCurrentCardFront()
-                } label: {
+            Button {
+                Task {
+                    await viewModel.speakCurrentCardFront()
+                }
+            } label: {
                     Image(systemName: "speaker.wave.2")
                         .frame(width: 44, height: 44)
                         .contentShape(.circle)

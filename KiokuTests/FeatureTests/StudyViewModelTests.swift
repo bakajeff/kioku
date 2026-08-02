@@ -148,9 +148,10 @@ struct StudyViewModelTests {
         )
         await dependencies.viewModel.start()
 
-        dependencies.viewModel.speakCurrentCardFront()
+        await dependencies.viewModel.speakCurrentCardFront()
 
         #expect(speechSynthesizer.spokenTexts == [card.front])
+        #expect(speechSynthesizer.spokenLanguages == [.portugueseBrazil])
     }
 
     @Test func allowsRepeatingFrontSpeech() async throws {
@@ -164,8 +165,8 @@ struct StudyViewModelTests {
         )
         await dependencies.viewModel.start()
 
-        dependencies.viewModel.speakCurrentCardFront()
-        dependencies.viewModel.speakCurrentCardFront()
+        await dependencies.viewModel.speakCurrentCardFront()
+        await dependencies.viewModel.speakCurrentCardFront()
 
         #expect(speechSynthesizer.spokenTexts == [card.front, card.front])
     }
@@ -175,7 +176,7 @@ struct StudyViewModelTests {
         let dependencies = makeDependencies(cards: [], speechSynthesizer: speechSynthesizer)
         await dependencies.viewModel.start()
 
-        dependencies.viewModel.speakCurrentCardFront()
+        await dependencies.viewModel.speakCurrentCardFront()
 
         #expect(speechSynthesizer.spokenTexts.isEmpty)
     }
@@ -239,7 +240,7 @@ struct StudyViewModelTests {
         )
         await dependencies.viewModel.start()
 
-        dependencies.viewModel.speakCurrentCardFront()
+        await dependencies.viewModel.speakCurrentCardFront()
 
         #expect(dependencies.viewModel.currentCard == card)
         #expect(dependencies.viewModel.reviewedCount == 0)
@@ -247,8 +248,28 @@ struct StudyViewModelTests {
         #expect(speechSynthesizer.stopCallCount == 2)
     }
 
+    @Test func usesCurrentCardsDeckSpeechLanguage() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let deck = makeDeck(for: card.deckID, speechLanguage: .japaneseJapan)
+        let speechSynthesizer = SpySpeechSynthesizer()
+        let dependencies = makeDependencies(
+            cards: [card],
+            decks: [deck],
+            now: now,
+            speechSynthesizer: speechSynthesizer
+        )
+        await dependencies.viewModel.start()
+
+        await dependencies.viewModel.speakCurrentCardFront()
+
+        #expect(speechSynthesizer.spokenTexts == [card.front])
+        #expect(speechSynthesizer.spokenLanguages == [.japaneseJapan])
+    }
+
     private func makeDependencies(
         cards: [Card],
+        decks: [Deck]? = nil,
         now: Date = Date(timeIntervalSince1970: 10_000),
         schedulingEngine: any SchedulingEngine = StudyViewSchedulingEngine(),
         reviewHistoryRepository: any ReviewHistoryRepository = CountingReviewHistoryRepository(),
@@ -256,7 +277,8 @@ struct StudyViewModelTests {
     ) -> StudyViewModelDependencies {
         let speechSynthesizer = speechSynthesizer ?? SpySpeechSynthesizer()
         let cardRepository = InMemoryCardRepository(cards: cards)
-        let deckRepository = InMemoryDeckRepository()
+        let decks = decks ?? cards.map { makeDeck(for: $0.deckID) }
+        let deckRepository = InMemoryDeckRepository(decks: decks)
         let buildStudyQueue = BuildStudyQueue(
             deckRepository: deckRepository,
             cardRepository: cardRepository,
@@ -272,7 +294,27 @@ struct StudyViewModelTests {
         let session = StudySession(buildStudyQueue: buildStudyQueue, reviewCard: reviewCard)
 
         return StudyViewModelDependencies(
-            viewModel: StudyViewModel(session: session, speechSynthesizer: speechSynthesizer)
+            viewModel: StudyViewModel(
+                session: session,
+                speakCardFront: SpeakCardFront(
+                    deckRepository: deckRepository,
+                    speechSynthesizer: speechSynthesizer
+                )
+            )
+        )
+    }
+
+    private func makeDeck(
+        for id: UUID,
+        speechLanguage: SpeechLanguage = .defaultLanguage
+    ) -> Deck {
+        Deck(
+            id: id,
+            name: "Deck",
+            speechLanguage: speechLanguage,
+            createdAt: Date(timeIntervalSince1970: 1_800),
+            updatedAt: Date(timeIntervalSince1970: 1_800),
+            isArchived: false
         )
     }
 
@@ -388,10 +430,12 @@ private enum StudyViewSchedulingFailure: Error {
 @MainActor
 private final class SpySpeechSynthesizer: SpeechSynthesizer {
     private(set) var spokenTexts: [String] = []
+    private(set) var spokenLanguages: [SpeechLanguage] = []
     private(set) var stopCallCount = 0
 
-    func speak(_ text: String) {
+    func speak(_ text: String, language: SpeechLanguage) {
         spokenTexts.append(text)
+        spokenLanguages.append(language)
     }
 
     func stop() {
@@ -400,6 +444,7 @@ private final class SpySpeechSynthesizer: SpeechSynthesizer {
 
     func reset() {
         spokenTexts.removeAll()
+        spokenLanguages.removeAll()
         stopCallCount = 0
     }
 }
@@ -408,7 +453,7 @@ private final class SpySpeechSynthesizer: SpeechSynthesizer {
 private final class FailingSpeechSynthesizer: SpeechSynthesizer {
     private(set) var stopCallCount = 0
 
-    func speak(_ text: String) throws {
+    func speak(_ text: String, language: SpeechLanguage) throws {
         throw SpeechFailure.failed
     }
 

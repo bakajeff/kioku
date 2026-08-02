@@ -22,6 +22,7 @@ struct UpdateDeck: Sendable {
         let updatedDeck = Deck(
             id: existingDeck.id,
             name: trimmedName,
+            speechLanguage: existingDeck.speechLanguage,
             createdAt: existingDeck.createdAt,
             updatedAt: clock.now,
             isArchived: existingDeck.isArchived

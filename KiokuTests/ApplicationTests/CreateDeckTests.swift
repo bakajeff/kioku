@@ -13,9 +13,18 @@ struct CreateDeckTests {
             uuidGenerator: FixedUUIDGenerator(uuid: uuid)
         )
 
-        let deck = try await createDeck(name: "Japanese")
+        let deck = try await createDeck(name: "Japanese", speechLanguage: .japaneseJapan)
 
-        #expect(deck == Deck(id: uuid, name: "Japanese", createdAt: date, updatedAt: date, isArchived: false))
+        #expect(
+            deck == Deck(
+                id: uuid,
+                name: "Japanese",
+                speechLanguage: .japaneseJapan,
+                createdAt: date,
+                updatedAt: date,
+                isArchived: false
+            )
+        )
     }
 
     @Test func trimsDeckName() async throws {
@@ -24,6 +33,12 @@ struct CreateDeckTests {
         let deck = try await createDeck(name: "  Japanese  \n")
 
         #expect(deck.name == "Japanese")
+    }
+
+    @Test func usesPortugueseAsDefaultSpeechLanguage() async throws {
+        let deck = try await makeUseCase()(name: "General")
+
+        #expect(deck.speechLanguage == .portugueseBrazil)
     }
 
     @Test func rejectsEmptyName() async throws {

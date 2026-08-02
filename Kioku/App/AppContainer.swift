@@ -93,7 +93,10 @@ final class AppContainer {
     func makeStudyViewModel(deckID: UUID? = nil) -> StudyViewModel {
         StudyViewModel(
             session: makeStudySession(deckID: deckID),
-            speechSynthesizer: speechSynthesizer
+            speakCardFront: SpeakCardFront(
+                deckRepository: deckRepository,
+                speechSynthesizer: speechSynthesizer
+            )
         )
     }
 

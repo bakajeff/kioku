@@ -125,7 +125,7 @@ struct PreviewSchedulingEngine: SchedulingEngine {
 final class PreviewSpeechSynthesizer: SpeechSynthesizer {
     private(set) var spokenText: String?
 
-    func speak(_ text: String) {
+    func speak(_ text: String, language: SpeechLanguage) {
         spokenText = text
     }
 
@@ -230,7 +230,10 @@ struct PreviewUseCaseFactory {
                 ),
                 deckID: deckID
             ),
-            speechSynthesizer: PreviewSpeechSynthesizer()
+            speakCardFront: SpeakCardFront(
+                deckRepository: deckRepository,
+                speechSynthesizer: PreviewSpeechSynthesizer()
+            )
         )
     }
 

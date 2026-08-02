@@ -7,7 +7,7 @@ struct SwiftDataDeckRepositoryTests {
     @Test func insertsDeck() async throws {
         let context = try makeModelContext()
         let repository = SwiftDataDeckRepository(modelContext: context)
-        let deck = makeDeck(idValue: 1, name: "Japanese")
+        let deck = makeDeck(idValue: 1, name: "Japanese", speechLanguage: .japaneseJapan)
 
         try await repository.save(deck)
 
@@ -46,6 +46,7 @@ struct SwiftDataDeckRepositoryTests {
         let updatedDeck = Deck(
             id: deck.id,
             name: "Japanese Updated",
+            speechLanguage: .englishUnitedStates,
             createdAt: deck.createdAt,
             updatedAt: Date(timeIntervalSince1970: 9_000),
             isArchived: false
@@ -101,10 +102,15 @@ struct SwiftDataDeckRepositoryTests {
         return ModelContext(container)
     }
 
-    private func makeDeck(idValue: Int, name: String) -> Deck {
+    private func makeDeck(
+        idValue: Int,
+        name: String,
+        speechLanguage: SpeechLanguage = .defaultLanguage
+    ) -> Deck {
         Deck(
             id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", idValue))!,
             name: name,
+            speechLanguage: speechLanguage,
             createdAt: Date(timeIntervalSince1970: 1_800),
             updatedAt: Date(timeIntervalSince1970: 3_600),
             isArchived: false

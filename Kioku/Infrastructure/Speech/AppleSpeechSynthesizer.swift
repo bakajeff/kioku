@@ -4,17 +4,17 @@ import Foundation
 @MainActor
 final class AppleSpeechSynthesizer: NSObject, SpeechSynthesizer {
     private let synthesizer: any SystemSpeechSynthesizing
-    private let languageCode: String
+    private let voiceProvider: (String) -> AVSpeechSynthesisVoice?
 
     init(
         synthesizer: any SystemSpeechSynthesizing = AVSpeechSynthesizer(),
-        languageCode: String = "pt-BR"
+        voiceProvider: @escaping (String) -> AVSpeechSynthesisVoice? = AVSpeechSynthesisVoice.init(language:)
     ) {
         self.synthesizer = synthesizer
-        self.languageCode = languageCode
+        self.voiceProvider = voiceProvider
     }
 
-    func speak(_ text: String) {
+    func speak(_ text: String, language: SpeechLanguage) throws {
         stop()
 
         let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -22,8 +22,12 @@ final class AppleSpeechSynthesizer: NSObject, SpeechSynthesizer {
             return
         }
 
+        guard let voice = voiceProvider(language.rawValue) else {
+            throw AppleSpeechSynthesizerError.voiceUnavailable
+        }
+
         let utterance = AVSpeechUtterance(string: trimmedText)
-        utterance.voice = AVSpeechSynthesisVoice(language: languageCode)
+        utterance.voice = voice
         synthesizer.speak(utterance)
     }
 
@@ -32,7 +36,7 @@ final class AppleSpeechSynthesizer: NSObject, SpeechSynthesizer {
             return
         }
 
-        synthesizer.stopSpeaking(at: .immediate)
+        _ = synthesizer.stopSpeaking(at: .immediate)
     }
 }
 
@@ -45,3 +49,7 @@ protocol SystemSpeechSynthesizing: AnyObject {
 }
 
 extension AVSpeechSynthesizer: SystemSpeechSynthesizing {}
+
+enum AppleSpeechSynthesizerError: Error {
+    case voiceUnavailable
+}

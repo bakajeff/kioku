@@ -53,7 +53,10 @@ final class DeckListViewModel {
         }
     }
 
-    func createDeck(named name: String) async -> Bool {
+    func createDeck(
+        named name: String,
+        speechLanguage: SpeechLanguage = .defaultLanguage
+    ) async -> Bool {
         guard !isLoading else {
             return false
         }
@@ -62,7 +65,7 @@ final class DeckListViewModel {
         defer { isLoading = false }
 
         do {
-            _ = try await createDeckUseCase(name: name)
+            _ = try await createDeckUseCase(name: name, speechLanguage: speechLanguage)
             try await refreshDecks()
             errorMessage = nil
             return true

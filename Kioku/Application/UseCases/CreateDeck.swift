@@ -15,7 +15,10 @@ struct CreateDeck: Sendable {
         self.uuidGenerator = uuidGenerator
     }
 
-    func callAsFunction(name: String) async throws -> Deck {
+    func callAsFunction(
+        name: String,
+        speechLanguage: SpeechLanguage = .defaultLanguage
+    ) async throws -> Deck {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
             throw DomainError.emptyDeckName
@@ -25,6 +28,7 @@ struct CreateDeck: Sendable {
         let deck = Deck(
             id: uuidGenerator.generate(),
             name: trimmedName,
+            speechLanguage: speechLanguage,
             createdAt: date,
             updatedAt: date,
             isArchived: false
