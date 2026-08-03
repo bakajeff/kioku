@@ -2,7 +2,7 @@ import Foundation
 
 struct ReviewCard: Sendable {
     private let cardRepository: any CardRepository
-    private let reviewHistoryRepository: any ReviewHistoryRepository
+    private let reviewTransaction: any ReviewTransaction
     private let schedulingEngine: any SchedulingEngine
     private let clock: any Clock
     private let uuidGenerator: any UUIDGenerator
@@ -10,14 +10,14 @@ struct ReviewCard: Sendable {
 
     init(
         cardRepository: any CardRepository,
-        reviewHistoryRepository: any ReviewHistoryRepository,
+        reviewTransaction: any ReviewTransaction,
         schedulingEngine: any SchedulingEngine,
         clock: any Clock,
         uuidGenerator: any UUIDGenerator,
         inProgressReviews: ReviewInProgressTracker = ReviewInProgressTracker()
     ) {
         self.cardRepository = cardRepository
-        self.reviewHistoryRepository = reviewHistoryRepository
+        self.reviewTransaction = reviewTransaction
         self.schedulingEngine = schedulingEngine
         self.clock = clock
         self.uuidGenerator = uuidGenerator
@@ -65,13 +65,7 @@ struct ReviewCard: Sendable {
             resultingScheduling: schedulingResult.state
         )
 
-        try await cardRepository.save(updatedCard)
-        do {
-            try await reviewHistoryRepository.save(review)
-        } catch {
-            try? await cardRepository.save(existingCard)
-            throw error
-        }
+        try await reviewTransaction.commit(card: updatedCard, review: review)
 
         return updatedCard
     }

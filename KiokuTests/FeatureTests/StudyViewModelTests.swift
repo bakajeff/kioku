@@ -286,7 +286,10 @@ struct StudyViewModelTests {
         )
         let reviewCard = ReviewCard(
             cardRepository: cardRepository,
-            reviewHistoryRepository: reviewHistoryRepository,
+            reviewTransaction: InMemoryReviewTransaction(
+                cardRepository: cardRepository,
+                reviewHistoryRepository: reviewHistoryRepository
+            ),
             schedulingEngine: schedulingEngine,
             clock: FixedClock(now: now),
             uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "00000000-0000-0000-0000-000000000999")!)

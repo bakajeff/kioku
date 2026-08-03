@@ -20,7 +20,10 @@ struct ReviewCardTests {
         let reviewID = UUID(uuidString: "00000000-0000-0000-0000-000000000999")!
         let reviewCard = ReviewCard(
             cardRepository: cardRepository,
-            reviewHistoryRepository: reviewHistoryRepository,
+            reviewTransaction: InMemoryReviewTransaction(
+                cardRepository: cardRepository,
+                reviewHistoryRepository: reviewHistoryRepository
+            ),
             schedulingEngine: scheduler,
             clock: FixedClock(now: reviewedAt),
             uuidGenerator: FixedUUIDGenerator(uuid: reviewID)
@@ -40,9 +43,14 @@ struct ReviewCardTests {
 
     @Test func failsWhenCardDoesNotExist() async throws {
         let scheduler = RecordingSchedulingEngine(result: SchedulingResult(state: makeSchedulingState()))
+        let cardRepository = InMemoryCardRepository()
+        let reviewHistoryRepository = InMemoryReviewHistoryRepository()
         let reviewCard = ReviewCard(
-            cardRepository: InMemoryCardRepository(),
-            reviewHistoryRepository: InMemoryReviewHistoryRepository(),
+            cardRepository: cardRepository,
+            reviewTransaction: InMemoryReviewTransaction(
+                cardRepository: cardRepository,
+                reviewHistoryRepository: reviewHistoryRepository
+            ),
             schedulingEngine: scheduler,
             clock: FixedClock(now: Date(timeIntervalSince1970: 9_000)),
             uuidGenerator: FixedUUIDGenerator(uuid: UUID())
@@ -61,12 +69,16 @@ struct ReviewCardTests {
             lastReviewDate: Date(timeIntervalSince1970: 9_000)
         )
         let card = makeCard(idValue: 1, deckID: UUID(), front: "Front", scheduling: previousScheduling)
+        let cardRepository = InMemoryCardRepository(cards: [card])
         let reviewHistoryRepository = InMemoryReviewHistoryRepository()
         let reviewedAt = Date(timeIntervalSince1970: 9_000)
         let reviewID = UUID(uuidString: "00000000-0000-0000-0000-000000000111")!
         let reviewCard = ReviewCard(
-            cardRepository: InMemoryCardRepository(cards: [card]),
-            reviewHistoryRepository: reviewHistoryRepository,
+            cardRepository: cardRepository,
+            reviewTransaction: InMemoryReviewTransaction(
+                cardRepository: cardRepository,
+                reviewHistoryRepository: reviewHistoryRepository
+            ),
             schedulingEngine: RecordingSchedulingEngine(result: SchedulingResult(state: resultingScheduling)),
             clock: FixedClock(now: reviewedAt),
             uuidGenerator: FixedUUIDGenerator(uuid: reviewID)
@@ -90,11 +102,16 @@ struct ReviewCardTests {
     @Test func passesCurrentSchedulingRatingAndClockDateToScheduler() async throws {
         let scheduling = makeSchedulingState(dueDate: Date(timeIntervalSince1970: 1_000))
         let card = makeCard(idValue: 1, deckID: UUID(), front: "Front", scheduling: scheduling)
+        let cardRepository = InMemoryCardRepository(cards: [card])
+        let reviewHistoryRepository = InMemoryReviewHistoryRepository()
         let scheduler = RecordingSchedulingEngine(result: SchedulingResult(state: makeSchedulingState()))
         let reviewedAt = Date(timeIntervalSince1970: 9_000)
         let reviewCard = ReviewCard(
-            cardRepository: InMemoryCardRepository(cards: [card]),
-            reviewHistoryRepository: InMemoryReviewHistoryRepository(),
+            cardRepository: cardRepository,
+            reviewTransaction: InMemoryReviewTransaction(
+                cardRepository: cardRepository,
+                reviewHistoryRepository: reviewHistoryRepository
+            ),
             schedulingEngine: scheduler,
             clock: FixedClock(now: reviewedAt),
             uuidGenerator: FixedUUIDGenerator(uuid: UUID())
@@ -109,10 +126,14 @@ struct ReviewCardTests {
 
     @Test func translatesSchedulerFailureToDomainError() async throws {
         let card = makeCard(idValue: 1, deckID: UUID(), front: "Front")
+        let cardRepository = InMemoryCardRepository(cards: [card])
         let reviewHistoryRepository = InMemoryReviewHistoryRepository()
         let reviewCard = ReviewCard(
-            cardRepository: InMemoryCardRepository(cards: [card]),
-            reviewHistoryRepository: reviewHistoryRepository,
+            cardRepository: cardRepository,
+            reviewTransaction: InMemoryReviewTransaction(
+                cardRepository: cardRepository,
+                reviewHistoryRepository: reviewHistoryRepository
+            ),
             schedulingEngine: FailingSchedulingEngine(),
             clock: FixedClock(now: Date(timeIntervalSince1970: 9_000)),
             uuidGenerator: FixedUUIDGenerator(uuid: UUID())
@@ -124,14 +145,14 @@ struct ReviewCardTests {
         #expect(await reviewHistoryRepository.reviews(cardID: card.id).isEmpty)
     }
 
-    @Test func restoresCardWhenReviewHistoryPersistenceFails() async throws {
+    @Test func leavesCardUnchangedWhenTransactionFails() async throws {
         let originalScheduling = makeSchedulingState(dueDate: Date(timeIntervalSince1970: 1_000))
         let resultingScheduling = makeSchedulingState(dueDate: Date(timeIntervalSince1970: 20_000))
         let card = makeCard(idValue: 1, deckID: UUID(), front: "Front", scheduling: originalScheduling)
         let cardRepository = InMemoryCardRepository(cards: [card])
         let reviewCard = ReviewCard(
             cardRepository: cardRepository,
-            reviewHistoryRepository: FailingReviewHistoryRepository(),
+            reviewTransaction: FailingReviewTransaction(),
             schedulingEngine: RecordingSchedulingEngine(result: SchedulingResult(state: resultingScheduling)),
             clock: FixedClock(now: Date(timeIntervalSince1970: 9_000)),
             uuidGenerator: FixedUUIDGenerator(uuid: UUID())
@@ -149,7 +170,10 @@ struct ReviewCardTests {
         let reviewHistoryRepository = InMemoryReviewHistoryRepository()
         let reviewCard = ReviewCard(
             cardRepository: cardRepository,
-            reviewHistoryRepository: reviewHistoryRepository,
+            reviewTransaction: InMemoryReviewTransaction(
+                cardRepository: cardRepository,
+                reviewHistoryRepository: reviewHistoryRepository
+            ),
             schedulingEngine: RecordingSchedulingEngine(result: SchedulingResult(state: makeSchedulingState())),
             clock: FixedClock(now: Date(timeIntervalSince1970: 9_000)),
             uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "00000000-0000-0000-0000-000000000999")!)
@@ -218,17 +242,9 @@ private enum SchedulingFailure: Error {
     case failed
 }
 
-private actor FailingReviewHistoryRepository: ReviewHistoryRepository {
-    func save(_ review: Review) throws {
+private struct FailingReviewTransaction: ReviewTransaction {
+    func commit(card: Card, review: Review) throws {
         throw ReviewHistoryFailure.saveFailed
-    }
-
-    func review(id: UUID) -> Review? {
-        nil
-    }
-
-    func reviews(cardID: UUID) -> [Review] {
-        []
     }
 }
 

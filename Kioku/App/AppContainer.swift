@@ -20,6 +20,7 @@ final class AppContainer {
     private let deckRepository: SwiftDataDeckRepository
     private let cardRepository: SwiftDataCardRepository
     private let reviewHistoryRepository: SwiftDataReviewHistoryRepository
+    private let reviewTransaction: SwiftDataReviewTransaction
     private let schedulingEngine: FSRSSchedulingEngine
     private let speechSynthesizer: AppleSpeechSynthesizer
     private let clock: SystemClock
@@ -32,6 +33,7 @@ final class AppContainer {
         let deckRepository = SwiftDataDeckRepository(modelContext: modelContext)
         let cardRepository = SwiftDataCardRepository(modelContext: modelContext)
         let reviewHistoryRepository = SwiftDataReviewHistoryRepository(modelContext: modelContext)
+        let reviewTransaction = SwiftDataReviewTransaction(modelContext: modelContext)
         let schedulingEngine = FSRSSchedulingEngine(configuration: try SchedulerConfiguration())
         let speechSynthesizer = AppleSpeechSynthesizer()
         let clock = SystemClock()
@@ -40,6 +42,7 @@ final class AppContainer {
         self.deckRepository = deckRepository
         self.cardRepository = cardRepository
         self.reviewHistoryRepository = reviewHistoryRepository
+        self.reviewTransaction = reviewTransaction
         self.schedulingEngine = schedulingEngine
         self.speechSynthesizer = speechSynthesizer
         self.clock = clock
@@ -70,7 +73,7 @@ final class AppContainer {
         )
         reviewCard = ReviewCard(
             cardRepository: cardRepository,
-            reviewHistoryRepository: reviewHistoryRepository,
+            reviewTransaction: reviewTransaction,
             schedulingEngine: schedulingEngine,
             clock: clock,
             uuidGenerator: uuidGenerator

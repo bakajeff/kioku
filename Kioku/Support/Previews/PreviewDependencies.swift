@@ -95,6 +95,16 @@ actor PreviewReviewHistoryRepository: ReviewHistoryRepository {
     }
 }
 
+struct PreviewReviewTransaction: ReviewTransaction {
+    let cardRepository: PreviewCardRepository
+    let reviewHistoryRepository: PreviewReviewHistoryRepository
+
+    func commit(card: Card, review: Review) async throws {
+        await cardRepository.save(card)
+        await reviewHistoryRepository.save(review)
+    }
+}
+
 struct PreviewSchedulingEngine: SchedulingEngine {
     func schedule(
         state: SchedulingState,
@@ -223,7 +233,10 @@ struct PreviewUseCaseFactory {
                 buildStudyQueue: makeBuildStudyQueue(),
                 reviewCard: ReviewCard(
                     cardRepository: cardRepository,
-                    reviewHistoryRepository: reviewHistoryRepository,
+                    reviewTransaction: PreviewReviewTransaction(
+                        cardRepository: cardRepository,
+                        reviewHistoryRepository: reviewHistoryRepository
+                    ),
                     schedulingEngine: PreviewSchedulingEngine(),
                     clock: clock,
                     uuidGenerator: uuidGenerator
