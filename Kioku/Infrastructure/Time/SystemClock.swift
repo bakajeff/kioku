@@ -1,7 +1,7 @@
 import Foundation
 
 struct SystemClock: Clock {
-    var now: Date {
+    nonisolated var now: Date {
         Date.now
     }
 }

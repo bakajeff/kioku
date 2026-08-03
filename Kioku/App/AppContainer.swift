@@ -89,6 +89,7 @@ final class AppContainer {
         StudySession(
             buildStudyQueue: buildStudyQueue,
             reviewCard: reviewCard,
+            clock: clock,
             deckID: deckID
         )
     }
@@ -96,6 +97,11 @@ final class AppContainer {
     func makeStudyViewModel(deckID: UUID? = nil) -> StudyViewModel {
         StudyViewModel(
             session: makeStudySession(deckID: deckID),
+            previewReviewRatings: PreviewReviewRatings(
+                schedulingEngine: schedulingEngine,
+                clock: clock
+            ),
+            clock: clock,
             speakCardFront: SpeakCardFront(
                 deckRepository: deckRepository,
                 speechSynthesizer: speechSynthesizer

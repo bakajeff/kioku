@@ -42,6 +42,44 @@ struct StudyViewModelTests {
         #expect(dependencies.viewModel.isAnswerRevealed)
     }
 
+    @Test func exposesPredictedIntervalsForEveryRating() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let dependencies = makeDependencies(cards: [card], now: now)
+
+        await dependencies.viewModel.start()
+
+        #expect(dependencies.viewModel.ratingIntervals == [
+            .again: 10_000,
+            .hard: 10_000,
+            .good: 10_000,
+            .easy: 10_000
+        ])
+    }
+
+    @Test func representsWaitingStateAfterShortTermReview() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let nextReviewDate = now.addingTimeInterval(300)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let dependencies = makeDependencies(
+            cards: [card],
+            now: now,
+            schedulingEngine: ShortTermStudyViewSchedulingEngine(nextReviewDate: nextReviewDate)
+        )
+        await dependencies.viewModel.start()
+        dependencies.viewModel.revealAnswer()
+
+        await dependencies.viewModel.answer(.again)
+
+        #expect(dependencies.viewModel.currentCard == nil)
+        #expect(dependencies.viewModel.reviewedCount == 1)
+        #expect(dependencies.viewModel.scheduledCardCount == 1)
+        #expect(dependencies.viewModel.nextReviewDate == nextReviewDate)
+        #expect(dependencies.viewModel.isWaiting)
+        #expect(!dependencies.viewModel.isFinished)
+        #expect(dependencies.viewModel.ratingIntervals.isEmpty)
+    }
+
     @Test func answersAndAdvancesToNextCard() async throws {
         let now = Date(timeIntervalSince1970: 10_000)
         let firstCard = makeDueCard(idValue: 1, deckID: UUID(), now: now)
@@ -294,11 +332,21 @@ struct StudyViewModelTests {
             clock: FixedClock(now: now),
             uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "00000000-0000-0000-0000-000000000999")!)
         )
-        let session = StudySession(buildStudyQueue: buildStudyQueue, reviewCard: reviewCard)
+        let clock = FixedClock(now: now)
+        let session = StudySession(
+            buildStudyQueue: buildStudyQueue,
+            reviewCard: reviewCard,
+            clock: clock
+        )
 
         return StudyViewModelDependencies(
             viewModel: StudyViewModel(
                 session: session,
+                previewReviewRatings: PreviewReviewRatings(
+                    schedulingEngine: schedulingEngine,
+                    clock: clock
+                ),
+                clock: clock,
                 speakCardFront: SpeakCardFront(
                     deckRepository: deckRepository,
                     speechSynthesizer: speechSynthesizer
@@ -423,6 +471,25 @@ private struct FailingStudyViewSchedulingEngine: SchedulingEngine {
         reviewedAt: Date
     ) throws -> SchedulingResult {
         throw StudyViewSchedulingFailure.failed
+    }
+}
+
+private struct ShortTermStudyViewSchedulingEngine: SchedulingEngine {
+    let nextReviewDate: Date
+
+    func schedule(
+        state: SchedulingState,
+        rating: ReviewRating,
+        reviewedAt: Date
+    ) -> SchedulingResult {
+        SchedulingResult(
+            state: makeSchedulingState(
+                dueDate: nextReviewDate,
+                lastReviewDate: reviewedAt,
+                learningState: rating == .again ? .relearning : .learning,
+                learningStep: 0
+            )
+        )
     }
 }
 

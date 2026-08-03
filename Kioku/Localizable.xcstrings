@@ -357,7 +357,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Errei"
+            "value" : "Não lembrei"
           }
         }
       }
@@ -1218,6 +1218,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usado para ler a frente dos cartões deste baralho."
+          }
+        }
+      }
+    },
+    "<1 min" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<1 min"
+          }
+        }
+      }
+    },
+    "Finish for Now" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar por agora"
+          }
+        }
+      }
+    },
+    "Now" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora"
+          }
+        }
+      }
+    },
+    "Review Scheduled" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisão agendada"
+          }
+        }
+      }
+    },
+    "The next card will appear automatically when it is due." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O próximo cartão aparecerá automaticamente quando estiver disponível."
           }
         }
       }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct StudyView: View {
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -13,6 +14,8 @@ struct StudyView: View {
                 loadingState
             } else if viewModel.isEmpty {
                 emptyState
+            } else if viewModel.isWaiting {
+                waitingState
             } else if viewModel.isFinished {
                 finishedState
             } else if let card = viewModel.currentCard {
@@ -30,6 +33,13 @@ struct StudyView: View {
             }
 
             await viewModel.start()
+        }
+        .task(id: viewModel.nextReviewDate) {
+            guard viewModel.isWaiting else {
+                return
+            }
+
+            await viewModel.resumeWhenNextCardIsDue()
         }
         .onDisappear {
             viewModel.stopSpeaking()
@@ -58,6 +68,27 @@ struct StudyView: View {
             Text(finishedSummaryText)
         }
         .accessibilityIdentifier("study.finished")
+    }
+
+    private var waitingState: some View {
+        ContentUnavailableView {
+            Label("Review Scheduled", systemImage: "clock.badge.checkmark")
+        } description: {
+            VStack(spacing: 8) {
+                Text("The next card will appear automatically when it is due.")
+                if let nextReviewDate = viewModel.nextReviewDate {
+                    Text(nextReviewDate, style: .relative)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                }
+            }
+        } actions: {
+            Button("Finish for Now") {
+                dismiss()
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .accessibilityIdentifier("study.waiting")
     }
 
     private func studyContent(_ card: Card) -> some View {
@@ -221,7 +252,7 @@ struct StudyView: View {
     private var ratingButtons: some View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(spacing: 8) {
-                ratingButton("Again", identifier: "again", systemImage: "xmark", tint: .red, rating: .again)
+                ratingButton("Again", identifier: "again", systemImage: "arrow.counterclockwise", tint: .red, rating: .again)
                 ratingButton("Hard", identifier: "hard", systemImage: "exclamationmark", tint: .orange, rating: .hard)
                 ratingButton("Good", identifier: "good", systemImage: "checkmark", tint: .blue, rating: .good)
                 ratingButton("Easy", identifier: "easy", systemImage: "sparkles", tint: .green, rating: .easy)
@@ -231,7 +262,7 @@ struct StudyView: View {
         } else {
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 GridRow {
-                    ratingButton("Again", identifier: "again", systemImage: "xmark", tint: .red, rating: .again)
+                    ratingButton("Again", identifier: "again", systemImage: "arrow.counterclockwise", tint: .red, rating: .again)
                     ratingButton("Hard", identifier: "hard", systemImage: "exclamationmark", tint: .orange, rating: .hard)
                 }
                 GridRow {
@@ -256,14 +287,46 @@ struct StudyView: View {
                 await viewModel.answer(rating)
             }
         } label: {
-            Label(title, systemImage: systemImage)
+            VStack(spacing: 4) {
+                Label(title, systemImage: systemImage)
+                if let interval = viewModel.ratingIntervals[rating] {
+                    Text(ratingIntervalText(interval))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 44)
+                .frame(minHeight: 52)
         }
         .buttonStyle(.bordered)
         .controlSize(.large)
         .tint(tint)
+        .accessibilityValue(
+            viewModel.ratingIntervals[rating].map(ratingIntervalText) ?? ""
+        )
         .accessibilityIdentifier("study.rating.\(identifier)")
+    }
+
+    private func ratingIntervalText(_ interval: TimeInterval) -> String {
+        guard interval > 0 else {
+            return String(localized: "Now")
+        }
+        guard interval >= 60 else {
+            return String(localized: "<1 min")
+        }
+
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .abbreviated
+        formatter.maximumUnitCount = 1
+        formatter.allowedUnits = if interval < 3_600 {
+            [.minute]
+        } else if interval < 86_400 {
+            [.hour]
+        } else {
+            [.day]
+        }
+
+        return formatter.string(from: interval) ?? String(localized: "Now")
     }
 
     private var progressTitle: String {
@@ -358,6 +421,21 @@ struct StudyView: View {
     NavigationStack {
         StudyView(
             viewModel: .preview(currentCard: nil, reviewedCount: 3, totalCount: 3),
+            startsOnAppear: false
+        )
+    }
+}
+
+#Preview("Study - Waiting for Review") {
+    NavigationStack {
+        StudyView(
+            viewModel: .preview(
+                currentCard: nil,
+                reviewedCount: 1,
+                totalCount: 1,
+                scheduledCardCount: 1,
+                nextReviewDate: Date.now.addingTimeInterval(300)
+            ),
             startsOnAppear: false
         )
     }

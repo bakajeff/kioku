@@ -3,46 +3,88 @@ import Foundation
 actor StudySession {
     private let buildStudyQueue: BuildStudyQueue
     private let reviewCard: ReviewCard
+    private let clock: any Clock
     private let deckID: UUID?
 
-    private var queue: [Card] = []
-    private var currentIndex = 0
+    private var readyQueue: [Card] = []
+    private var scheduledQueue: [Card] = []
+    private var reviewedCardIDs: Set<UUID> = []
+    private var totalCount = 0
 
     init(
         buildStudyQueue: BuildStudyQueue,
         reviewCard: ReviewCard,
+        clock: any Clock,
         deckID: UUID? = nil
     ) {
         self.buildStudyQueue = buildStudyQueue
         self.reviewCard = reviewCard
+        self.clock = clock
         self.deckID = deckID
     }
 
     func start() async throws -> StudySessionState {
-        queue = try await buildStudyQueue(deckID: deckID)
-        currentIndex = 0
+        readyQueue = try await buildStudyQueue(deckID: deckID)
+        scheduledQueue = []
+        reviewedCardIDs = []
+        totalCount = readyQueue.count
 
         return state
     }
 
     func answer(_ rating: ReviewRating) async throws -> StudySessionState {
-        guard let card = state.currentCard else {
+        promoteDueCards()
+        guard let card = readyQueue.first else {
             throw DomainError.studySessionFinished
         }
 
-        _ = try await reviewCard(cardID: card.id, rating: rating)
-        currentIndex += 1
+        let reviewedCard = try await reviewCard(cardID: card.id, rating: rating)
+        readyQueue.removeFirst()
+        reviewedCardIDs.insert(card.id)
+        scheduleForCurrentSessionIfNeeded(reviewedCard)
+        promoteDueCards()
 
         return state
     }
 
-    var state: StudySessionState {
-        let currentCard = currentIndex < queue.count ? queue[currentIndex] : nil
+    func refresh() -> StudySessionState {
+        promoteDueCards()
+        return state
+    }
 
+    var state: StudySessionState {
         return StudySessionState(
-            currentCard: currentCard,
-            reviewedCount: min(currentIndex, queue.count),
-            totalCount: queue.count
+            currentCard: readyQueue.first,
+            reviewedCount: reviewedCardIDs.count,
+            totalCount: totalCount,
+            scheduledCardCount: scheduledQueue.count,
+            nextReviewDate: scheduledQueue.first?.scheduling.dueDate
         )
+    }
+
+    private func scheduleForCurrentSessionIfNeeded(_ card: Card) {
+        guard card.scheduling.learningState == .learning || card.scheduling.learningState == .relearning else {
+            return
+        }
+
+        if card.scheduling.dueDate <= clock.now {
+            readyQueue.append(card)
+        } else {
+            scheduledQueue.append(card)
+            scheduledQueue.sort { lhs, rhs in
+                if lhs.scheduling.dueDate != rhs.scheduling.dueDate {
+                    return lhs.scheduling.dueDate < rhs.scheduling.dueDate
+                }
+                return lhs.id.uuidString < rhs.id.uuidString
+            }
+        }
+    }
+
+    private func promoteDueCards() {
+        let now = clock.now
+        let firstFutureIndex = scheduledQueue.firstIndex { $0.scheduling.dueDate > now }
+            ?? scheduledQueue.endIndex
+        readyQueue.append(contentsOf: scheduledQueue[..<firstFutureIndex])
+        scheduledQueue.removeFirst(firstFutureIndex)
     }
 }

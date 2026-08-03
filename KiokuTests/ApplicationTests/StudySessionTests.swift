@@ -7,7 +7,8 @@ struct StudySessionTests {
         let dependencies = makeDependencies(cards: [])
         let session = StudySession(
             buildStudyQueue: dependencies.buildStudyQueue,
-            reviewCard: dependencies.reviewCard
+            reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock
         )
 
         let state = try await session.start()
@@ -24,7 +25,8 @@ struct StudySessionTests {
         let dependencies = makeDependencies(cards: [card], now: now)
         let session = StudySession(
             buildStudyQueue: dependencies.buildStudyQueue,
-            reviewCard: dependencies.reviewCard
+            reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock
         )
 
         let state = try await session.start()
@@ -42,7 +44,8 @@ struct StudySessionTests {
         let dependencies = makeDependencies(cards: [firstCard, secondCard], now: now)
         let session = StudySession(
             buildStudyQueue: dependencies.buildStudyQueue,
-            reviewCard: dependencies.reviewCard
+            reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock
         )
         _ = try await session.start()
 
@@ -61,7 +64,8 @@ struct StudySessionTests {
         let dependencies = makeDependencies(cards: [card], now: now)
         let session = StudySession(
             buildStudyQueue: dependencies.buildStudyQueue,
-            reviewCard: dependencies.reviewCard
+            reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock
         )
         _ = try await session.start()
 
@@ -77,7 +81,8 @@ struct StudySessionTests {
         let dependencies = makeDependencies(cards: [])
         let session = StudySession(
             buildStudyQueue: dependencies.buildStudyQueue,
-            reviewCard: dependencies.reviewCard
+            reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock
         )
         _ = try await session.start()
 
@@ -96,7 +101,8 @@ struct StudySessionTests {
         )
         let session = StudySession(
             buildStudyQueue: dependencies.buildStudyQueue,
-            reviewCard: dependencies.reviewCard
+            reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock
         )
         _ = try await session.start()
 
@@ -118,7 +124,8 @@ struct StudySessionTests {
         let dependencies = makeDependencies(cards: [thirdCard, secondCard, firstCard], now: now)
         let session = StudySession(
             buildStudyQueue: dependencies.buildStudyQueue,
-            reviewCard: dependencies.reviewCard
+            reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock
         )
 
         let startState = try await session.start()
@@ -144,6 +151,7 @@ struct StudySessionTests {
         let session = StudySession(
             buildStudyQueue: dependencies.buildStudyQueue,
             reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock,
             deckID: deck.id
         )
 
@@ -160,7 +168,8 @@ struct StudySessionTests {
         let dependencies = makeDependencies(cards: [firstCard, secondCard], now: now)
         let session = StudySession(
             buildStudyQueue: dependencies.buildStudyQueue,
-            reviewCard: dependencies.reviewCard
+            reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock
         )
         _ = try await session.start()
 
@@ -171,18 +180,106 @@ struct StudySessionTests {
         #expect(await dependencies.cardRepository.cardsByDeckCallCount == 0)
     }
 
+    @Test func schedulesAgainCardForRelearningAndWaitsUntilDue() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let nextReviewDate = now.addingTimeInterval(300)
+        let clock = MutableStudyClock(now: now)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let dependencies = makeDependencies(
+            cards: [card],
+            now: now,
+            schedulingEngine: ShortTermStudySessionSchedulingEngine(nextReviewDate: nextReviewDate),
+            clock: clock
+        )
+        let session = StudySession(
+            buildStudyQueue: dependencies.buildStudyQueue,
+            reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock
+        )
+        _ = try await session.start()
+
+        let waitingState = try await session.answer(.again)
+
+        #expect(waitingState.currentCard == nil)
+        #expect(waitingState.reviewedCount == 1)
+        #expect(waitingState.totalCount == 1)
+        #expect(waitingState.scheduledCardCount == 1)
+        #expect(waitingState.nextReviewDate == nextReviewDate)
+        #expect(waitingState.isWaiting)
+        #expect(!waitingState.isFinished)
+
+        clock.advance(to: nextReviewDate)
+        let resumedState = await session.refresh()
+
+        #expect(resumedState.currentCard?.id == card.id)
+        #expect(resumedState.currentCard?.scheduling.learningState == .relearning)
+        #expect(resumedState.scheduledCardCount == 0)
+        #expect(resumedState.nextReviewDate == nil)
+        #expect(!resumedState.isWaiting)
+        #expect(!resumedState.isFinished)
+    }
+
+    @Test func usesResultingLearningStateRatherThanSelectedRatingToScheduleRepeat() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let nextReviewDate = now.addingTimeInterval(600)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let dependencies = makeDependencies(
+            cards: [card],
+            now: now,
+            schedulingEngine: ShortTermStudySessionSchedulingEngine(nextReviewDate: nextReviewDate)
+        )
+        let session = StudySession(
+            buildStudyQueue: dependencies.buildStudyQueue,
+            reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock
+        )
+        _ = try await session.start()
+
+        let state = try await session.answer(.hard)
+
+        #expect(state.isWaiting)
+        #expect(state.nextReviewDate == nextReviewDate)
+    }
+
+    @Test func appendsImmediatelyDueLearningCardAfterRemainingCards() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let firstCard = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let secondCard = makeDueCard(idValue: 2, deckID: UUID(), now: now)
+        let dependencies = makeDependencies(
+            cards: [firstCard, secondCard],
+            now: now,
+            schedulingEngine: ShortTermStudySessionSchedulingEngine(nextReviewDate: now)
+        )
+        let session = StudySession(
+            buildStudyQueue: dependencies.buildStudyQueue,
+            reviewCard: dependencies.reviewCard,
+            clock: dependencies.clock
+        )
+        _ = try await session.start()
+
+        let secondState = try await session.answer(.again)
+        let repeatedState = try await session.answer(.again)
+
+        #expect(secondState.currentCard?.id == secondCard.id)
+        #expect(repeatedState.currentCard?.id == firstCard.id)
+        #expect(repeatedState.reviewedCount == 2)
+        #expect(repeatedState.totalCount == 2)
+    }
+
     private func makeDependencies(
         decks: [Deck] = [],
         cards: [Card],
         now: Date = Date(timeIntervalSince1970: 10_000),
-        schedulingEngine: any SchedulingEngine = StudySessionSchedulingEngine()
+        schedulingEngine: any SchedulingEngine = StudySessionSchedulingEngine(),
+        clock: (any Clock)? = nil
     ) -> StudySessionDependencies {
+        let clock = clock ?? FixedClock(now: now)
         let cardRepository = CountingCardRepository(cards: cards)
         let reviewHistoryRepository = InMemoryReviewHistoryRepository()
         let buildStudyQueue = BuildStudyQueue(
             deckRepository: InMemoryDeckRepository(decks: decks),
             cardRepository: cardRepository,
-            clock: FixedClock(now: now)
+            clock: clock
         )
         let reviewCard = ReviewCard(
             cardRepository: cardRepository,
@@ -191,13 +288,14 @@ struct StudySessionTests {
                 reviewHistoryRepository: reviewHistoryRepository
             ),
             schedulingEngine: schedulingEngine,
-            clock: FixedClock(now: now),
+            clock: clock,
             uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "00000000-0000-0000-0000-000000000999")!)
         )
 
         return StudySessionDependencies(
             buildStudyQueue: buildStudyQueue,
             reviewCard: reviewCard,
+            clock: clock,
             cardRepository: cardRepository,
             reviewHistoryRepository: reviewHistoryRepository
         )
@@ -216,6 +314,7 @@ struct StudySessionTests {
 private struct StudySessionDependencies {
     let buildStudyQueue: BuildStudyQueue
     let reviewCard: ReviewCard
+    let clock: any Clock
     let cardRepository: CountingCardRepository
     let reviewHistoryRepository: InMemoryReviewHistoryRepository
 }
@@ -282,4 +381,44 @@ private struct FailingStudySessionSchedulingEngine: SchedulingEngine {
 
 private enum StudySessionSchedulingFailure: Error {
     case failed
+}
+
+private struct ShortTermStudySessionSchedulingEngine: SchedulingEngine {
+    let nextReviewDate: Date
+
+    func schedule(
+        state: SchedulingState,
+        rating: ReviewRating,
+        reviewedAt: Date
+    ) -> SchedulingResult {
+        SchedulingResult(
+            state: makeSchedulingState(
+                dueDate: nextReviewDate,
+                lastReviewDate: reviewedAt,
+                stability: state.stability + 1,
+                difficulty: state.difficulty + 1,
+                learningState: rating == .again ? .relearning : .learning,
+                learningStep: 0
+            )
+        )
+    }
+}
+
+private final class MutableStudyClock: Clock, @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Date
+
+    init(now: Date) {
+        value = now
+    }
+
+    nonisolated var now: Date {
+        lock.withLock { value }
+    }
+
+    nonisolated func advance(to date: Date) {
+        lock.withLock {
+            value = date
+        }
+    }
 }

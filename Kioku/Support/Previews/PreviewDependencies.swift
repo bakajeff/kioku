@@ -241,8 +241,14 @@ struct PreviewUseCaseFactory {
                     clock: clock,
                     uuidGenerator: uuidGenerator
                 ),
+                clock: clock,
                 deckID: deckID
             ),
+            previewReviewRatings: PreviewReviewRatings(
+                schedulingEngine: PreviewSchedulingEngine(),
+                clock: clock
+            ),
+            clock: clock,
             speakCardFront: SpeakCardFront(
                 deckRepository: deckRepository,
                 speechSynthesizer: PreviewSpeechSynthesizer()

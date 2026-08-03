@@ -5,27 +5,43 @@ import Observation
 @Observable
 final class StudyViewModel {
     private let session: StudySession
+    private let previewReviewRatings: PreviewReviewRatings
+    private let clock: any Clock
     private let speakCardFront: SpeakCardFront
 
     private(set) var currentCard: Card?
     private(set) var reviewedCount = 0
     private(set) var totalCount = 0
+    private(set) var scheduledCardCount = 0
+    private(set) var nextReviewDate: Date?
+    private(set) var ratingIntervals: [ReviewRating: TimeInterval] = [:]
     private(set) var isAnswerRevealed = false
     private(set) var isLoading = false
     private(set) var isReviewing = false
     var errorMessage: LocalizedStringResource?
 
-    init(session: StudySession, speakCardFront: SpeakCardFront) {
+    init(
+        session: StudySession,
+        previewReviewRatings: PreviewReviewRatings,
+        clock: any Clock,
+        speakCardFront: SpeakCardFront
+    ) {
         self.session = session
+        self.previewReviewRatings = previewReviewRatings
+        self.clock = clock
         self.speakCardFront = speakCardFront
     }
 
     var isFinished: Bool {
-        currentCard == nil && totalCount > 0
+        currentCard == nil && totalCount > 0 && scheduledCardCount == 0
     }
 
     var isEmpty: Bool {
         currentCard == nil && totalCount == 0 && !isLoading
+    }
+
+    var isWaiting: Bool {
+        currentCard == nil && scheduledCardCount > 0
     }
 
     func start() async {
@@ -86,13 +102,35 @@ final class StudyViewModel {
         speakCardFront.stop()
     }
 
+    func resumeWhenNextCardIsDue() async {
+        guard let nextReviewDate else {
+            return
+        }
+
+        let delay = max(nextReviewDate.timeIntervalSince(clock.now), 0)
+        do {
+            try await Task.sleep(for: .seconds(delay))
+        } catch {
+            return
+        }
+
+        guard !Task.isCancelled else {
+            return
+        }
+
+        apply(await session.refresh())
+    }
+
     private func apply(_ state: StudySessionState) {
-        let previousCardID = currentCard?.id
+        let previousCard = currentCard
         currentCard = state.currentCard
         reviewedCount = state.reviewedCount
         totalCount = state.totalCount
+        scheduledCardCount = state.scheduledCardCount
+        nextReviewDate = state.nextReviewDate
+        ratingIntervals = currentCard.flatMap { try? previewReviewRatings(card: $0) } ?? [:]
 
-        if previousCardID != currentCard?.id {
+        if previousCard != currentCard {
             speakCardFront.stop()
         }
     }
@@ -104,6 +142,9 @@ extension StudyViewModel {
         currentCard: Card? = nil,
         reviewedCount: Int = 0,
         totalCount: Int = 1,
+        scheduledCardCount: Int = 0,
+        nextReviewDate: Date? = nil,
+        ratingIntervals: [ReviewRating: TimeInterval]? = nil,
         isAnswerRevealed: Bool = false,
         isLoading: Bool = false,
         isReviewing: Bool = false,
@@ -113,6 +154,11 @@ extension StudyViewModel {
         viewModel.currentCard = currentCard
         viewModel.reviewedCount = reviewedCount
         viewModel.totalCount = totalCount
+        viewModel.scheduledCardCount = scheduledCardCount
+        viewModel.nextReviewDate = nextReviewDate
+        viewModel.ratingIntervals = ratingIntervals ?? currentCard.map { _ in
+            [.again: 60, .hard: 300, .good: 86_400, .easy: 345_600]
+        } ?? [:]
         viewModel.isAnswerRevealed = isAnswerRevealed
         viewModel.isLoading = isLoading
         viewModel.isReviewing = isReviewing
