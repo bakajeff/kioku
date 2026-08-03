@@ -193,9 +193,13 @@ struct DeckListView: View {
     }
 
     private func summaryText(_ summary: DeckListItemSummary) -> String {
-        String(
-            localized: "\(cardCountText(summary.totalCards)) - \(studyCountText(summary.cardsAvailableToStudy))",
-            comment: "Deck row summary. Example: 3 cards - 1 to study."
+        guard summary.totalCards > 0 else {
+            return String(localized: "No cards yet", comment: "Empty deck summary.")
+        }
+
+        return String(
+            localized: "\(cardCountText(summary.totalCards)) · \(studyCountText(summary.cardsAvailableToStudy))",
+            comment: "Deck row summary. Example: 3 cards · 1 to study."
         )
     }
 
@@ -205,7 +209,7 @@ struct DeckListView: View {
 
     private func studyCountText(_ count: Int) -> String {
         count == 0
-            ? String(localized: "All caught up", comment: "No cards are due for study.")
+            ? String(localized: "Up to date", comment: "No cards are due for study.")
             : String(localized: "\(count) to study", comment: "Number of cards due for study.")
     }
 

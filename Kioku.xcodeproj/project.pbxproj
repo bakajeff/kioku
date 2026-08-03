@@ -6,14 +6,24 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		26A00012300AB1A100DB0349 /* FSRS in Frameworks */ = {isa = PBXBuildFile; productRef = 26A00013300AB1A100DB0349 /* FSRS */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		26A00016300AB1A100DB0349 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 269544B6300AB1A000DB0349 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 269544BD300AB1A000DB0349;
+			remoteInfo = Kioku;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		269544BE300AB1A000DB0349 /* Kioku.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kioku.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		26A00011300AB1A100DB0349 /* KiokuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KiokuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
-
-/* Begin PBXBuildFile section */
-		26A00012300AB1A100DB0349 /* FSRS in Frameworks */ = {isa = PBXBuildFile; productRef = 26A00013300AB1A100DB0349 /* FSRS */; };
-/* End PBXBuildFile section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		269544C0300AB1A000DB0349 /* Kioku */ = {
@@ -66,16 +76,6 @@
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
-
-/* Begin PBXContainerItemProxy section */
-		26A00016300AB1A100DB0349 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 269544B6300AB1A000DB0349 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 269544BD300AB1A000DB0349;
-			remoteInfo = Kioku;
-		};
-/* End PBXContainerItemProxy section */
 
 /* Begin PBXNativeTarget section */
 		269544BD300AB1A000DB0349 /* Kioku */ = {

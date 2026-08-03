@@ -66,14 +66,14 @@ struct DeckDetailView: View {
     private var deckSummary: some View {
         Group {
             LabeledContent {
-                Text(cardCountText(viewModel.summary.totalCards))
+                Text(viewModel.summary.totalCards, format: .number)
                     .foregroundStyle(.secondary)
             } label: {
                 Label("Cards", systemImage: "rectangle.stack")
             }
 
             LabeledContent {
-                Text(studyCountText(viewModel.summary.cardsAvailableToStudy))
+                studyCountValue
                     .foregroundStyle(.secondary)
             } label: {
                 Label("To Study", systemImage: studyCountIcon)
@@ -98,12 +98,10 @@ struct DeckDetailView: View {
             ContentUnavailableView {
                 Label("No Cards", systemImage: "rectangle.stack.badge.plus")
             } description: {
-                Text("Use the add button to create your first card.")
+                Text("Add your first card to start studying.")
             }
             .frame(maxWidth: .infinity, minHeight: 220)
             .accessibilityIdentifier("deckDetail.empty")
-        } footer: {
-            Text("After you create cards, they will appear here.")
         }
     }
 
@@ -159,14 +157,13 @@ struct DeckDetailView: View {
         viewModel.summary.cardsAvailableToStudy == 0 ? "checkmark.circle" : "play.circle"
     }
 
-    private func cardCountText(_ count: Int) -> String {
-        String(localized: "\(count) cards", comment: "Number of cards in a deck.")
-    }
-
-    private func studyCountText(_ count: Int) -> String {
-        count == 0
-            ? String(localized: "All caught up", comment: "No cards are due for study.")
-            : String(localized: "\(count) to study", comment: "Number of cards due for study.")
+    @ViewBuilder
+    private var studyCountValue: some View {
+        if viewModel.summary.cardsAvailableToStudy == 0 {
+            Text("Up to date")
+        } else {
+            Text(viewModel.summary.cardsAvailableToStudy, format: .number)
+        }
     }
 }
 
