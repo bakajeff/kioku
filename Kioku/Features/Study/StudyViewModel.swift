@@ -109,7 +109,7 @@ final class StudyViewModel {
 
         let delay = max(nextReviewDate.timeIntervalSince(clock.now), 0)
         do {
-            try await Task.sleep(for: .seconds(delay))
+            try await Task.sleep(for: .seconds(delay), tolerance: .zero)
         } catch {
             return
         }

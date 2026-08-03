@@ -80,6 +80,29 @@ struct StudyViewModelTests {
         #expect(dependencies.viewModel.ratingIntervals.isEmpty)
     }
 
+    @Test func resumesImmediatelyWhenScheduledCardIsAlreadyDue() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let nextReviewDate = now.addingTimeInterval(300)
+        let clock = MutableStudyViewClock(now: now)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let dependencies = makeDependencies(
+            cards: [card],
+            schedulingEngine: ShortTermStudyViewSchedulingEngine(nextReviewDate: nextReviewDate),
+            clock: clock
+        )
+        await dependencies.viewModel.start()
+        dependencies.viewModel.revealAnswer()
+        await dependencies.viewModel.answer(.again)
+
+        clock.advance(to: nextReviewDate)
+        await dependencies.viewModel.resumeWhenNextCardIsDue()
+
+        #expect(dependencies.viewModel.currentCard?.id == card.id)
+        #expect(dependencies.viewModel.scheduledCardCount == 0)
+        #expect(dependencies.viewModel.nextReviewDate == nil)
+        #expect(!dependencies.viewModel.isWaiting)
+    }
+
     @Test func answersAndAdvancesToNextCard() async throws {
         let now = Date(timeIntervalSince1970: 10_000)
         let firstCard = makeDueCard(idValue: 1, deckID: UUID(), now: now)
@@ -311,16 +334,18 @@ struct StudyViewModelTests {
         now: Date = Date(timeIntervalSince1970: 10_000),
         schedulingEngine: any SchedulingEngine = StudyViewSchedulingEngine(),
         reviewHistoryRepository: any ReviewHistoryRepository = CountingReviewHistoryRepository(),
-        speechSynthesizer: (any SpeechSynthesizer)? = nil
+        speechSynthesizer: (any SpeechSynthesizer)? = nil,
+        clock: (any Clock)? = nil
     ) -> StudyViewModelDependencies {
         let speechSynthesizer = speechSynthesizer ?? SpySpeechSynthesizer()
+        let clock = clock ?? FixedClock(now: now)
         let cardRepository = InMemoryCardRepository(cards: cards)
         let decks = decks ?? cards.map { makeDeck(for: $0.deckID) }
         let deckRepository = InMemoryDeckRepository(decks: decks)
         let buildStudyQueue = BuildStudyQueue(
             deckRepository: deckRepository,
             cardRepository: cardRepository,
-            clock: FixedClock(now: now)
+            clock: clock
         )
         let reviewCard = ReviewCard(
             cardRepository: cardRepository,
@@ -329,10 +354,9 @@ struct StudyViewModelTests {
                 reviewHistoryRepository: reviewHistoryRepository
             ),
             schedulingEngine: schedulingEngine,
-            clock: FixedClock(now: now),
+            clock: clock,
             uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "00000000-0000-0000-0000-000000000999")!)
         )
-        let clock = FixedClock(now: now)
         let session = StudySession(
             buildStudyQueue: buildStudyQueue,
             reviewCard: reviewCard,
@@ -495,6 +519,25 @@ private struct ShortTermStudyViewSchedulingEngine: SchedulingEngine {
 
 private enum StudyViewSchedulingFailure: Error {
     case failed
+}
+
+private final class MutableStudyViewClock: Clock, @unchecked Sendable {
+    private let lock = NSLock()
+    private var storedNow: Date
+
+    init(now: Date) {
+        storedNow = now
+    }
+
+    nonisolated var now: Date {
+        lock.withLock { storedNow }
+    }
+
+    nonisolated func advance(to date: Date) {
+        lock.withLock {
+            storedNow = date
+        }
+    }
 }
 
 @MainActor

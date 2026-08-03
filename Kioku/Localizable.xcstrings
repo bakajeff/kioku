@@ -1252,6 +1252,16 @@
         }
       }
     },
+    "Preparing next card" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando próximo cartão"
+          }
+        }
+      }
+    },
     "Review Scheduled" : {
       "localizations" : {
         "pt-BR" : {

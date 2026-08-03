@@ -77,9 +77,7 @@ struct StudyView: View {
             VStack(spacing: 8) {
                 Text("The next card will appear automatically when it is due.")
                 if let nextReviewDate = viewModel.nextReviewDate {
-                    Text(nextReviewDate, style: .relative)
-                        .font(.headline)
-                        .foregroundStyle(.primary)
+                    reviewCountdown(to: nextReviewDate)
                 }
             }
         } actions: {
@@ -89,6 +87,30 @@ struct StudyView: View {
             .buttonStyle(.borderedProminent)
         }
         .accessibilityIdentifier("study.waiting")
+    }
+
+    private func reviewCountdown(to date: Date) -> some View {
+        TimelineView(.periodic(from: .now, by: 0.25)) { context in
+            let remainingInterval = date.timeIntervalSince(context.date)
+
+            if remainingInterval > 1 {
+                Text(date, style: .relative)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+            } else if remainingInterval > 0 {
+                Text("Now")
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+            } else {
+                HStack(spacing: 8) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text("Preparing next card")
+                }
+                .font(.headline)
+                .foregroundStyle(.primary)
+            }
+        }
     }
 
     private func studyContent(_ card: Card) -> some View {
