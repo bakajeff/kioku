@@ -49,8 +49,20 @@ final class SwiftDataCardRepository: CardRepository, @unchecked Sendable {
             return
         }
 
+        let reviewRecords = try fetchReviewRecords(cardID: id)
+        reviewRecords.forEach(modelContext.delete)
         modelContext.delete(record)
         try modelContext.save()
+    }
+
+    private func fetchReviewRecords(cardID: UUID) throws -> [ReviewRecord] {
+        let descriptor = FetchDescriptor<ReviewRecord>(
+            predicate: #Predicate { record in
+                record.cardID == cardID
+            }
+        )
+
+        return try modelContext.fetch(descriptor)
     }
 
     private func fetchRecord(id: UUID) throws -> CardRecord? {

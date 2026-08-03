@@ -115,18 +115,20 @@ struct DeckDetailView: View {
                 }
                 .accessibilityIdentifier("deckDetail.card.\(card.id.uuidString)")
                 .swipeActions {
+                    Button(role: .destructive) {
+                        Task {
+                            await viewModel.deleteCard(card)
+                        }
+                    } label: {
+                        Label("Delete", systemImage: "trash")
+                            .labelStyle(.iconOnly)
+                    }
+
                     Button {
                         editorState = .editing(card)
                     } label: {
                         Label("Edit", systemImage: "pencil")
-                    }
-                }
-            }
-            .onDelete { offsets in
-                let cardsToDelete = offsets.map { viewModel.cards[$0] }
-                Task {
-                    for card in cardsToDelete {
-                        await viewModel.deleteCard(card)
+                            .labelStyle(.iconOnly)
                     }
                 }
             }

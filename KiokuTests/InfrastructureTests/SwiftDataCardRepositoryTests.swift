@@ -115,6 +115,28 @@ struct SwiftDataCardRepositoryTests {
         #expect(savedCard == nil)
     }
 
+    @Test func deletesCardAndDependentReviews() async throws {
+        let container = try ModelContainerFactory.make(isStoredInMemoryOnly: true)
+        let context = ModelContext(container)
+        let cardRepository = SwiftDataCardRepository(modelContext: context)
+        let reviewHistoryRepository = SwiftDataReviewHistoryRepository(modelContext: context)
+        let card = makeCard(idValue: 1, deckID: makeDeck(idValue: 1, name: "Japanese").id, front: "Question")
+        let otherCard = makeCard(idValue: 2, deckID: card.deckID, front: "Other")
+        let review = makeReview(idValue: 1, cardID: card.id)
+        let otherReview = makeReview(idValue: 2, cardID: otherCard.id)
+        try await cardRepository.save(card)
+        try await cardRepository.save(otherCard)
+        try await reviewHistoryRepository.save(review)
+        try await reviewHistoryRepository.save(otherReview)
+
+        try await cardRepository.delete(id: card.id)
+
+        #expect(try await cardRepository.card(id: card.id) == nil)
+        #expect(try await reviewHistoryRepository.review(id: review.id) == nil)
+        #expect(try await cardRepository.card(id: otherCard.id) == otherCard)
+        #expect(try await reviewHistoryRepository.review(id: otherReview.id) == otherReview)
+    }
+
     @Test func returnsNilForMissingID() async throws {
         let repository = try makeRepository()
 
