@@ -373,6 +373,16 @@
         }
       }
     },
+    "Answer" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resposta"
+          }
+        }
+      }
+    },
     "All Caught Up" : {
       "localizations" : {
         "pt-BR" : {
@@ -531,6 +541,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dificuldade"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir"
           }
         }
       }
@@ -873,6 +893,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reaprendendo"
+          }
+        }
+      }
+    },
+    "Question" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pergunta"
           }
         }
       }

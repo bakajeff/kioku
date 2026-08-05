@@ -6,6 +6,7 @@ struct StudyView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State var viewModel: StudyViewModel
+    @State private var pendingRating: ReviewRating? = nil
     var startsOnAppear = true
 
     var body: some View {
@@ -22,8 +23,14 @@ struct StudyView: View {
                 studyContent(card)
             }
         }
-        .navigationTitle("Study")
+        .navigationTitle("Review")
         .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.impact(flexibility: .soft), trigger: viewModel.isAnswerRevealed) { wasRevealed, isRevealed in
+            !wasRevealed && isRevealed
+        }
+        .sensoryFeedback(.success, trigger: viewModel.isFinished) { wasFinished, isFinished in
+            !wasFinished && isFinished
+        }
         .localizedErrorAlert(viewModel.errorMessage) {
             viewModel.errorMessage = nil
         }
@@ -66,6 +73,11 @@ struct StudyView: View {
             Label("Session Completed", systemImage: "checkmark.circle.fill")
         } description: {
             Text(finishedSummaryText)
+        } actions: {
+            Button("Done") {
+                dismiss()
+            }
+            .buttonStyle(.borderedProminent)
         }
         .accessibilityIdentifier("study.finished")
     }
@@ -84,7 +96,7 @@ struct StudyView: View {
             Button("Finish for Now") {
                 dismiss()
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.bordered)
         }
         .accessibilityIdentifier("study.waiting")
     }
@@ -133,17 +145,9 @@ struct StudyView: View {
 
     private var progressHeader: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(progressTitle)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-
-                Spacer(minLength: 12)
-
-                Text(remainingText)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
+            Text(progressTitle)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.secondary)
 
             ProgressView(value: Double(viewModel.reviewedCount), total: Double(max(viewModel.totalCount, 1)))
                 .accessibilityLabel("Study session progress")
@@ -158,18 +162,14 @@ struct StudyView: View {
 
             if viewModel.isAnswerRevealed {
                 answerSection(card)
-                    .transition(
-                        reduceMotion
-                            ? .opacity
-                            : .opacity.combined(with: .move(edge: .top))
-                    )
+                    .transition(.opacity)
             }
         }
-        .padding(20)
+        .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             Color(uiColor: .secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+            in: RoundedRectangle(cornerRadius: 24, style: .continuous)
         )
         .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: viewModel.isAnswerRevealed)
     }
@@ -177,23 +177,22 @@ struct StudyView: View {
     private func frontSection(_ card: Card) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .center, spacing: 12) {
-                Text("Front")
-                    .font(.caption.weight(.semibold))
+                Text("Question")
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    .textCase(.uppercase)
 
                 Spacer(minLength: 12)
 
-            Button {
-                Task {
-                    await viewModel.speakCurrentCardFront()
-                }
-            } label: {
+                Button {
+                    Task {
+                        await viewModel.speakCurrentCardFront()
+                    }
+                } label: {
                     Image(systemName: "speaker.wave.2")
                         .frame(width: 44, height: 44)
                         .contentShape(.circle)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
                 .accessibilityLabel("Listen to card front")
                 .accessibilityHint("Plays the front of the current card")
@@ -215,10 +214,9 @@ struct StudyView: View {
         VStack(alignment: .leading, spacing: 16) {
             Divider()
 
-            Text("Back")
-                .font(.caption.weight(.semibold))
+            Text("Answer")
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .textCase(.uppercase)
 
             Text(card.back.isEmpty ? String(localized: "No back") : card.back)
                 .font(.title3)
@@ -232,36 +230,29 @@ struct StudyView: View {
 
     @ViewBuilder
     private var bottomControls: some View {
-        VStack {
-            if viewModel.isAnswerRevealed {
-                ratingButtons
-            } else {
-                revealAnswerButton
+        GlassEffectContainer(spacing: 12) {
+            VStack {
+                if viewModel.isAnswerRevealed {
+                    ratingButtons
+                } else {
+                    revealAnswerButton
+                }
             }
+            .padding(8)
+            .glassEffect(.regular, in: .rect(cornerRadius: 30))
         }
         .frame(maxWidth: 560)
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity)
-        .background(.bar)
-        .overlay(alignment: .top) {
-            Divider()
-        }
-        .overlay {
-            if viewModel.isReviewing {
-                ProgressView()
-                    .controlSize(.regular)
-                    .padding(12)
-                    .background(.regularMaterial, in: Circle())
-            }
-        }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: viewModel.isAnswerRevealed)
     }
 
     private var revealAnswerButton: some View {
         Button {
             viewModel.revealAnswer()
         } label: {
-            Label("Show Answer", systemImage: "eye")
+            Text("Show Answer")
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 44)
         }
@@ -274,22 +265,22 @@ struct StudyView: View {
     private var ratingButtons: some View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(spacing: 8) {
-                ratingButton("Again", identifier: "again", systemImage: "arrow.counterclockwise", tint: .red, rating: .again)
-                ratingButton("Hard", identifier: "hard", systemImage: "exclamationmark", tint: .orange, rating: .hard)
-                ratingButton("Good", identifier: "good", systemImage: "checkmark", tint: .blue, rating: .good)
-                ratingButton("Easy", identifier: "easy", systemImage: "sparkles", tint: .green, rating: .easy)
+                ratingButton("Again", identifier: "again", tint: .red, rating: .again)
+                ratingButton("Hard", identifier: "hard", rating: .hard)
+                ratingButton("Good", identifier: "good", rating: .good)
+                ratingButton("Easy", identifier: "easy", rating: .easy)
             }
             .disabled(viewModel.isReviewing)
             .accessibilityIdentifier("study.ratingButtons")
         } else {
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 GridRow {
-                    ratingButton("Again", identifier: "again", systemImage: "arrow.counterclockwise", tint: .red, rating: .again)
-                    ratingButton("Hard", identifier: "hard", systemImage: "exclamationmark", tint: .orange, rating: .hard)
+                    ratingButton("Again", identifier: "again", tint: .red, rating: .again)
+                    ratingButton("Hard", identifier: "hard", rating: .hard)
                 }
                 GridRow {
-                    ratingButton("Good", identifier: "good", systemImage: "checkmark", tint: .blue, rating: .good)
-                    ratingButton("Easy", identifier: "easy", systemImage: "sparkles", tint: .green, rating: .easy)
+                    ratingButton("Good", identifier: "good", rating: .good)
+                    ratingButton("Easy", identifier: "easy", rating: .easy)
                 }
             }
             .disabled(viewModel.isReviewing)
@@ -300,17 +291,19 @@ struct StudyView: View {
     private func ratingButton(
         _ title: LocalizedStringResource,
         identifier: String,
-        systemImage: String,
-        tint: Color,
+        tint: Color = .primary,
         rating: ReviewRating
     ) -> some View {
         Button {
             Task {
+                pendingRating = rating
+                defer { pendingRating = nil }
                 await viewModel.answer(rating)
             }
         } label: {
             VStack(spacing: 4) {
-                Label(title, systemImage: systemImage)
+                Text(title)
+                    .fontWeight(.medium)
                 if let interval = viewModel.ratingIntervals[rating] {
                     Text(ratingIntervalText(interval))
                         .font(.caption)
@@ -319,10 +312,18 @@ struct StudyView: View {
             }
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 52)
+                .opacity(pendingRating == rating ? 0 : 1)
         }
         .buttonStyle(.bordered)
         .controlSize(.large)
         .tint(tint)
+        .overlay {
+            if pendingRating == rating {
+                ProgressView()
+                    .controlSize(.small)
+            }
+        }
+        .opacity(viewModel.isReviewing && pendingRating != rating ? 0.55 : 1)
         .accessibilityValue(
             viewModel.ratingIntervals[rating].map(ratingIntervalText) ?? ""
         )
@@ -353,14 +354,9 @@ struct StudyView: View {
 
     private var progressTitle: String {
         String(
-            localized: "\(viewModel.reviewedCount) of \(viewModel.totalCount) studied",
-            comment: "Study progress title. Example: 2 of 10 studied."
+            localized: "\(viewModel.reviewedCount) of \(viewModel.totalCount)",
+            comment: "Study progress title. Example: 2 of 10."
         )
-    }
-
-    private var remainingText: String {
-        let remainingCount = max(viewModel.totalCount - viewModel.reviewedCount, 0)
-        return String(localized: "\(remainingCount) remaining", comment: "Cards remaining in the study session.")
     }
 
     private var finishedSummaryText: String {
