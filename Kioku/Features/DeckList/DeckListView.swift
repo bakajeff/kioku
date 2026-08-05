@@ -283,7 +283,10 @@ private struct DeckEditorView: View {
                 Section {
                     Picker("Reading Language", selection: $speechLanguage) {
                         ForEach(SpeechLanguage.allCases, id: \.self) { language in
-                            Text(language.displayName)
+                            Text(language.localizedName)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                                .truncationMode(.tail)
                                 .tag(language)
                         }
                     }
@@ -330,8 +333,27 @@ private struct DeckEditorView: View {
 }
 
 private extension SpeechLanguage {
-    var displayName: String {
-        Locale.autoupdatingCurrent.localizedString(forIdentifier: rawValue) ?? rawValue
+    var localizedName: LocalizedStringResource {
+        switch self {
+        case .portugueseBrazil:
+            "Portuguese (Brazil)"
+        case .englishUnitedStates:
+            "English (US)"
+        case .spanishSpain:
+            "Spanish (Spain)"
+        case .frenchFrance:
+            "French (France)"
+        case .germanGermany:
+            "German"
+        case .italianItaly:
+            "Italian"
+        case .japaneseJapan:
+            "Japanese"
+        case .koreanSouthKorea:
+            "Korean"
+        case .chineseChina:
+            "Simplified Chinese"
+        }
     }
 }
 

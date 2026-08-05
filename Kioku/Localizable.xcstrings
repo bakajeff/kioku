@@ -492,6 +492,16 @@
         }
       }
     },
+    "Simplified Chinese" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chinês simplificado"
+          }
+        }
+      }
+    },
     "Create a deck to start studying." : {
       "localizations" : {
         "pt-BR" : {
@@ -635,6 +645,16 @@
         }
       }
     },
+    "English (US)" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inglês (EUA)"
+          }
+        }
+      }
+    },
     "Enter a deck name." : {
       "localizations" : {
         "pt-BR" : {
@@ -685,6 +705,26 @@
         }
       }
     },
+    "French (France)" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Francês (França)"
+          }
+        }
+      }
+    },
+    "German" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alemão"
+          }
+        }
+      }
+    },
     "Good" : {
       "comment" : "Review rating button for a good recall.",
       "localizations" : {
@@ -726,6 +766,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em %@"
+          }
+        }
+      }
+    },
+    "Italian" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italiano"
+          }
+        }
+      }
+    },
+    "Japanese" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japonês"
+          }
+        }
+      }
+    },
+    "Korean" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coreano"
           }
         }
       }
@@ -1005,6 +1075,16 @@
         }
       }
     },
+    "Portuguese (Brazil)" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Português (Brasil)"
+          }
+        }
+      }
+    },
     "Question" : {
       "localizations" : {
         "pt-BR" : {
@@ -1176,6 +1256,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desde a última revisão"
+          }
+        }
+      }
+    },
+    "Spanish (Spain)" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espanhol (Espanha)"
           }
         }
       }
