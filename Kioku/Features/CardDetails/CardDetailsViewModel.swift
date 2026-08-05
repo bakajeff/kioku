@@ -42,6 +42,7 @@ final class CardDetailsViewModel {
             errorMessage = "Unable to load card details."
         }
     }
+
 }
 
 #if DEBUG
