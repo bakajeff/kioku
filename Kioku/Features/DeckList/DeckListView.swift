@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct DeckListView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     @State var viewModel: DeckListViewModel
     var loadsOnAppear = true
     let makeDeckDetailView: (Deck) -> DeckDetailView
@@ -11,7 +13,11 @@ struct DeckListView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if viewModel.decks.isEmpty {
+                if viewModel.isLoading && viewModel.decks.isEmpty {
+                    ProgressView("Loading Decks")
+                        .controlSize(.regular)
+                        .accessibilityIdentifier("deckList.loading")
+                } else if viewModel.decks.isEmpty {
                     ContentUnavailableView {
                         Label("No Decks", systemImage: "rectangle.stack")
                     } description: {
@@ -28,51 +34,50 @@ struct DeckListView: View {
                     .accessibilityIdentifier("deckList.empty")
                 } else {
                     List {
-                        Section {
-                            ForEach(viewModel.decks) { deck in
-                                NavigationLink {
-                                    makeDeckDetailView(deck)
+                        ForEach(viewModel.decks) { deck in
+                            NavigationLink {
+                                makeDeckDetailView(deck)
+                            } label: {
+                                deckRow(deck)
+                            }
+                            .swipeActions {
+                                Button(role: .destructive) {
+                                    viewModel.requestDeleteDeck(deck)
                                 } label: {
-                                    deckRow(deck)
+                                    Label("Delete", systemImage: "trash")
+                                        .labelStyle(.iconOnly)
                                 }
-                                .swipeActions {
-                                    Button(role: .destructive) {
-                                        viewModel.requestDeleteDeck(deck)
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                            .labelStyle(.iconOnly)
-                                    }
 
-                                    Button {
-                                        deckBeingRenamed = deck
-                                        renameDraft = deck.name
-                                    } label: {
-                                        Label("Rename", systemImage: "pencil")
-                                            .labelStyle(.iconOnly)
-                                    }
+                                Button {
+                                    deckBeingRenamed = deck
+                                    renameDraft = deck.name
+                                } label: {
+                                    Label("Rename", systemImage: "pencil")
+                                        .labelStyle(.iconOnly)
                                 }
                             }
-                        } header: {
-                            Text("Decks")
                         }
                     }
+                    .listStyle(.insetGrouped)
                 }
             }
-            .navigationTitle("Study")
+            .disabled(viewModel.isLoading)
+            .navigationTitle("Decks")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        isCreatingDeck = true
-                    } label: {
-                        Label("Add Deck", systemImage: "plus")
+                    if viewModel.isLoading {
+                        if !viewModel.decks.isEmpty {
+                            ProgressView()
+                                .accessibilityLabel("Loading Decks")
+                        }
+                    } else {
+                        Button {
+                            isCreatingDeck = true
+                        } label: {
+                            Label("Add Deck", systemImage: "plus")
+                        }
                     }
-                    .disabled(viewModel.isLoading)
-                }
-            }
-            .overlay {
-                if viewModel.isLoading {
-                    ProgressView()
                 }
             }
             .sheet(isPresented: $isCreatingDeck) {
@@ -151,56 +156,73 @@ struct DeckListView: View {
             Image(systemName: "rectangle.stack.fill")
                 .font(.title3)
                 .foregroundStyle(.tint)
-                .frame(width: 28)
+                .frame(width: 40, height: 40)
+                .background(
+                    Color.accentColor.opacity(0.12),
+                    in: RoundedRectangle(cornerRadius: 11, style: .continuous)
+                )
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(deck.name)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                    .lineLimit(2)
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 5) {
+                    deckDescription(deck, summary: summary)
+                    statusIndicator(for: summary)
+                }
+            } else {
+                deckDescription(deck, summary: summary)
 
-                Text(summaryText(summary))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                Spacer(minLength: 12)
+
+                statusIndicator(for: summary)
             }
-
-            Spacer(minLength: 12)
-
-            statusIndicator(for: summary)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             "\(deck.name), \(cardCountAccessibilityText(summary.totalCards)), \(studyCountAccessibilityText(summary.cardsAvailableToStudy))"
         )
     }
 
+    private func deckDescription(_ deck: Deck, summary: DeckListItemSummary) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(deck.name)
+                .font(.headline)
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+
+            Text(deckSubtitle(summary))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+    }
+
     @ViewBuilder
     private func statusIndicator(for summary: DeckListItemSummary) -> some View {
-        if summary.cardsAvailableToStudy == 0 {
-            Image(systemName: "checkmark.circle")
-                .font(.body)
+        if summary.totalCards == 0 {
+            EmptyView()
+        } else if summary.cardsAvailableToStudy == 0 {
+            Text("Up to date")
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
                 .accessibilityHidden(true)
         } else {
-            Text("\(summary.cardsAvailableToStudy)")
-                .font(.headline)
+            Text(studyCountText(summary.cardsAvailableToStudy))
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.tint)
+                .lineLimit(1)
+                .contentTransition(.numericText())
                 .accessibilityHidden(true)
         }
     }
 
-    private func summaryText(_ summary: DeckListItemSummary) -> String {
+    private func deckSubtitle(_ summary: DeckListItemSummary) -> String {
         guard summary.totalCards > 0 else {
             return String(localized: "No cards yet", comment: "Empty deck summary.")
         }
 
-        return String(
-            localized: "\(cardCountText(summary.totalCards)) · \(studyCountText(summary.cardsAvailableToStudy))",
-            comment: "Deck row summary. Example: 3 cards · 1 to study."
-        )
+        return cardCountText(summary.totalCards)
     }
 
     private func cardCountText(_ count: Int) -> String {
