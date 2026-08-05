@@ -355,7 +355,18 @@
         }
       }
     },
+    "Add your first card to start reviewing." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione seu primeiro cartão para começar a revisar."
+          }
+        }
+      }
+    },
     "Add your first card to start studying." : {
+      "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
@@ -736,6 +747,16 @@
         }
       }
     },
+    "Loading Deck" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregando baralho"
+          }
+        }
+      }
+    },
     "Loading Decks" : {
       "localizations" : {
         "pt-BR" : {
@@ -1002,6 +1023,16 @@
         }
       }
     },
+    "Review Now" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar agora"
+          }
+        }
+      }
+    },
     "Review Scheduled" : {
       "localizations" : {
         "pt-BR" : {
@@ -1074,7 +1105,18 @@
         }
       }
     },
+    "Starts a review session for this deck" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia uma sessão de revisão para este baralho"
+          }
+        }
+      }
+    },
     "Starts a study session for this deck" : {
+      "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
@@ -1107,6 +1149,7 @@
       }
     },
     "Study Now" : {
+      "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
@@ -1176,7 +1219,18 @@
         }
       }
     },
+    "To Review" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para revisar"
+          }
+        }
+      }
+    },
     "To Study" : {
+      "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
@@ -1313,6 +1367,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em dia"
+          }
+        }
+      }
+    },
+    "Use the Add button to create your first card." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use o botão Adicionar para criar seu primeiro cartão."
           }
         }
       }

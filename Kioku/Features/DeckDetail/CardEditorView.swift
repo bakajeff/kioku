@@ -6,6 +6,8 @@ struct CardEditorView: View {
     let title: LocalizedStringResource
     @State private var front: String
     @State private var back: String
+    @State private var isSaving = false
+    @FocusState private var isFrontFocused: Bool
     let save: (String, String) async -> Bool
 
     private var canSave: Bool {
@@ -30,10 +32,12 @@ struct CardEditorView: View {
                 Section {
                     TextField("Front", text: $front, axis: .vertical)
                         .lineLimit(3, reservesSpace: true)
+                        .focused($isFrontFocused)
                     TextField("Back", text: $back, axis: .vertical)
                         .lineLimit(3, reservesSpace: true)
                 }
             }
+            .disabled(isSaving)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -45,22 +49,39 @@ struct CardEditorView: View {
                             .labelStyle(.iconOnly)
                     }
                     .foregroundStyle(.secondary)
+                    .disabled(isSaving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         Task {
-                            if await save(front, back) {
-                                dismiss()
-                            }
+                            await saveAndDismiss()
                         }
                     } label: {
                         Label("Save", systemImage: "checkmark")
                             .labelStyle(.iconOnly)
                     }
-                    .disabled(!canSave)
+                    .disabled(!canSave || isSaving)
                     .foregroundStyle(.tint)
                 }
             }
+            .onAppear {
+                if front.isEmpty {
+                    isFrontFocused = true
+                }
+            }
+        }
+    }
+
+    private func saveAndDismiss() async {
+        guard !isSaving else {
+            return
+        }
+
+        isSaving = true
+        defer { isSaving = false }
+
+        if await save(front, back) {
+            dismiss()
         }
     }
 }

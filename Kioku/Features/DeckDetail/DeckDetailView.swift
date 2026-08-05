@@ -9,32 +9,45 @@ struct DeckDetailView: View {
 
     var body: some View {
         Group {
-            List {
-                Section {
-                    deckSummary
-                }
+            if viewModel.isLoading && viewModel.deck == nil {
+                ProgressView("Loading Deck")
+                    .controlSize(.regular)
+                    .accessibilityIdentifier("deckDetail.loading")
+            } else {
+                List {
+                    Section {
+                        deckSummary
+                    }
 
-                if viewModel.cards.isEmpty {
-                    emptyCardsSection
-                } else {
-                    cardListSection
+                    if viewModel.cards.isEmpty {
+                        emptyCardsSection
+                    } else {
+                        cardListSection
+                    }
+                }
+                .listStyle(.insetGrouped)
+                .safeAreaInset(edge: .bottom) {
+                    reviewAction
                 }
             }
         }
+        .disabled(viewModel.isLoading)
         .navigationTitle(viewModel.deck?.name ?? String(localized: "Deck"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    editorState = .creating
-                } label: {
-                    Label("Add Card", systemImage: "plus")
+                if viewModel.isLoading {
+                    if viewModel.deck != nil {
+                        ProgressView()
+                            .accessibilityLabel("Loading Deck")
+                    }
+                } else {
+                    Button {
+                        editorState = .creating
+                    } label: {
+                        Label("Add Card", systemImage: "plus")
+                    }
                 }
-            }
-        }
-        .overlay {
-            if viewModel.isLoading {
-                ProgressView()
             }
         }
         .localizedErrorAlert(viewModel.errorMessage) {
@@ -76,30 +89,45 @@ struct DeckDetailView: View {
                 studyCountValue
                     .foregroundStyle(.secondary)
             } label: {
-                Label("To Study", systemImage: studyCountIcon)
+                Label("To Review", systemImage: studyCountIcon)
             }
+        }
+    }
 
-            if viewModel.summary.cardsAvailableToStudy > 0 {
-                NavigationLink {
-                    StudyView(viewModel: makeStudyViewModel())
-                } label: {
-                    Label("Study Now", systemImage: "play.fill")
-                        .font(.headline)
-                        .foregroundStyle(.tint)
+    @ViewBuilder
+    private var reviewAction: some View {
+        if viewModel.summary.cardsAvailableToStudy > 0 {
+            GlassEffectContainer(spacing: 12) {
+                VStack {
+                    NavigationLink {
+                        StudyView(viewModel: makeStudyViewModel())
+                    } label: {
+                        Label("Review Now", systemImage: "play.fill")
+                            .frame(maxWidth: .infinity)
+                            .frame(minHeight: 44)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .accessibilityIdentifier("deckDetail.study")
+                    .accessibilityHint("Starts a review session for this deck")
                 }
-                .accessibilityIdentifier("deckDetail.study")
-                .accessibilityHint("Starts a study session for this deck")
+                .padding(8)
+                .glassEffect(.regular, in: .rect(cornerRadius: 30))
             }
+            .frame(maxWidth: 560)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
         }
     }
 
     private var emptyCardsSection: some View {
         Section {
-            ContentUnavailableView {
-                Label("No Cards", systemImage: "rectangle.stack.badge.plus")
-            } description: {
-                Text("Add your first card to start studying.")
-            }
+            ContentUnavailableView(
+                "No Cards",
+                systemImage: "rectangle.stack.badge.plus",
+                description: Text("Use the Add button to create your first card.")
+            )
             .frame(maxWidth: .infinity, minHeight: 220)
             .accessibilityIdentifier("deckDetail.empty")
         }
@@ -140,7 +168,7 @@ struct DeckDetailView: View {
     private func cardRow(_ card: Card) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(card.front)
-                .font(.headline)
+                .font(.body.weight(.semibold))
                 .foregroundStyle(.primary)
                 .lineLimit(2)
 
