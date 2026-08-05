@@ -14,5 +14,7 @@ struct SchedulingStateTests {
         #expect(state.difficulty == 0)
         #expect(state.learningState == .new)
         #expect(state.learningStep == nil)
+        #expect(state.reviewCount == 0)
+        #expect(state.lapseCount == 0)
     }
 }

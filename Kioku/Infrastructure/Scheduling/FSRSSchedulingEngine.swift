@@ -3,17 +3,11 @@ import class FSRS.FSRS
 import class FSRS.FSRSDefaults
 import struct FSRS.FSRSParameters
 
-final class FSRSSchedulingEngine: SchedulingEngine, @unchecked Sendable {
-    private let fsrs: FSRS
+struct FSRSSchedulingEngine: SchedulingEngine {
+    private let configuration: SchedulerConfiguration
 
     init(configuration: SchedulerConfiguration) {
-        fsrs = FSRS(
-            parameters: FSRSParameters(
-                requestRetention: configuration.desiredRetention,
-                maximumInterval: Double(configuration.maximumInterval),
-                w: FSRSDefaults.defaultWv6
-            )
-        )
+        self.configuration = configuration
     }
 
     func schedule(
@@ -21,6 +15,13 @@ final class FSRSSchedulingEngine: SchedulingEngine, @unchecked Sendable {
         rating: ReviewRating,
         reviewedAt: Date
     ) throws -> SchedulingResult {
+        let fsrs = FSRS(
+            parameters: FSRSParameters(
+                requestRetention: configuration.desiredRetention,
+                maximumInterval: Double(configuration.maximumInterval),
+                w: FSRSDefaults.defaultWv6
+            )
+        )
         let fsrsCard = FSRSSchedulingMapper.toFSRSCard(state, reviewedAt: reviewedAt)
         let fsrsRating = FSRSSchedulingMapper.toFSRSRating(rating)
         let nextCard: FSRSCard

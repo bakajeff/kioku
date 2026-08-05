@@ -14,6 +14,8 @@ final class ReviewRecord {
     var previousDifficulty: Double = 0
     var previousLearningStateRawValue: Int = LearningState.new.rawValue
     var previousLearningStep: Int? = nil
+    var previousReviewCount: Int = 0
+    var previousLapseCount: Int = 0
 
     var resultingDueDate: Date = Date(timeIntervalSince1970: 0)
     var resultingLastReviewDate: Date? = nil
@@ -21,6 +23,8 @@ final class ReviewRecord {
     var resultingDifficulty: Double = 0
     var resultingLearningStateRawValue: Int = LearningState.new.rawValue
     var resultingLearningStep: Int? = nil
+    var resultingReviewCount: Int = 0
+    var resultingLapseCount: Int = 0
 
     init(
         id: UUID = UUID(),
@@ -33,12 +37,16 @@ final class ReviewRecord {
         previousDifficulty: Double = 0,
         previousLearningStateRawValue: Int = LearningState.new.rawValue,
         previousLearningStep: Int? = nil,
+        previousReviewCount: Int = 0,
+        previousLapseCount: Int = 0,
         resultingDueDate: Date = Date(timeIntervalSince1970: 0),
         resultingLastReviewDate: Date? = nil,
         resultingStability: Double = 0,
         resultingDifficulty: Double = 0,
         resultingLearningStateRawValue: Int = LearningState.new.rawValue,
-        resultingLearningStep: Int? = nil
+        resultingLearningStep: Int? = nil,
+        resultingReviewCount: Int = 0,
+        resultingLapseCount: Int = 0
     ) {
         self.id = id
         self.cardID = cardID
@@ -50,11 +58,15 @@ final class ReviewRecord {
         self.previousDifficulty = previousDifficulty
         self.previousLearningStateRawValue = previousLearningStateRawValue
         self.previousLearningStep = previousLearningStep
+        self.previousReviewCount = previousReviewCount
+        self.previousLapseCount = previousLapseCount
         self.resultingDueDate = resultingDueDate
         self.resultingLastReviewDate = resultingLastReviewDate
         self.resultingStability = resultingStability
         self.resultingDifficulty = resultingDifficulty
         self.resultingLearningStateRawValue = resultingLearningStateRawValue
         self.resultingLearningStep = resultingLearningStep
+        self.resultingReviewCount = resultingReviewCount
+        self.resultingLapseCount = resultingLapseCount
     }
 }

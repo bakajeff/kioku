@@ -16,7 +16,9 @@ struct FSRSSchedulingMapperTests {
             stability: 2.5,
             difficulty: 3.5,
             learningState: .review,
-            learningStep: 4
+            learningStep: 4,
+            reviewCount: 9,
+            lapseCount: 3
         )
 
         let card = FSRSSchedulingMapper.toFSRSCard(state, reviewedAt: reviewedAt)
@@ -29,6 +31,8 @@ struct FSRSSchedulingMapperTests {
         #expect(card.elapsedDays == 1)
         #expect(card.scheduledDays == 2)
         #expect(card.learningSteps == 4)
+        #expect(card.reps == 9)
+        #expect(card.lapses == 3)
     }
 
     @Test func convertsFSRSCardToDomainState() {
@@ -55,6 +59,8 @@ struct FSRSSchedulingMapperTests {
         #expect(state.difficulty == 5.5)
         #expect(state.learningState == .relearning)
         #expect(state.learningStep == 2)
+        #expect(state.reviewCount == 2)
+        #expect(state.lapseCount == 1)
     }
 
     @Test func clearsLearningStepWhenCardIsInReview() {

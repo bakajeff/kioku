@@ -19,7 +19,9 @@ enum CardMapper {
                 stability: record.stability,
                 difficulty: record.difficulty,
                 learningState: learningState,
-                learningStep: record.learningStep
+                learningStep: record.learningStep,
+                reviewCount: record.reviewCount,
+                lapseCount: record.lapseCount
             )
         )
     }
@@ -37,7 +39,9 @@ enum CardMapper {
             stability: card.scheduling.stability,
             difficulty: card.scheduling.difficulty,
             learningStateRawValue: card.scheduling.learningState.rawValue,
-            learningStep: card.scheduling.learningStep
+            learningStep: card.scheduling.learningStep,
+            reviewCount: card.scheduling.reviewCount,
+            lapseCount: card.scheduling.lapseCount
         )
     }
 
@@ -54,5 +58,7 @@ enum CardMapper {
         record.difficulty = card.scheduling.difficulty
         record.learningStateRawValue = card.scheduling.learningState.rawValue
         record.learningStep = card.scheduling.learningStep
+        record.reviewCount = card.scheduling.reviewCount
+        record.lapseCount = card.scheduling.lapseCount
     }
 }

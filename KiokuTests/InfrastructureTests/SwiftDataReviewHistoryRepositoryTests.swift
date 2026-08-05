@@ -123,7 +123,9 @@ struct SwiftDataReviewHistoryRepositoryTests {
                 stability: 1.5,
                 difficulty: 7.5,
                 learningState: .learning,
-                learningStep: 1
+                learningStep: 1,
+                reviewCount: 5,
+                lapseCount: 1
             ),
             resultingScheduling: makeSchedulingState(
                 dueDate: Date(timeIntervalSince1970: 12_000),
@@ -131,7 +133,9 @@ struct SwiftDataReviewHistoryRepositoryTests {
                 stability: 2.5,
                 difficulty: 6.5,
                 learningState: .relearning,
-                learningStep: 2
+                learningStep: 2,
+                reviewCount: 6,
+                lapseCount: 2
             )
         )
 

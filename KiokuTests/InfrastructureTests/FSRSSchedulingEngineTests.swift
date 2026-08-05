@@ -52,4 +52,25 @@ struct FSRSSchedulingEngineTests {
 
         #expect(result.state.learningState == .learning || result.state.learningState == .review)
     }
+
+    @Test func preservesReviewAndLapseCountsAcrossReviewSequence() throws {
+        let engine = FSRSSchedulingEngine(configuration: try SchedulerConfiguration())
+        let firstReviewDate = Date(timeIntervalSince1970: 10_000)
+
+        let firstReview = try engine.schedule(
+            state: .new(dueDate: firstReviewDate),
+            rating: .easy,
+            reviewedAt: firstReviewDate
+        )
+        let secondReview = try engine.schedule(
+            state: firstReview.state,
+            rating: .again,
+            reviewedAt: firstReview.state.dueDate
+        )
+
+        #expect(firstReview.state.reviewCount == 1)
+        #expect(firstReview.state.lapseCount == 0)
+        #expect(secondReview.state.reviewCount == 2)
+        #expect(secondReview.state.lapseCount == 1)
+    }
 }

@@ -90,12 +90,16 @@ struct ReviewMapperTests {
             previousDifficulty: 3.5,
             previousLearningStateRawValue: previousLearningStateRawValue,
             previousLearningStep: 1,
+            previousReviewCount: 7,
+            previousLapseCount: 2,
             resultingDueDate: Date(timeIntervalSince1970: 86_400),
             resultingLastReviewDate: Date(timeIntervalSince1970: 7_200),
             resultingStability: 4.5,
             resultingDifficulty: 5.5,
             resultingLearningStateRawValue: resultingLearningStateRawValue,
-            resultingLearningStep: nil
+            resultingLearningStep: nil,
+            resultingReviewCount: 8,
+            resultingLapseCount: 3
         )
     }
 
@@ -106,7 +110,9 @@ struct ReviewMapperTests {
             stability: 2.5,
             difficulty: 3.5,
             learningState: .learning,
-            learningStep: 1
+            learningStep: 1,
+            reviewCount: 7,
+            lapseCount: 2
         )
     }
 
@@ -117,7 +123,9 @@ struct ReviewMapperTests {
             stability: 4.5,
             difficulty: 5.5,
             learningState: .review,
-            learningStep: nil
+            learningStep: nil,
+            reviewCount: 8,
+            lapseCount: 3
         )
     }
 
@@ -128,6 +136,8 @@ struct ReviewMapperTests {
         #expect(record.previousDifficulty == scheduling.difficulty)
         #expect(record.previousLearningStateRawValue == scheduling.learningState.rawValue)
         #expect(record.previousLearningStep == scheduling.learningStep)
+        #expect(record.previousReviewCount == scheduling.reviewCount)
+        #expect(record.previousLapseCount == scheduling.lapseCount)
     }
 
     private func expect(_ record: ReviewRecord, preservesResultingScheduling scheduling: SchedulingState) {
@@ -137,5 +147,7 @@ struct ReviewMapperTests {
         #expect(record.resultingDifficulty == scheduling.difficulty)
         #expect(record.resultingLearningStateRawValue == scheduling.learningState.rawValue)
         #expect(record.resultingLearningStep == scheduling.learningStep)
+        #expect(record.resultingReviewCount == scheduling.reviewCount)
+        #expect(record.resultingLapseCount == scheduling.lapseCount)
     }
 }

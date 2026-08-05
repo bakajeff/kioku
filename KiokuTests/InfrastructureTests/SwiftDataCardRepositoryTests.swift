@@ -68,7 +68,9 @@ struct SwiftDataCardRepositoryTests {
                 stability: 6,
                 difficulty: 7,
                 learningState: .review,
-                learningStep: 3
+                learningStep: 3,
+                reviewCount: 6,
+                lapseCount: 2
             )
         )
         try await repository.save(card)
@@ -88,7 +90,9 @@ struct SwiftDataCardRepositoryTests {
             stability: 3.25,
             difficulty: 4.75,
             learningState: .learning,
-            learningStep: 2
+            learningStep: 2,
+            reviewCount: 11,
+            lapseCount: 4
         )
         let card = makeCard(
             idValue: 1,

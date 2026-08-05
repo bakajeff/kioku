@@ -16,8 +16,8 @@ enum FSRSSchedulingMapper {
             elapsedDays: elapsedDays(from: state.lastReviewDate, to: reviewedAt),
             scheduledDays: scheduledDays(from: state.lastReviewDate, to: state.dueDate),
             learningSteps: state.learningStep ?? 0,
-            reps: state.lastReviewDate == nil ? 0 : 1,
-            lapses: 0,
+            reps: state.reviewCount,
+            lapses: state.lapseCount,
             state: toFSRSCardState(state.learningState),
             lastReview: state.lastReviewDate
         )
@@ -30,7 +30,9 @@ enum FSRSSchedulingMapper {
             stability: card.stability,
             difficulty: card.difficulty,
             learningState: toDomainLearningState(card.state),
-            learningStep: learningStep(from: card)
+            learningStep: learningStep(from: card),
+            reviewCount: card.reps,
+            lapseCount: card.lapses
         )
     }
 

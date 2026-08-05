@@ -43,7 +43,9 @@ func makeSchedulingState(
     stability: Double = 2.5,
     difficulty: Double = 3.5,
     learningState: LearningState = .review,
-    learningStep: Int? = nil
+    learningStep: Int? = nil,
+    reviewCount: Int = 0,
+    lapseCount: Int = 0
 ) -> SchedulingState {
     SchedulingState(
         dueDate: dueDate,
@@ -51,7 +53,9 @@ func makeSchedulingState(
         stability: stability,
         difficulty: difficulty,
         learningState: learningState,
-        learningStep: learningStep
+        learningStep: learningStep,
+        reviewCount: reviewCount,
+        lapseCount: lapseCount
     )
 }
 

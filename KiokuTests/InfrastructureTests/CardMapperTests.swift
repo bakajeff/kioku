@@ -18,6 +18,8 @@ struct CardMapperTests {
         #expect(card.scheduling.difficulty == 3.5)
         #expect(card.scheduling.learningState == .review)
         #expect(card.scheduling.learningStep == 2)
+        #expect(card.scheduling.reviewCount == 8)
+        #expect(card.scheduling.lapseCount == 3)
     }
 
     @Test func convertsDomainToRecord() {
@@ -34,7 +36,9 @@ struct CardMapperTests {
                 stability: 4.5,
                 difficulty: 5.5,
                 learningState: .relearning,
-                learningStep: 1
+                learningStep: 1,
+                reviewCount: 12,
+                lapseCount: 4
             )
         )
 
@@ -52,6 +56,8 @@ struct CardMapperTests {
         #expect(record.difficulty == card.scheduling.difficulty)
         #expect(record.learningStateRawValue == card.scheduling.learningState.rawValue)
         #expect(record.learningStep == card.scheduling.learningStep)
+        #expect(record.reviewCount == card.scheduling.reviewCount)
+        #expect(record.lapseCount == card.scheduling.lapseCount)
     }
 
     @Test func rejectsInvalidLearningStateRawValue() {
@@ -77,7 +83,9 @@ struct CardMapperTests {
             stability: 2.5,
             difficulty: 3.5,
             learningStateRawValue: learningStateRawValue,
-            learningStep: 2
+            learningStep: 2,
+            reviewCount: 8,
+            lapseCount: 3
         )
     }
 }

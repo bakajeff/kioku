@@ -15,6 +15,8 @@ final class CardRecord {
     var difficulty: Double = 0
     var learningStateRawValue: Int = LearningState.new.rawValue
     var learningStep: Int? = nil
+    var reviewCount: Int = 0
+    var lapseCount: Int = 0
 
     var deck: DeckRecord? = nil
 
@@ -31,6 +33,8 @@ final class CardRecord {
         difficulty: Double = 0,
         learningStateRawValue: Int = LearningState.new.rawValue,
         learningStep: Int? = nil,
+        reviewCount: Int = 0,
+        lapseCount: Int = 0,
         deck: DeckRecord? = nil
     ) {
         self.id = id
@@ -45,6 +49,8 @@ final class CardRecord {
         self.difficulty = difficulty
         self.learningStateRawValue = learningStateRawValue
         self.learningStep = learningStep
+        self.reviewCount = reviewCount
+        self.lapseCount = lapseCount
         self.deck = deck
     }
 }
