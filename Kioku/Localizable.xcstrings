@@ -1573,6 +1573,86 @@
         }
       }
     },
+    "Continue" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        }
+      }
+    },
+    "Hear the front of a card during a review to reinforce pronunciation." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouça a frente do cartão durante a revisão para reforçar a pronúncia."
+          }
+        }
+      }
+    },
+    "Keep related cards together and choose a reading language for each deck." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha cartões relacionados juntos e escolha um idioma de leitura para cada baralho."
+          }
+        }
+      }
+    },
+    "Kioku schedules each card based on how well you remember it." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Kioku agenda cada cartão de acordo com o quanto você se lembra dele."
+          }
+        }
+      }
+    },
+    "Listen as You Learn" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouça enquanto aprende"
+          }
+        }
+      }
+    },
+    "Organize with Decks" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organize com baralhos"
+          }
+        }
+      }
+    },
+    "Meet the Kioku App" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conheça o App Kioku"
+          }
+        }
+      }
+    },
+    "Review at the Right Time" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revise na hora certa"
+          }
+        }
+      }
+    },
     "Used to read the front of cards in this deck." : {
       "localizations" : {
         "pt-BR" : {
