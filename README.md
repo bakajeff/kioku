@@ -1,147 +1,90 @@
 # Kioku
 
-Kioku é um aplicativo iOS de repetição espaçada para criar baralhos, revisar cartões e acompanhar a evolução de cada memória ao longo do tempo.
+Kioku is a native iOS flashcard app built around spaced repetition. It is a portfolio project focused on clean architecture, reliable local persistence, Swift concurrency, automated testing, and an interface inspired by Apple apps.
 
-O projeto foi desenvolvido como peça de portfólio, com foco em experiência nativa, arquitetura sustentável, concorrência segura e código testável. A interface se inspira em produtos da Apple, utiliza componentes do SwiftUI e adota o Liquid Glass do iOS 26 sem abrir mão de acessibilidade ou clareza.
+## Features
 
-## Funcionalidades
+- Create, edit, and delete decks and cards.
+- Review cards with Again, Hard, Good, and Easy ratings.
+- Schedule reviews with the FSRS algorithm.
+- Reintroduce failed cards during the same study session.
+- Show the next interval before a rating is selected.
+- Track review history and scheduling details.
+- Read card fronts aloud with deck-specific TTS languages.
+- Store all data locally with SwiftData.
+- Support English and Brazilian Portuguese.
+- Present a native onboarding experience on first launch.
 
-- Criação, edição e exclusão de baralhos e cartões.
-- Sessões de revisão com as avaliações **Novamente**, **Difícil**, **Bom** e **Fácil**.
-- Agendamento adaptativo com o algoritmo FSRS.
-- Reapresentação automática de cartões em aprendizado e reaprendizado.
-- Prévia do intervalo resultante antes de confirmar uma resposta.
-- Histórico completo de revisões, incluindo transições de estado, estabilidade e dificuldade.
-- Text-to-Speech da frente do cartão, com idioma configurável por baralho.
-- Persistência local com SwiftData.
-- Onboarding apresentado somente na primeira execução.
-- Interface localizada em inglês e português brasileiro.
+## Architecture
 
-## Experiência
+The project follows a layered architecture with dependency inversion:
 
-Kioku foi pensado para se comportar como um aplicativo nativo do ecossistema Apple:
+- **Domain** contains entities, value objects, and business rules without framework dependencies.
+- **Application** contains use cases, ports, read models, and study-session orchestration.
+- **Infrastructure** implements persistence, FSRS scheduling, and text-to-speech adapters.
+- **Features** contains SwiftUI views and observable view models.
+- **App** provides dependency composition through `AppContainer`.
 
-- SwiftUI e SF Symbols em toda a interface.
-- Liquid Glass nos controles apropriados do iOS 26.
-- Dynamic Type e layouts adaptáveis para textos longos.
-- Identificadores, labels e hints para tecnologias assistivas.
-- Respeito à preferência **Reduzir Movimento**.
-- Feedback háptico durante a revelação e conclusão das revisões.
-- Estados explícitos de carregamento, conteúdo vazio, espera, erro e conclusão.
+Dependencies point toward the domain and application layers. Framework-specific code remains behind protocols defined by the application layer.
 
-## Arquitetura
+## Technical Notes
 
-O projeto utiliza uma arquitetura em camadas inspirada em Ports and Adapters. As regras de negócio permanecem independentes de SwiftUI, SwiftData, AVFoundation e da implementação do FSRS.
+- FSRS is isolated behind `SchedulingEngine`, keeping the scheduling library out of the UI and domain layers.
+- `ReviewTransaction` updates a card and creates its review history entry atomically, with rollback on failure.
+- Deleting a card or deck also removes its related review history to prevent orphaned records.
+- `StudySession` and `ReviewInProgressTracker` use actors to protect mutable state across concurrency boundaries.
+- Time and UUID generation are injected where deterministic behavior is required.
+- SwiftUI previews use in-memory dependencies instead of accessing SwiftData directly.
 
-```mermaid
-flowchart TB
-    View["SwiftUI Views"] --> ViewModel["Observable View Models"]
-    ViewModel --> UseCase["Application Use Cases"]
-    UseCase --> Domain["Domain Entities and Rules"]
-    UseCase --> Port["Application Ports"]
-    Infrastructure["SwiftData · FSRS · AVFoundation"] -. "implements" .-> Port
-    Container["AppContainer — Composition Root"] --> ViewModel
-    Container --> UseCase
-    Container --> Infrastructure
-```
+## Tech Stack
 
-### Camadas
-
-- **Domain** — entidades, estados de aprendizado, avaliações e regras sem dependências de frameworks de interface ou persistência.
-- **Application** — casos de uso, contratos de repositório, construção da fila e ciclo de vida da sessão de estudo.
-- **Infrastructure** — adapters para SwiftData, FSRS, relógio do sistema, geração de UUID e síntese de voz.
-- **Features** — telas SwiftUI e View Models organizados por funcionalidade.
-- **App** — composition root responsável por construir e injetar as dependências.
-
-## Decisões técnicas relevantes
-
-### FSRS atrás de uma abstração
-
-A biblioteca [swift-fsrs](https://github.com/open-spaced-repetition/swift-fsrs) é acessada por meio do protocolo `SchedulingEngine`. Mappers traduzem os tipos do domínio para os tipos da biblioteca, evitando que detalhes externos se espalhem pelos casos de uso ou pela interface.
-
-A configuração atual utiliza retenção desejada de 90% e intervalo máximo de 36.500 dias.
-
-### Persistência transacional
-
-Uma revisão altera o agendamento do cartão e cria um registro histórico. `ReviewTransaction` trata essas duas gravações como uma única operação: em caso de falha, o `ModelContext` executa rollback e evita estados parcialmente persistidos.
-
-A exclusão de cartões e baralhos também remove seus históricos associados, impedindo registros órfãos.
-
-### Sessão de estudo isolada
-
-`StudySession` é um `actor` responsável pelas filas pronta e agendada. Cartões em aprendizado podem voltar à sessão quando chegam ao vencimento, enquanto um tracker dedicado impede duas revisões concorrentes do mesmo cartão.
-
-Dependências temporais e geração de identificadores são injetadas. Isso torna cenários relacionados a intervalos, ordenação e concorrência determinísticos nos testes.
-
-### Previews sem acesso direto à persistência
-
-Os previews utilizam factories, fixtures e implementações em memória. As telas recebem os mesmos casos de uso usados em produção, preservando os limites da arquitetura também durante o desenvolvimento visual.
-
-## Tecnologias
-
-- Swift 5
 - SwiftUI
 - Observation
 - Swift Concurrency
 - SwiftData
 - AVFoundation
 - Swift Testing
-- Swift Package Manager
-- FSRS v6 por meio de `swift-fsrs`
-- iOS 26 e Liquid Glass
+- [swift-fsrs](https://github.com/open-spaced-repetition/swift-fsrs)
 
-## Testes
+## Testing
 
-A suíte atual possui **186 testes distribuídos em 34 suítes**. Ela cobre:
+The test suite contains 186 tests across 34 suites. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, and presentation logic.
 
-- Entidades e regras do domínio.
-- Casos de uso e validações.
-- Construção e evolução da sessão de estudo.
-- Integração e mapeamento do FSRS.
-- Repositórios e transações SwiftData em memória.
-- View Models e seus estados de apresentação.
-- Síntese de voz por meio de test doubles.
-
-Relógios fixos, UUIDs determinísticos e repositórios em memória mantêm os testes rápidos e independentes.
-
-Para executar a suíte pela linha de comando:
+Run the tests from Xcode with `Product > Test`, or from the command line:
 
 ```bash
-xcodebuild \
+xcodebuild test \
   -project Kioku.xcodeproj \
   -scheme Kioku \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
-  test
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
-O destino pode ser substituído por qualquer simulador compatível instalado.
+## Run Locally
 
-## Como executar
+Requirements:
 
-### Requisitos
+- Xcode 26.6 or later
+- iOS 26.5 simulator or device
 
-- macOS com Xcode 26.6 ou mais recente.
-- Simulator com iOS 26.5 ou mais recente.
+Steps:
 
-### Passos
+1. Clone the repository.
+2. Open `Kioku.xcodeproj` in Xcode.
+3. Select an iOS simulator or device.
+4. Build and run the `Kioku` scheme.
 
-1. Abra `Kioku.xcodeproj` no Xcode.
-2. Aguarde o Swift Package Manager resolver a dependência `swift-fsrs`.
-3. Selecione um simulador compatível.
-4. Execute o scheme `Kioku` com `⌘R`.
+No account, backend, or API key is required.
 
-O aplicativo não exige conta, backend, API key ou configuração externa.
-
-## Estrutura do projeto
+## Project Structure
 
 ```text
 Kioku/
-├── App/                # Inicialização e injeção de dependências
-├── Domain/             # Entidades e regras de negócio
-├── Application/        # Casos de uso, ports e sessão de estudo
-├── Infrastructure/     # SwiftData, FSRS, TTS, relógio e UUID
-├── Features/           # Views e View Models por funcionalidade
-└── Support/Previews/   # Fixtures e dependências para previews
+├── App/               # App entry point and dependency composition
+├── Domain/            # Entities and business rules
+├── Application/       # Use cases, ports, read models, and session logic
+├── Infrastructure/    # SwiftData, FSRS, and TTS adapters
+├── Features/          # SwiftUI screens and view models
+└── Support/Previews/  # Preview fixtures and in-memory dependencies
 
 KiokuTests/
 ├── DomainTests/
@@ -151,8 +94,6 @@ KiokuTests/
 └── TestSupport/
 ```
 
-## Escopo
+## Scope
 
-Kioku não foi planejado como um produto pronto para publicação. O escopo privilegia uma implementação local completa e demonstrável, adequada para discutir arquitetura, domínio, testes, persistência e design de interface em uma entrevista técnica.
-
-Por essa razão, funcionalidades como autenticação, sincronização em nuvem, compartilhamento e telemetria foram deixadas de fora intencionalmente. Elas adicionariam infraestrutura significativa sem contribuir para os objetivos centrais desta versão.
+Kioku is designed as a portfolio project rather than an App Store release. Authentication, cloud synchronization, collaboration, analytics, and remote services are intentionally outside its scope.
