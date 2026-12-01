@@ -4,10 +4,17 @@ import class FSRS.FSRSDefaults
 import struct FSRS.FSRSParameters
 
 nonisolated struct FSRSSchedulingEngine: SchedulingEngine {
-    private let configuration: SchedulerConfiguration
+    /// `FSRS` is immutable after init, so one instance can be shared across reviews.
+    private let fsrs: FSRS
 
     init(configuration: SchedulerConfiguration) {
-        self.configuration = configuration
+        fsrs = FSRS(
+            parameters: FSRSParameters(
+                requestRetention: configuration.desiredRetention,
+                maximumInterval: Double(configuration.maximumInterval),
+                w: FSRSDefaults.defaultWv6
+            )
+        )
     }
 
     func schedule(
@@ -15,13 +22,6 @@ nonisolated struct FSRSSchedulingEngine: SchedulingEngine {
         rating: ReviewRating,
         reviewedAt: Date
     ) throws -> SchedulingResult {
-        let fsrs = FSRS(
-            parameters: FSRSParameters(
-                requestRetention: configuration.desiredRetention,
-                maximumInterval: Double(configuration.maximumInterval),
-                w: FSRSDefaults.defaultWv6
-            )
-        )
         let fsrsCard = FSRSSchedulingMapper.toFSRSCard(state, reviewedAt: reviewedAt)
         let fsrsRating = FSRSSchedulingMapper.toFSRSRating(rating)
         let nextCard: FSRSCard
@@ -32,8 +32,6 @@ nonisolated struct FSRSSchedulingEngine: SchedulingEngine {
             throw FSRSSchedulingEngineError.schedulingFailed
         }
 
-        let nextState = FSRSSchedulingMapper.toDomainState(nextCard)
-
-        return SchedulingResult(state: nextState)
+        return SchedulingResult(state: FSRSSchedulingMapper.toDomainState(nextCard))
     }
 }
