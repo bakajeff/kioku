@@ -1,6 +1,6 @@
 import Foundation
 
-struct SchedulingState: Equatable, Sendable {
+nonisolated struct SchedulingState: Equatable, Sendable {
     var dueDate: Date
     var lastReviewDate: Date?
     var stability: Double

@@ -25,7 +25,7 @@ struct PreviewReviewRatingsTests {
     }
 }
 
-private final class PreviewRecordingSchedulingEngine: SchedulingEngine, @unchecked Sendable {
+private final nonisolated class PreviewRecordingSchedulingEngine: SchedulingEngine, @unchecked Sendable {
     private let reviewedAt: Date
     private let lock = NSLock()
     private var states: [SchedulingState] = []

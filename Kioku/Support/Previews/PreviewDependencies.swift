@@ -1,11 +1,11 @@
 #if DEBUG
 import Foundation
 
-struct PreviewClock: Clock {
+nonisolated struct PreviewClock: Clock {
     let now: Date
 }
 
-struct PreviewUUIDGenerator: UUIDGenerator {
+nonisolated struct PreviewUUIDGenerator: UUIDGenerator {
     let uuid: UUID
 
     func generate() -> UUID {
@@ -105,7 +105,7 @@ struct PreviewReviewTransaction: ReviewTransaction {
     }
 }
 
-struct PreviewSchedulingEngine: SchedulingEngine {
+nonisolated struct PreviewSchedulingEngine: SchedulingEngine {
     func schedule(
         state: SchedulingState,
         rating: ReviewRating,

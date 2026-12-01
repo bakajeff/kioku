@@ -1,4 +1,4 @@
-enum SchedulerConfigurationError: Error, Equatable {
+nonisolated enum SchedulerConfigurationError: Error, Equatable {
     case invalidDesiredRetention
     case invalidMaximumInterval
 }

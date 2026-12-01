@@ -1,4 +1,4 @@
-struct SchedulerConfiguration: Equatable, Sendable {
+nonisolated struct SchedulerConfiguration: Equatable, Sendable {
     var desiredRetention: Double
     var maximumInterval: Int
 

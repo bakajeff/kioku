@@ -1,6 +1,6 @@
 import Foundation
 
-enum DeckMapper {
+nonisolated enum DeckMapper {
     static func toDomain(_ record: DeckRecord) -> Deck {
         Deck(
             id: record.id,

@@ -1,6 +1,6 @@
 import Foundation
 @testable import Kioku
 
-struct FixedClock: Clock {
+nonisolated struct FixedClock: Clock {
     let now: Date
 }

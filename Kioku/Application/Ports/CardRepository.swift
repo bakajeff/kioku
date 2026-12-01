@@ -1,6 +1,6 @@
 import Foundation
 
-protocol CardRepository: Sendable {
+nonisolated protocol CardRepository: Sendable {
     func save(_ card: Card) async throws
     func card(id: UUID) async throws -> Card?
     func allCards() async throws -> [Card]

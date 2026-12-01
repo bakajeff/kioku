@@ -1,7 +1,7 @@
 import Foundation
 @testable import Kioku
 
-struct FixedUUIDGenerator: UUIDGenerator {
+nonisolated struct FixedUUIDGenerator: UUIDGenerator {
     let uuid: UUID
 
     func generate() -> UUID {

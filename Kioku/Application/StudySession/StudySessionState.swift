@@ -1,6 +1,6 @@
 import Foundation
 
-struct StudySessionState: Equatable, Sendable {
+nonisolated struct StudySessionState: Equatable, Sendable {
     let currentCard: Card?
     let reviewedCount: Int
     let totalCount: Int

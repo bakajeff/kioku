@@ -1,6 +1,6 @@
 import Foundation
 
-struct Card: Equatable, Identifiable, Sendable {
+nonisolated struct Card: Equatable, Identifiable, Sendable {
     let id: UUID
     let deckID: UUID
     let front: String

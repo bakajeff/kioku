@@ -472,7 +472,7 @@ private actor BlockingReviewHistoryRepository: ReviewHistoryRepository {
     }
 }
 
-private struct StudyViewSchedulingEngine: SchedulingEngine {
+private nonisolated struct StudyViewSchedulingEngine: SchedulingEngine {
     func schedule(
         state: SchedulingState,
         rating: ReviewRating,
@@ -488,7 +488,7 @@ private struct StudyViewSchedulingEngine: SchedulingEngine {
     }
 }
 
-private struct FailingStudyViewSchedulingEngine: SchedulingEngine {
+private nonisolated struct FailingStudyViewSchedulingEngine: SchedulingEngine {
     func schedule(
         state: SchedulingState,
         rating: ReviewRating,
@@ -498,7 +498,7 @@ private struct FailingStudyViewSchedulingEngine: SchedulingEngine {
     }
 }
 
-private struct ShortTermStudyViewSchedulingEngine: SchedulingEngine {
+private nonisolated struct ShortTermStudyViewSchedulingEngine: SchedulingEngine {
     let nextReviewDate: Date
 
     func schedule(
@@ -521,7 +521,7 @@ private enum StudyViewSchedulingFailure: Error {
     case failed
 }
 
-private final class MutableStudyViewClock: Clock, @unchecked Sendable {
+private final nonisolated class MutableStudyViewClock: Clock, @unchecked Sendable {
     private let lock = NSLock()
     private var storedNow: Date
 

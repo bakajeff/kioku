@@ -1,6 +1,6 @@
 import Foundation
 
-protocol ReviewHistoryRepository: Sendable {
+nonisolated protocol ReviewHistoryRepository: Sendable {
     func save(_ review: Review) async throws
     func review(id: UUID) async throws -> Review?
 

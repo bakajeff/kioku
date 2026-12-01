@@ -1,6 +1,6 @@
 import Foundation
 
-enum SpeechLanguage: String, CaseIterable, Sendable {
+nonisolated enum SpeechLanguage: String, CaseIterable, Sendable {
     case portugueseBrazil = "pt-BR"
     case englishUnitedStates = "en-US"
     case spanishSpain = "es-ES"
@@ -11,5 +11,5 @@ enum SpeechLanguage: String, CaseIterable, Sendable {
     case koreanSouthKorea = "ko-KR"
     case chineseChina = "zh-CN"
 
-    nonisolated static let defaultLanguage = SpeechLanguage.portugueseBrazil
+    static let defaultLanguage = SpeechLanguage.portugueseBrazil
 }

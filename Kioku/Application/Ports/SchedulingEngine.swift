@@ -1,6 +1,6 @@
 import Foundation
 
-protocol SchedulingEngine: Sendable {
+nonisolated protocol SchedulingEngine: Sendable {
     func schedule(
         state: SchedulingState,
         rating: ReviewRating,

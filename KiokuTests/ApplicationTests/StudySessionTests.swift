@@ -351,7 +351,7 @@ private actor CountingCardRepository: CardRepository {
     }
 }
 
-private struct StudySessionSchedulingEngine: SchedulingEngine {
+private nonisolated struct StudySessionSchedulingEngine: SchedulingEngine {
     func schedule(
         state: SchedulingState,
         rating: ReviewRating,
@@ -369,7 +369,7 @@ private struct StudySessionSchedulingEngine: SchedulingEngine {
     }
 }
 
-private struct FailingStudySessionSchedulingEngine: SchedulingEngine {
+private nonisolated struct FailingStudySessionSchedulingEngine: SchedulingEngine {
     func schedule(
         state: SchedulingState,
         rating: ReviewRating,
@@ -383,7 +383,7 @@ private enum StudySessionSchedulingFailure: Error {
     case failed
 }
 
-private struct ShortTermStudySessionSchedulingEngine: SchedulingEngine {
+private nonisolated struct ShortTermStudySessionSchedulingEngine: SchedulingEngine {
     let nextReviewDate: Date
 
     func schedule(
@@ -404,7 +404,7 @@ private struct ShortTermStudySessionSchedulingEngine: SchedulingEngine {
     }
 }
 
-private final class MutableStudyClock: Clock, @unchecked Sendable {
+private final nonisolated class MutableStudyClock: Clock, @unchecked Sendable {
     private let lock = NSLock()
     private var value: Date
 

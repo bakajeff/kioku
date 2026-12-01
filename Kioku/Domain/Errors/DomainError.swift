@@ -1,4 +1,4 @@
-enum DomainError: Error, Equatable {
+nonisolated enum DomainError: Error, Equatable {
     case emptyDeckName
     case emptyCardFront
     case cardNotFound

@@ -1,3 +1,3 @@
-struct SchedulingResult: Equatable, Sendable {
+nonisolated struct SchedulingResult: Equatable, Sendable {
     let state: SchedulingState
 }

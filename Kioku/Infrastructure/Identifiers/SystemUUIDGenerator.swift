@@ -1,6 +1,6 @@
 import Foundation
 
-struct SystemUUIDGenerator: UUIDGenerator {
+nonisolated struct SystemUUIDGenerator: UUIDGenerator {
     func generate() -> UUID {
         UUID()
     }

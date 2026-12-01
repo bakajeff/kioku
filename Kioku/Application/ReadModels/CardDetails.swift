@@ -1,6 +1,6 @@
 import Foundation
 
-struct CardDetails: Equatable, Sendable {
+nonisolated struct CardDetails: Equatable, Sendable {
     let id: UUID
     let front: String
     let back: String
@@ -12,7 +12,7 @@ struct CardDetails: Equatable, Sendable {
     let reviewSummary: CardReviewSummary
 }
 
-struct CardSchedulingDetails: Equatable, Sendable {
+nonisolated struct CardSchedulingDetails: Equatable, Sendable {
     let learningState: LearningState
     let dueDate: Date
     let lastReviewDate: Date?
@@ -22,7 +22,7 @@ struct CardSchedulingDetails: Equatable, Sendable {
     let timeSinceLastReview: TimeInterval?
 }
 
-struct CardReviewDetails: Equatable, Identifiable, Sendable {
+nonisolated struct CardReviewDetails: Equatable, Identifiable, Sendable {
     let id: UUID
     let reviewedAt: Date
     let rating: ReviewRating
@@ -34,7 +34,7 @@ struct CardReviewDetails: Equatable, Identifiable, Sendable {
     let resultingDifficulty: Double
 }
 
-struct CardReviewSummary: Equatable, Sendable {
+nonisolated struct CardReviewSummary: Equatable, Sendable {
     let totalCount: Int
     let againCount: Int
     let hardCount: Int

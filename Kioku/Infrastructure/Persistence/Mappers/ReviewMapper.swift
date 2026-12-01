@@ -1,6 +1,6 @@
 import Foundation
 
-enum ReviewMapper {
+nonisolated enum ReviewMapper {
     static func toDomain(_ record: ReviewRecord) throws -> Review {
         guard let rating = ReviewRating(rawValue: record.ratingRawValue) else {
             throw PersistenceMappingError.invalidReviewRatingRawValue(record.ratingRawValue)

@@ -201,7 +201,7 @@ private struct SchedulingCall: Equatable, Sendable {
     let reviewedAt: Date
 }
 
-private final class RecordingSchedulingEngine: SchedulingEngine, @unchecked Sendable {
+private final nonisolated class RecordingSchedulingEngine: SchedulingEngine, @unchecked Sendable {
     private var recordedCalls: [SchedulingCall] = []
     private let result: SchedulingResult
     private let lock = NSLock()
@@ -228,7 +228,7 @@ private final class RecordingSchedulingEngine: SchedulingEngine, @unchecked Send
     }
 }
 
-private struct FailingSchedulingEngine: SchedulingEngine {
+private nonisolated struct FailingSchedulingEngine: SchedulingEngine {
     func schedule(
         state: SchedulingState,
         rating: ReviewRating,

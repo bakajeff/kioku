@@ -1,13 +1,13 @@
 import Foundation
 
-struct StudyQueueBuilder: Sendable {
+nonisolated struct StudyQueueBuilder: Sendable {
     func build(from cards: [Card], now: Date) -> [Card] {
         cards
             .filter { $0.scheduling.dueDate <= now }
             .sorted(by: StudyQueueBuilder.sort)
     }
 
-    private nonisolated static func sort(_ lhs: Card, _ rhs: Card) -> Bool {
+    private static func sort(_ lhs: Card, _ rhs: Card) -> Bool {
         let lhsPriority = priority(for: lhs.scheduling.learningState)
         let rhsPriority = priority(for: rhs.scheduling.learningState)
         if lhsPriority != rhsPriority {
@@ -30,7 +30,7 @@ struct StudyQueueBuilder: Sendable {
         return lhs.id.uuidString < rhs.id.uuidString
     }
 
-    private nonisolated static func priority(for learningState: LearningState) -> Int {
+    private static func priority(for learningState: LearningState) -> Int {
         switch learningState {
         case .learning:
             0

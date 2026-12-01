@@ -7,7 +7,7 @@ typealias FSRSCard = FSRS.Card
 typealias FSRSRating = FSRS.Rating
 typealias FSRSCardState = FSRS.CardState
 
-enum FSRSSchedulingMapper {
+nonisolated enum FSRSSchedulingMapper {
     static func toFSRSCard(_ state: SchedulingState, reviewedAt: Date) -> FSRSCard {
         FSRSCard(
             due: state.dueDate,

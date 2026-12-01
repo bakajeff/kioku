@@ -3,7 +3,7 @@ import class FSRS.FSRS
 import class FSRS.FSRSDefaults
 import struct FSRS.FSRSParameters
 
-struct FSRSSchedulingEngine: SchedulingEngine {
+nonisolated struct FSRSSchedulingEngine: SchedulingEngine {
     private let configuration: SchedulerConfiguration
 
     init(configuration: SchedulerConfiguration) {

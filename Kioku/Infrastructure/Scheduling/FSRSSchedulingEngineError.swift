@@ -1,3 +1,3 @@
-enum FSRSSchedulingEngineError: Error, Equatable {
+nonisolated enum FSRSSchedulingEngineError: Error, Equatable {
     case schedulingFailed
 }

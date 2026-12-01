@@ -1,5 +1,5 @@
 import Foundation
 
-protocol UUIDGenerator: Sendable {
+nonisolated protocol UUIDGenerator: Sendable {
     func generate() -> UUID
 }

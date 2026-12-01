@@ -1,7 +1,7 @@
 import Foundation
 @testable import Kioku
 
-func makeDeck(
+nonisolated func makeDeck(
     idValue: Int,
     name: String,
     speechLanguage: SpeechLanguage = .defaultLanguage,
@@ -17,7 +17,7 @@ func makeDeck(
     )
 }
 
-func makeCard(
+nonisolated func makeCard(
     idValue: Int,
     deckID: UUID,
     front: String,
@@ -37,7 +37,7 @@ func makeCard(
     )
 }
 
-func makeSchedulingState(
+nonisolated func makeSchedulingState(
     dueDate: Date = Date(timeIntervalSince1970: 5_400),
     lastReviewDate: Date? = Date(timeIntervalSince1970: 3_600),
     stability: Double = 2.5,
@@ -59,7 +59,7 @@ func makeSchedulingState(
     )
 }
 
-func makeReview(
+nonisolated func makeReview(
     idValue: Int,
     cardID: UUID,
     reviewedAt: Date = Date(timeIntervalSince1970: 7_200),
