@@ -3,8 +3,12 @@ import Foundation
 nonisolated struct StudyQueueBuilder: Sendable {
     func build(from cards: [Card], now: Date) -> [Card] {
         cards
-            .filter { $0.scheduling.dueDate <= now }
+            .filter { isDue($0, now: now) }
             .sorted(by: StudyQueueBuilder.sort)
+    }
+
+    func isDue(_ card: Card, now: Date) -> Bool {
+        card.scheduling.dueDate <= now
     }
 
     private static func sort(_ lhs: Card, _ rhs: Card) -> Bool {

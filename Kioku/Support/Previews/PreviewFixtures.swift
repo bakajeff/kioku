@@ -190,17 +190,12 @@ enum PreviewFixtures {
         }
     }
 
-    static func summary(for deck: Deck) -> DeckListItemSummary {
-        let deckCards = cards.filter { $0.deckID == deck.id }
-        let available = deckCards.filter { $0.scheduling.dueDate <= now }.count
-        return DeckListItemSummary(totalCards: deckCards.count, cardsAvailableToStudy: available)
+    static func summary(for deck: Deck) -> DeckSummary {
+        summary(for: cards.filter { $0.deckID == deck.id })
     }
 
-    static func detailSummary(for cards: [Card]) -> DeckDetailSummary {
-        DeckDetailSummary(
-            totalCards: cards.count,
-            cardsAvailableToStudy: cards.filter { $0.scheduling.dueDate <= now }.count
-        )
+    static func summary(for cards: [Card]) -> DeckSummary {
+        DeckSummary(cards: cards, now: now)
     }
 
     private static func makeDetails(

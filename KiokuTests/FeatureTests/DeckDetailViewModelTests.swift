@@ -25,7 +25,7 @@ struct DeckDetailViewModelTests {
 
         #expect(dependencies.viewModel.deck == deck)
         #expect(dependencies.viewModel.cards == [dueCard, futureCard])
-        #expect(dependencies.viewModel.summary == DeckDetailSummary(
+        #expect(dependencies.viewModel.summary == DeckSummary(
             totalCards: 2,
             cardsAvailableToStudy: 1
         ))
@@ -40,7 +40,7 @@ struct DeckDetailViewModelTests {
         let didCreate = await dependencies.viewModel.createCard(front: "Question", back: "Answer")
 
         #expect(didCreate)
-        #expect(dependencies.viewModel.summary == DeckDetailSummary(
+        #expect(dependencies.viewModel.summary == DeckSummary(
             totalCards: 1,
             cardsAvailableToStudy: 1
         ))
@@ -61,7 +61,7 @@ struct DeckDetailViewModelTests {
         await dependencies.viewModel.deleteCard(card)
 
         #expect(dependencies.viewModel.cards.isEmpty)
-        #expect(dependencies.viewModel.summary == DeckDetailSummary(
+        #expect(dependencies.viewModel.summary == DeckSummary(
             totalCards: 0,
             cardsAvailableToStudy: 0
         ))
@@ -85,11 +85,7 @@ struct DeckDetailViewModelTests {
                 uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "00000000-0000-0000-0000-000000000999")!)
             ),
             listCards: ListCards(deckRepository: deckRepository, cardRepository: cardRepository),
-            buildStudyQueue: BuildStudyQueue(
-                deckRepository: deckRepository,
-                cardRepository: cardRepository,
-                clock: clock
-            ),
+            summarizeDecks: SummarizeDecks(cardRepository: cardRepository, clock: clock),
             updateCard: UpdateCard(repository: cardRepository, clock: clock),
             deleteCard: DeleteCard(repository: cardRepository)
         )

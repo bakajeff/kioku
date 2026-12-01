@@ -16,6 +16,7 @@ final class AppContainer {
     let getCardDetails: GetCardDetails
     let reviewCard: ReviewCard
     let buildStudyQueue: BuildStudyQueue
+    let summarizeDecks: SummarizeDecks
 
     private let deckRepository: SwiftDataDeckRepository
     private let cardRepository: SwiftDataCardRepository
@@ -78,6 +79,7 @@ final class AppContainer {
             clock: clock,
             uuidGenerator: uuidGenerator
         )
+        summarizeDecks = SummarizeDecks(cardRepository: cardRepository, clock: clock)
         buildStudyQueue = BuildStudyQueue(
             deckRepository: deckRepository,
             cardRepository: cardRepository,

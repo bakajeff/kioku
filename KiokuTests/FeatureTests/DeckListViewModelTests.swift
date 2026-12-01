@@ -34,11 +34,11 @@ struct DeckListViewModelTests {
 
         await dependencies.viewModel.loadDecks()
 
-        #expect(dependencies.viewModel.summary(for: japaneseDeck) == DeckListItemSummary(
+        #expect(dependencies.viewModel.summary(for: japaneseDeck) == DeckSummary(
             totalCards: 2,
             cardsAvailableToStudy: 1
         ))
-        #expect(dependencies.viewModel.summary(for: spanishDeck) == DeckListItemSummary(
+        #expect(dependencies.viewModel.summary(for: spanishDeck) == DeckSummary(
             totalCards: 1,
             cardsAvailableToStudy: 1
         ))
@@ -56,7 +56,7 @@ struct DeckListViewModelTests {
         #expect(didCreate)
         #expect(deck.name == "Japanese")
         #expect(deck.speechLanguage == .japaneseJapan)
-        #expect(dependencies.viewModel.summary(for: deck) == DeckListItemSummary(
+        #expect(dependencies.viewModel.summary(for: deck) == DeckSummary(
             totalCards: 0,
             cardsAvailableToStudy: 0
         ))
@@ -92,7 +92,7 @@ struct DeckListViewModelTests {
         #expect(didRename)
         #expect(dependencies.viewModel.decks.map(\.name) == ["New"])
         let renamedDeck = try #require(dependencies.viewModel.decks.first)
-        #expect(dependencies.viewModel.summary(for: renamedDeck) == DeckListItemSummary(
+        #expect(dependencies.viewModel.summary(for: renamedDeck) == DeckSummary(
             totalCards: 1,
             cardsAvailableToStudy: 1
         ))
@@ -130,7 +130,7 @@ struct DeckListViewModelTests {
 
         #expect(dependencies.viewModel.deckPendingDeletion == nil)
         #expect(dependencies.viewModel.decks == [otherDeck])
-        #expect(dependencies.viewModel.summary(for: otherDeck) == DeckListItemSummary(
+        #expect(dependencies.viewModel.summary(for: otherDeck) == DeckSummary(
             totalCards: 1,
             cardsAvailableToStudy: 1
         ))
@@ -177,12 +177,7 @@ struct DeckListViewModelTests {
                 uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "00000000-0000-0000-0000-000000000999")!)
             ),
             listDecks: ListDecks(repository: deckRepository),
-            listCards: ListCards(deckRepository: deckRepository, cardRepository: cardRepository),
-            buildStudyQueue: BuildStudyQueue(
-                deckRepository: deckRepository,
-                cardRepository: cardRepository,
-                clock: clock
-            ),
+            summarizeDecks: SummarizeDecks(cardRepository: cardRepository, clock: clock),
             updateDeck: UpdateDeck(repository: deckRepository, clock: clock),
             deleteDeck: DeleteDeck(repository: deckRepository)
         )

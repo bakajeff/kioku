@@ -8,13 +8,13 @@ final class DeckDetailViewModel {
     private let getDeck: GetDeck
     private let createCardUseCase: CreateCard
     private let listCardsUseCase: ListCards
-    private let buildStudyQueue: BuildStudyQueue
+    private let summarizeDecks: SummarizeDecks
     private let updateCardUseCase: UpdateCard
     private let deleteCardUseCase: DeleteCard
 
     private(set) var deck: Deck?
     private(set) var cards: [Card] = []
-    private(set) var summary = DeckDetailSummary(totalCards: 0, cardsAvailableToStudy: 0)
+    private(set) var summary = DeckSummary.empty
     var errorMessage: LocalizedStringResource?
     private(set) var isLoading = false
 
@@ -23,7 +23,7 @@ final class DeckDetailViewModel {
         getDeck: GetDeck,
         createCard: CreateCard,
         listCards: ListCards,
-        buildStudyQueue: BuildStudyQueue,
+        summarizeDecks: SummarizeDecks,
         updateCard: UpdateCard,
         deleteCard: DeleteCard
     ) {
@@ -31,7 +31,7 @@ final class DeckDetailViewModel {
         self.getDeck = getDeck
         createCardUseCase = createCard
         listCardsUseCase = listCards
-        self.buildStudyQueue = buildStudyQueue
+        self.summarizeDecks = summarizeDecks
         updateCardUseCase = updateCard
         deleteCardUseCase = deleteCard
     }
@@ -43,11 +43,7 @@ final class DeckDetailViewModel {
         do {
             deck = try await getDeck(id: deckID)
             cards = try await listCardsUseCase(deckID: deckID)
-            let studyQueue = try await buildStudyQueue(deckID: deckID)
-            summary = DeckDetailSummary(
-                totalCards: cards.count,
-                cardsAvailableToStudy: studyQueue.count
-            )
+            summary = summarizeDecks(cards: cards)
             errorMessage = nil
         } catch DomainError.deckNotFound {
             errorMessage = "Deck not found."
@@ -100,17 +96,12 @@ final class DeckDetailViewModel {
     }
 }
 
-struct DeckDetailSummary: Equatable, Sendable {
-    let totalCards: Int
-    let cardsAvailableToStudy: Int
-}
-
 #if DEBUG
 extension DeckDetailViewModel {
     static func preview(
         deck: Deck? = nil,
         cards: [Card]? = nil,
-        summary: DeckDetailSummary? = nil,
+        summary: DeckSummary? = nil,
         isLoading: Bool = false,
         errorMessage: LocalizedStringResource? = nil
     ) -> DeckDetailViewModel {
@@ -120,7 +111,7 @@ extension DeckDetailViewModel {
         let viewModel = factory.makeDeckDetailViewModel(deckID: previewDeck.id)
         viewModel.deck = previewDeck
         viewModel.cards = previewCards
-        viewModel.summary = summary ?? PreviewFixtures.detailSummary(for: previewCards)
+        viewModel.summary = summary ?? PreviewFixtures.summary(for: previewCards)
         viewModel.isLoading = isLoading
         viewModel.errorMessage = errorMessage
         return viewModel

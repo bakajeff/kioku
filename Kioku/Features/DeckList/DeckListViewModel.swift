@@ -6,13 +6,12 @@ import Observation
 final class DeckListViewModel {
     private let createDeckUseCase: CreateDeck
     private let listDecks: ListDecks
-    private let listCards: ListCards
-    private let buildStudyQueue: BuildStudyQueue
+    private let summarizeDecks: SummarizeDecks
     private let updateDeck: UpdateDeck
     private let deleteDeck: DeleteDeck
 
     private(set) var decks: [Deck] = []
-    private(set) var summaries: [UUID: DeckListItemSummary] = [:]
+    private(set) var summaries: [UUID: DeckSummary] = [:]
     var errorMessage: LocalizedStringResource?
     private(set) var isLoading = false
     private(set) var deckPendingDeletion: Deck?
@@ -20,21 +19,19 @@ final class DeckListViewModel {
     init(
         createDeck: CreateDeck,
         listDecks: ListDecks,
-        listCards: ListCards,
-        buildStudyQueue: BuildStudyQueue,
+        summarizeDecks: SummarizeDecks,
         updateDeck: UpdateDeck,
         deleteDeck: DeleteDeck
     ) {
         self.createDeckUseCase = createDeck
         self.listDecks = listDecks
-        self.listCards = listCards
-        self.buildStudyQueue = buildStudyQueue
+        self.summarizeDecks = summarizeDecks
         self.updateDeck = updateDeck
         self.deleteDeck = deleteDeck
     }
 
-    func summary(for deck: Deck) -> DeckListItemSummary {
-        summaries[deck.id] ?? DeckListItemSummary(totalCards: 0, cardsAvailableToStudy: 0)
+    func summary(for deck: Deck) -> DeckSummary {
+        summaries[deck.id] ?? .empty
     }
 
     func loadDecks() async {
@@ -134,35 +131,15 @@ final class DeckListViewModel {
     private func refreshDecks() async throws {
         let decks = try await listDecks()
         self.decks = decks
-        summaries = try await makeSummaries(for: decks)
+        summaries = try await summarizeDecks()
     }
-
-    private func makeSummaries(for decks: [Deck]) async throws -> [UUID: DeckListItemSummary] {
-        var summaries: [UUID: DeckListItemSummary] = [:]
-
-        for deck in decks {
-            let cards = try await listCards(deckID: deck.id)
-            let studyQueue = try await buildStudyQueue(deckID: deck.id)
-            summaries[deck.id] = DeckListItemSummary(
-                totalCards: cards.count,
-                cardsAvailableToStudy: studyQueue.count
-            )
-        }
-
-        return summaries
-    }
-}
-
-struct DeckListItemSummary: Equatable, Sendable {
-    let totalCards: Int
-    let cardsAvailableToStudy: Int
 }
 
 #if DEBUG
 extension DeckListViewModel {
     static func preview(
         decks: [Deck]? = nil,
-        summaries: [UUID: DeckListItemSummary]? = nil,
+        summaries: [UUID: DeckSummary]? = nil,
         isLoading: Bool = false,
         errorMessage: LocalizedStringResource? = nil
     ) -> DeckListViewModel {

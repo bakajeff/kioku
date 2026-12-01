@@ -43,8 +43,7 @@ private struct AppRootView: View {
         DeckListView(viewModel: DeckListViewModel(
             createDeck: container.createDeck,
             listDecks: container.listDecks,
-            listCards: container.listCards,
-            buildStudyQueue: container.buildStudyQueue,
+            summarizeDecks: container.summarizeDecks,
             updateDeck: container.updateDeck,
             deleteDeck: container.deleteDeck
         )) { deck in
@@ -54,7 +53,7 @@ private struct AppRootView: View {
                     getDeck: container.getDeck,
                     createCard: container.createCard,
                     listCards: container.listCards,
-                    buildStudyQueue: container.buildStudyQueue,
+                    summarizeDecks: container.summarizeDecks,
                     updateCard: container.updateCard,
                     deleteCard: container.deleteCard
                 )

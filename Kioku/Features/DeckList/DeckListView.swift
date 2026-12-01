@@ -183,7 +183,7 @@ struct DeckListView: View {
         )
     }
 
-    private func deckDescription(_ deck: Deck, summary: DeckListItemSummary) -> some View {
+    private func deckDescription(_ deck: Deck, summary: DeckSummary) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(deck.name)
                 .font(.headline)
@@ -198,7 +198,7 @@ struct DeckListView: View {
     }
 
     @ViewBuilder
-    private func statusIndicator(for summary: DeckListItemSummary) -> some View {
+    private func statusIndicator(for summary: DeckSummary) -> some View {
         if summary.totalCards == 0 {
             EmptyView()
         } else if summary.cardsAvailableToStudy == 0 {
@@ -217,7 +217,7 @@ struct DeckListView: View {
         }
     }
 
-    private func deckSubtitle(_ summary: DeckListItemSummary) -> String {
+    private func deckSubtitle(_ summary: DeckSummary) -> String {
         guard summary.totalCards > 0 else {
             return String(localized: "No cards yet", comment: "Empty deck summary.")
         }

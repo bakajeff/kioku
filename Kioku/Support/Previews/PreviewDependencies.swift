@@ -191,8 +191,7 @@ struct PreviewUseCaseFactory {
                 uuidGenerator: uuidGenerator
             ),
             listDecks: ListDecks(repository: deckRepository),
-            listCards: ListCards(deckRepository: deckRepository, cardRepository: cardRepository),
-            buildStudyQueue: makeBuildStudyQueue(),
+            summarizeDecks: makeSummarizeDecks(),
             updateDeck: UpdateDeck(repository: deckRepository, clock: clock),
             deleteDeck: DeleteDeck(repository: deckRepository)
         )
@@ -209,7 +208,7 @@ struct PreviewUseCaseFactory {
                 uuidGenerator: uuidGenerator
             ),
             listCards: ListCards(deckRepository: deckRepository, cardRepository: cardRepository),
-            buildStudyQueue: makeBuildStudyQueue(),
+            summarizeDecks: makeSummarizeDecks(),
             updateCard: UpdateCard(repository: cardRepository, clock: clock),
             deleteCard: DeleteCard(repository: cardRepository)
         )
@@ -254,6 +253,10 @@ struct PreviewUseCaseFactory {
                 speechSynthesizer: PreviewSpeechSynthesizer()
             )
         )
+    }
+
+    private func makeSummarizeDecks() -> SummarizeDecks {
+        SummarizeDecks(cardRepository: cardRepository, clock: clock)
     }
 
     private func makeBuildStudyQueue() -> BuildStudyQueue {
