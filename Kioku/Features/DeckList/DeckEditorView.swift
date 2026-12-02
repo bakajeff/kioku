@@ -38,9 +38,6 @@ struct DeckEditorView: View {
                     Picker("Reading Language", selection: $speechLanguage) {
                         ForEach(SpeechLanguage.allCases, id: \.self) { language in
                             Text(language.localizedName)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .truncationMode(.tail)
                                 .tag(language)
                         }
                     }
@@ -48,8 +45,6 @@ struct DeckEditorView: View {
                     Text("Used to read the front of cards in this deck.")
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

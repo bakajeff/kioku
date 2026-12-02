@@ -75,7 +75,7 @@ struct DeckListViewModelTests {
         #expect(!dependencies.viewModel.isLoading)
     }
 
-    @Test func renameDeckRefreshesList() async throws {
+    @Test func editDeckRefreshesList() async throws {
         let deck = makeDeck(idValue: 1, name: "Old")
         let now = Date(timeIntervalSince1970: 9_000)
         let card = makeCard(
@@ -87,10 +87,11 @@ struct DeckListViewModelTests {
         let dependencies = makeDependencies(decks: [deck], cards: [card], now: now)
         await dependencies.viewModel.loadDecks()
 
-        let didRename = await dependencies.viewModel.renameDeck(deck, name: "New")
+        let didRename = await dependencies.viewModel.editDeck(deck, name: "New", speechLanguage: .japaneseJapan)
 
         #expect(didRename)
         #expect(dependencies.viewModel.decks.map(\.name) == ["New"])
+        #expect(dependencies.viewModel.decks.first?.speechLanguage == .japaneseJapan)
         let renamedDeck = try #require(dependencies.viewModel.decks.first)
         #expect(dependencies.viewModel.summary(for: renamedDeck) == DeckSummary(
             totalCards: 1,
@@ -100,12 +101,12 @@ struct DeckListViewModelTests {
         #expect(!dependencies.viewModel.isLoading)
     }
 
-    @Test func renameDeckReportsValidationFailure() async throws {
+    @Test func editDeckReportsValidationFailure() async throws {
         let deck = makeDeck(idValue: 1, name: "Old")
         let dependencies = makeDependencies(decks: [deck])
         await dependencies.viewModel.loadDecks()
 
-        let didRename = await dependencies.viewModel.renameDeck(deck, name: "  ")
+        let didRename = await dependencies.viewModel.editDeck(deck, name: "  ", speechLanguage: deck.speechLanguage)
 
         #expect(!didRename)
         #expect(dependencies.viewModel.decks == [deck])

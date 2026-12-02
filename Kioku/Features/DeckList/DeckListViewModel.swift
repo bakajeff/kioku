@@ -75,7 +75,7 @@ final class DeckListViewModel {
         return false
     }
 
-    func renameDeck(_ deck: Deck, name: String) async -> Bool {
+    func editDeck(_ deck: Deck, name: String, speechLanguage: SpeechLanguage) async -> Bool {
         guard !isLoading else {
             return false
         }
@@ -84,7 +84,7 @@ final class DeckListViewModel {
         defer { isLoading = false }
 
         do {
-            _ = try await updateDeck(id: deck.id, name: name)
+            _ = try await updateDeck(id: deck.id, name: name, speechLanguage: speechLanguage)
             try await refreshDecks()
             errorMessage = nil
             return true
@@ -93,7 +93,7 @@ final class DeckListViewModel {
         } catch DomainError.deckNotFound {
             errorMessage = "Deck not found."
         } catch {
-            errorMessage = "Unable to rename deck."
+            errorMessage = "Unable to save deck."
         }
 
         return false

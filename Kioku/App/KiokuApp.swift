@@ -32,9 +32,6 @@ private struct AppRootView: View {
                     hasCompletedOnboarding = true
                 }
                 .interactiveDismissDisabled()
-                .presentationDetents([.large])
-                .presentationDragIndicator(.hidden)
-                .presentationCornerRadius(40)
             }
     }
 
@@ -46,24 +43,30 @@ private struct AppRootView: View {
             updateDeck: container.updateDeck,
             deleteDeck: container.deleteDeck
         )) { deck in
-            DeckDetailView(
-                viewModel: DeckDetailViewModel(
-                    deckID: deck.id,
-                    getDeck: container.getDeck,
-                    createCard: container.createCard,
-                    listCards: container.listCards,
-                    summarizeDecks: container.summarizeDecks,
-                    updateCard: container.updateCard,
-                    deleteCard: container.deleteCard
-                )
-            ) {
-                container.makeStudyViewModel(deckID: deck.id)
-            } makeCardDetailsViewModel: { card in
-                CardDetailsViewModel(
-                    cardID: card.id,
-                    getCardDetails: container.getCardDetails
-                )
-            }
+            deckDetail(for: deck)
+        } makeStudyViewModel: { deck in
+            container.makeStudyViewModel(deckID: deck?.id)
+        }
+    }
+
+    private func deckDetail(for deck: Deck) -> DeckDetailView {
+        DeckDetailView(
+            viewModel: DeckDetailViewModel(
+                deckID: deck.id,
+                getDeck: container.getDeck,
+                createCard: container.createCard,
+                listCards: container.listCards,
+                summarizeDecks: container.summarizeDecks,
+                updateCard: container.updateCard,
+                deleteCard: container.deleteCard
+            )
+        ) {
+            container.makeStudyViewModel(deckID: deck.id)
+        } makeCardDetailsViewModel: { card in
+            CardDetailsViewModel(
+                cardID: card.id,
+                getCardDetails: container.getCardDetails
+            )
         }
     }
 
