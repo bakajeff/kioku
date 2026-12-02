@@ -1,31 +1,23 @@
 import SwiftUI
 
+/// A full-screen study session: one card at a time, tap to reveal, then rate.
 struct StudyView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State var viewModel: StudyViewModel
-    @State private var pendingRating: ReviewRating? = nil
+    @State private var pendingRating: ReviewRating?
     var startsOnAppear = true
 
     var body: some View {
-        Group {
-            if viewModel.isLoading {
-                loadingState
-            } else if viewModel.isEmpty {
-                emptyState
-            } else if viewModel.isWaiting {
-                waitingState
-            } else if viewModel.isFinished {
-                finishedState
-            } else if let card = viewModel.currentCard {
-                studyContent(card)
-            }
+        NavigationStack {
+            content
+                .navigationTitle(navigationTitle)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { toolbarContent }
+                .background(Color(uiColor: .systemGroupedBackground))
         }
-        .navigationTitle("Review")
-        .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.impact(flexibility: .soft), trigger: viewModel.isAnswerRevealed) { wasRevealed, isRevealed in
+        .sensoryFeedback(.selection, trigger: viewModel.isAnswerRevealed) { wasRevealed, isRevealed in
             !wasRevealed && isRevealed
         }
         .sensoryFeedback(.success, trigger: viewModel.isFinished) { wasFinished, isFinished in
@@ -53,247 +45,141 @@ struct StudyView: View {
         }
     }
 
-    private var loadingState: some View {
-        ProgressView("Preparing study session")
-            .controlSize(.regular)
-            .accessibilityIdentifier("study.loading")
-    }
-
-    private var emptyState: some View {
-        ContentUnavailableView(
-            "All Caught Up",
-            systemImage: "checkmark.circle",
-            description: Text("There are no cards to study right now.")
-        )
-        .accessibilityIdentifier("study.empty")
-    }
-
-    private var finishedState: some View {
-        ContentUnavailableView {
-            Label("Session Completed", systemImage: "checkmark.circle.fill")
-        } description: {
-            Text(finishedSummaryText)
-        } actions: {
-            Button("Done") {
-                dismiss()
+    @ViewBuilder
+    private var content: some View {
+        if viewModel.isLoading {
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityIdentifier("study.loading")
+        } else if viewModel.isEmpty {
+            ContentUnavailableView {
+                Label("All Caught Up", systemImage: "checkmark.circle")
+            } description: {
+                Text("No cards are due right now.")
+            } actions: {
+                doneButton
             }
-            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("study.empty")
+        } else if viewModel.isWaiting {
+            waitingState
+        } else if viewModel.isFinished {
+            ContentUnavailableView {
+                Label("Session Complete", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            } description: {
+                Text(finishedSummaryText)
+            } actions: {
+                doneButton
+            }
+            .accessibilityIdentifier("study.finished")
+        } else if let card = viewModel.currentCard {
+            studyContent(card)
         }
-        .accessibilityIdentifier("study.finished")
     }
 
-    private var waitingState: some View {
-        ContentUnavailableView {
-            Label("Review Scheduled", systemImage: "clock.badge.checkmark")
-        } description: {
-            VStack(spacing: 8) {
-                Text("The next card will appear automatically when it is due.")
-                if let nextReviewDate = viewModel.nextReviewDate {
-                    reviewCountdown(to: nextReviewDate)
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        if !viewModel.isFinished && !viewModel.isEmpty {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close) {
+                    dismiss()
                 }
-            }
-        } actions: {
-            Button("Finish for Now") {
-                dismiss()
-            }
-            .buttonStyle(.bordered)
-        }
-        .accessibilityIdentifier("study.waiting")
-    }
-
-    private func reviewCountdown(to date: Date) -> some View {
-        TimelineView(.periodic(from: .now, by: 0.25)) { context in
-            let remainingInterval = date.timeIntervalSince(context.date)
-
-            if remainingInterval > 1 {
-                Text(date, style: .relative)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-            } else if remainingInterval > 0 {
-                Text("Now")
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-            } else {
-                HStack(spacing: 8) {
-                    ProgressView()
-                        .controlSize(.small)
-                    Text("Preparing next card")
-                }
-                .font(.headline)
-                .foregroundStyle(.primary)
+                .accessibilityIdentifier("study.close")
             }
         }
-    }
 
-    private func studyContent(_ card: Card) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                progressHeader
-                studyCard(card)
-            }
-            .frame(maxWidth: 720)
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, 32)
-            .frame(maxWidth: .infinity)
-        }
-        .background(Color(uiColor: .systemGroupedBackground))
-        .safeAreaInset(edge: .bottom) {
-            bottomControls
-        }
-    }
-
-    private var progressHeader: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(progressTitle)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-
-            ProgressView(value: Double(viewModel.reviewedCount), total: Double(max(viewModel.totalCount, 1)))
-                .accessibilityLabel("Study session progress")
-                .accessibilityValue("\(viewModel.reviewedCount) of \(viewModel.totalCount)")
-                .accessibilityIdentifier("study.progress")
-        }
-    }
-
-    private func studyCard(_ card: Card) -> some View {
-        VStack(alignment: .leading, spacing: 24) {
-            frontSection(card)
-
-            if viewModel.isAnswerRevealed {
-                answerSection(card)
-                    .transition(.opacity)
-            }
-        }
-        .padding(24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color(uiColor: .secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 24, style: .continuous)
-        )
-        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: viewModel.isAnswerRevealed)
-    }
-
-    private func frontSection(_ card: Card) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .center, spacing: 12) {
-                Text("Question")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
-                Spacer(minLength: 12)
-
+        if viewModel.currentCard != nil {
+            ToolbarItem(placement: .primaryAction) {
                 Button {
                     Task {
                         await viewModel.speakCurrentCardFront()
                     }
                 } label: {
-                    Image(systemName: "speaker.wave.2")
-                        .frame(width: 44, height: 44)
-                        .contentShape(.circle)
+                    Label("Listen", systemImage: "speaker.wave.2")
                 }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .accessibilityLabel("Listen to card front")
-                .accessibilityHint("Plays the front of the current card")
+                .accessibilityHint("Reads the front of the card aloud")
                 .accessibilityIdentifier("study.speakFront")
             }
-
-            Text(card.front)
-                .font(.title2)
-                .fontWeight(.semibold)
-                .foregroundStyle(.primary)
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("study.card.front")
         }
     }
 
-    private func answerSection(_ card: Card) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Divider()
+    // MARK: - Card
 
-            Text("Answer")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
+    private func studyContent(_ card: Card) -> some View {
+        VStack(spacing: 0) {
+            ProgressView(value: Double(viewModel.reviewedCount), total: Double(max(viewModel.totalCount, 1)))
+                .accessibilityLabel("Progress")
+                .accessibilityValue(Text(progressText))
+                .accessibilityIdentifier("study.progress")
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
 
-            Text(card.back.isEmpty ? String(localized: "No back") : card.back)
-                .font(.title3)
-                .foregroundStyle(card.back.isEmpty ? .secondary : .primary)
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("study.card.back")
+            FlashcardView(
+                card: card,
+                isAnswerRevealed: viewModel.isAnswerRevealed,
+                reveal: revealAnswer
+            )
+            .id(card.id)
+            .transition(cardTransition)
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 12)
         }
-    }
-
-    @ViewBuilder
-    private var bottomControls: some View {
-        GlassEffectContainer(spacing: 12) {
-            VStack {
-                if viewModel.isAnswerRevealed {
-                    ratingButtons
-                } else {
-                    revealAnswerButton
-                }
-            }
-            .padding(8)
-            .glassEffect(.regular, in: .rect(cornerRadius: 30))
-        }
-        .frame(maxWidth: 560)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .frame(maxWidth: 720)
         .frame(maxWidth: .infinity)
-        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: viewModel.isAnswerRevealed)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: card.id)
+        .safeAreaInset(edge: .bottom) {
+            answerControls
+                .frame(maxWidth: 560)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+        }
     }
 
-    private var revealAnswerButton: some View {
-        Button {
-            viewModel.revealAnswer()
-        } label: {
-            Text("Show Answer")
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 44)
-        }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
-        .accessibilityIdentifier("study.revealAnswer")
+    private var cardTransition: AnyTransition {
+        reduceMotion
+            ? .opacity
+            : .asymmetric(
+                insertion: .move(edge: .trailing).combined(with: .opacity),
+                removal: .move(edge: .leading).combined(with: .opacity)
+            )
     }
 
     @ViewBuilder
-    private var ratingButtons: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(spacing: 8) {
-                ratingButton("Again", identifier: "again", tint: .red, rating: .again)
-                ratingButton("Hard", identifier: "hard", rating: .hard)
-                ratingButton("Good", identifier: "good", rating: .good)
-                ratingButton("Easy", identifier: "easy", rating: .easy)
-            }
-            .disabled(viewModel.isReviewing)
-            .accessibilityIdentifier("study.ratingButtons")
+    private var answerControls: some View {
+        if viewModel.isAnswerRevealed {
+            ratingButtons
+                .transition(.opacity)
         } else {
-            Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                GridRow {
-                    ratingButton("Again", identifier: "again", tint: .red, rating: .again)
-                    ratingButton("Hard", identifier: "hard", rating: .hard)
-                }
-                GridRow {
-                    ratingButton("Good", identifier: "good", rating: .good)
-                    ratingButton("Easy", identifier: "easy", rating: .easy)
-                }
+            Button(action: revealAnswer) {
+                Text("Show Answer")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
             }
-            .disabled(viewModel.isReviewing)
-            .accessibilityIdentifier("study.ratingButtons")
+            .buttonStyle(.glassProminent)
+            .controlSize(.large)
+            .keyboardShortcut(.space, modifiers: [])
+            .accessibilityIdentifier("study.revealAnswer")
+            .transition(.opacity)
         }
     }
 
-    private func ratingButton(
-        _ title: LocalizedStringResource,
-        identifier: String,
-        tint: Color = .primary,
-        rating: ReviewRating
-    ) -> some View {
+    private var ratingButtons: some View {
+        GlassEffectContainer(spacing: 8) {
+            HStack(spacing: 8) {
+                ForEach(ReviewRating.allCases, id: \.self) { rating in
+                    ratingButton(rating)
+                }
+            }
+        }
+        .disabled(viewModel.isReviewing)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("How well did you remember?")
+        .accessibilityIdentifier("study.ratingButtons")
+    }
+
+    private func ratingButton(_ rating: ReviewRating) -> some View {
         Button {
             Task {
                 pendingRating = rating
@@ -301,162 +187,238 @@ struct StudyView: View {
                 await viewModel.answer(rating)
             }
         } label: {
-            VStack(spacing: 4) {
-                Text(title)
-                    .fontWeight(.medium)
+            VStack(spacing: 2) {
+                Text(rating.localizedTitle)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(rating.tint)
+
                 if let interval = viewModel.ratingIntervals[rating] {
-                    Text(ratingIntervalText(interval))
+                    Text(interval.shortReviewInterval)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .monospacedDigit()
                 }
             }
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 52)
-                .opacity(pendingRating == rating ? 0 : 1)
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.large)
-        .tint(tint)
-        .overlay {
-            if pendingRating == rating {
-                ProgressView()
-                    .controlSize(.small)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity)
+            .opacity(pendingRating == rating ? 0 : 1)
+            .overlay {
+                if pendingRating == rating {
+                    ProgressView()
+                }
             }
         }
-        .opacity(viewModel.isReviewing && pendingRating != rating ? 0.55 : 1)
-        .accessibilityValue(
-            viewModel.ratingIntervals[rating].map(ratingIntervalText) ?? ""
-        )
-        .accessibilityIdentifier("study.rating.\(identifier)")
+        .buttonStyle(.glass)
+        .controlSize(.large)
+        .keyboardShortcut(KeyEquivalent(Character(String(rating.rawValue))), modifiers: [])
+        .accessibilityValue(Text(viewModel.ratingIntervals[rating]?.shortReviewInterval ?? ""))
+        .accessibilityIdentifier("study.rating.\(rating.identifier)")
     }
 
-    private func ratingIntervalText(_ interval: TimeInterval) -> String {
-        guard interval > 0 else {
-            return String(localized: "Now")
-        }
-        guard interval >= 60 else {
-            return String(localized: "<1 min")
-        }
+    // MARK: - States
 
-        let formatter = DateComponentsFormatter()
-        formatter.unitsStyle = .abbreviated
-        formatter.maximumUnitCount = 1
-        formatter.allowedUnits = if interval < 3_600 {
-            [.minute]
-        } else if interval < 86_400 {
-            [.hour]
-        } else {
-            [.day]
-        }
+    private var waitingState: some View {
+        ContentUnavailableView {
+            Label("Up Next Soon", systemImage: "clock")
+        } description: {
+            VStack(spacing: 8) {
+                Text("Cards you just missed come back after a short break.")
 
-        return formatter.string(from: interval) ?? String(localized: "Now")
+                if let nextReviewDate = viewModel.nextReviewDate {
+                    Text(timerInterval: Date.now...max(nextReviewDate, .now), countsDown: true)
+                        .font(.title2.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(.primary)
+                }
+            }
+        } actions: {
+            Button("End Session") {
+                dismiss()
+            }
+            .buttonStyle(.glass)
+        }
+        .accessibilityIdentifier("study.waiting")
     }
 
-    private var progressTitle: String {
+    private var doneButton: some View {
+        Button("Done") {
+            dismiss()
+        }
+        .buttonStyle(.glassProminent)
+    }
+
+    // MARK: - Helpers
+
+    private func revealAnswer() {
+        withAnimation(reduceMotion ? nil : .snappy) {
+            viewModel.revealAnswer()
+        }
+    }
+
+    private var navigationTitle: String {
+        guard viewModel.currentCard != nil else {
+            return ""
+        }
+
+        return progressText
+    }
+
+    private var progressText: String {
         String(
-            localized: "\(viewModel.reviewedCount) of \(viewModel.totalCount)",
-            comment: "Study progress title. Example: 2 of 10."
+            localized: "\(min(viewModel.reviewedCount + 1, viewModel.totalCount)) of \(viewModel.totalCount)",
+            comment: "Position of the current card in the study session. Example: 2 of 10."
         )
     }
 
     private var finishedSummaryText: String {
-        let totalCount = viewModel.totalCount
-        return String(
-            localized: "\(totalCount) cards reviewed. Nice work.",
+        String(
+            localized: "You reviewed \(viewModel.totalCount) cards.",
             comment: "Summary shown when a study session is completed."
         )
     }
 }
 
+/// The card surface: the front, and once revealed, the back below a divider.
+private struct FlashcardView: View {
+    let card: Card
+    let isAnswerRevealed: Bool
+    let reveal: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 24) {
+                Text(card.front)
+                    .font(.title.weight(.semibold))
+                    .accessibilityIdentifier("study.card.front")
+
+                if isAnswerRevealed {
+                    Divider()
+
+                    Group {
+                        if card.back.isEmpty {
+                            Text("No answer")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text(card.back)
+                        }
+                    }
+                    .font(.title3)
+                    .accessibilityIdentifier("study.card.back")
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(28)
+        }
+        .defaultScrollAnchor(.center, for: .alignment)
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            Color(uiColor: .secondarySystemGroupedBackground),
+            in: .rect(cornerRadius: 32, style: .continuous)
+        )
+        .contentShape(.rect(cornerRadius: 32, style: .continuous))
+        .onTapGesture {
+            if !isAnswerRevealed {
+                reveal()
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: "Show Answer") {
+            reveal()
+        }
+    }
+}
+
+private extension ReviewRating {
+    var identifier: String {
+        switch self {
+        case .again:
+            "again"
+        case .hard:
+            "hard"
+        case .good:
+            "good"
+        case .easy:
+            "easy"
+        }
+    }
+}
+
 #if DEBUG
 #Preview("Study - Question Hidden") {
-    NavigationStack {
-        StudyView(
-            viewModel: .preview(currentCard: PreviewFixtures.shortCard, totalCount: 3),
-            startsOnAppear: false
-        )
-    }
+    StudyView(
+        viewModel: .preview(currentCard: PreviewFixtures.shortCard, totalCount: 3),
+        startsOnAppear: false
+    )
 }
 
 #Preview("Study - Answer Revealed") {
-    NavigationStack {
-        StudyView(
-            viewModel: .preview(
-                currentCard: PreviewFixtures.shortCard,
-                reviewedCount: 1,
-                totalCount: 3,
-                isAnswerRevealed: true
-            ),
-            startsOnAppear: false
-        )
-    }
+    StudyView(
+        viewModel: .preview(
+            currentCard: PreviewFixtures.shortCard,
+            reviewedCount: 1,
+            totalCount: 3,
+            isAnswerRevealed: true
+        ),
+        startsOnAppear: false
+    )
 }
 
 #Preview("Study - Long Content") {
-    NavigationStack {
-        StudyView(
-            viewModel: .preview(
-                currentCard: PreviewFixtures.longCard,
-                totalCount: 2,
-                isAnswerRevealed: true
-            ),
-            startsOnAppear: false
-        )
-    }
+    StudyView(
+        viewModel: .preview(
+            currentCard: PreviewFixtures.longCard,
+            totalCount: 2,
+            isAnswerRevealed: true
+        ),
+        startsOnAppear: false
+    )
 }
 
 #Preview("Study - Loading") {
-    NavigationStack {
-        StudyView(
-            viewModel: .preview(isLoading: true),
-            startsOnAppear: false
-        )
-    }
+    StudyView(
+        viewModel: .preview(isLoading: true),
+        startsOnAppear: false
+    )
 }
 
 #Preview("Study - Empty") {
-    NavigationStack {
-        StudyView(
-            viewModel: .preview(currentCard: nil, totalCount: 0),
-            startsOnAppear: false
-        )
-    }
+    StudyView(
+        viewModel: .preview(currentCard: nil, totalCount: 0),
+        startsOnAppear: false
+    )
 }
 
 #Preview("Study - Error") {
-    NavigationStack {
-        StudyView(
-            viewModel: .preview(
-                currentCard: PreviewFixtures.shortCard,
-                totalCount: 1,
-                errorMessage: "Unable to start study session."
-            ),
-            startsOnAppear: false
-        )
-    }
+    StudyView(
+        viewModel: .preview(
+            currentCard: PreviewFixtures.shortCard,
+            totalCount: 1,
+            errorMessage: "Unable to start study session."
+        ),
+        startsOnAppear: false
+    )
 }
 
 #Preview("Study - Completed Session") {
-    NavigationStack {
-        StudyView(
-            viewModel: .preview(currentCard: nil, reviewedCount: 3, totalCount: 3),
-            startsOnAppear: false
-        )
-    }
+    StudyView(
+        viewModel: .preview(currentCard: nil, reviewedCount: 3, totalCount: 3),
+        startsOnAppear: false
+    )
 }
 
 #Preview("Study - Waiting for Review") {
-    NavigationStack {
-        StudyView(
-            viewModel: .preview(
-                currentCard: nil,
-                reviewedCount: 1,
-                totalCount: 1,
-                scheduledCardCount: 1,
-                nextReviewDate: Date.now.addingTimeInterval(300)
-            ),
-            startsOnAppear: false
-        )
-    }
+    StudyView(
+        viewModel: .preview(
+            currentCard: nil,
+            reviewedCount: 1,
+            totalCount: 1,
+            scheduledCardCount: 1,
+            nextReviewDate: Date.now.addingTimeInterval(300)
+        ),
+        startsOnAppear: false
+    )
 }
 #endif
