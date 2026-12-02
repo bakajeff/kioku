@@ -42,6 +42,7 @@ Dependencies point toward the domain and application layers. Framework-specific 
 
 ## Tech Stack
 
+- Swift 6
 - SwiftUI
 - Observation
 - Swift Concurrency
