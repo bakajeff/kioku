@@ -60,15 +60,15 @@ Run the tests from Xcode with `Product > Test`, or from the command line:
 xcodebuild test \
   -project Kioku.xcodeproj \
   -scheme Kioku \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2'
 ```
 
 ## Run Locally
 
 Requirements:
 
-- Xcode 26.6 or later
-- iOS 26.5 iPhone simulator or device
+- Xcode 27.2 or later
+- iOS 27.2 iPhone simulator or device
 
 Steps:
 
