@@ -1,6 +1,6 @@
 # Kioku
 
-Kioku is a native iOS flashcard app built around spaced repetition. It is a portfolio project focused on clean architecture, reliable local persistence, Swift concurrency, automated testing, and an interface inspired by Apple apps.
+Kioku is a native iPhone flashcard app built around spaced repetition. It is a portfolio project focused on clean architecture, reliable local persistence, Swift concurrency, automated testing, and an interface inspired by Apple apps.
 
 ## Features
 
@@ -19,11 +19,12 @@ Kioku is a native iOS flashcard app built around spaced repetition. It is a port
 
 The project follows a layered architecture with dependency inversion:
 
-- **Domain** contains entities, value objects, and business rules without framework dependencies.
+- **Domain** contains entities, value objects, and business rules without framework dependencies or main-actor isolation.
 - **Application** contains use cases, ports, read models, and study-session orchestration.
 - **Infrastructure** implements persistence, FSRS scheduling, and text-to-speech adapters.
 - **Features** contains SwiftUI views and observable view models.
 - **App** provides dependency composition through `AppContainer`.
+- **Support** holds in-memory adapters and fixtures shared by SwiftUI previews and tests.
 
 Dependencies point toward the domain and application layers. Framework-specific code remains behind protocols defined by the application layer.
 
@@ -33,8 +34,11 @@ Dependencies point toward the domain and application layers. Framework-specific 
 - `ReviewTransaction` updates a card and creates its review history entry atomically, with rollback on failure.
 - Deleting a card or deck also removes its related review history to prevent orphaned records.
 - `StudySession` and `ReviewInProgressTracker` use actors to protect mutable state across concurrency boundaries.
+- The app target uses main-actor isolation by default; domain types and ports are `nonisolated` so actors can use them freely.
+- Deck summaries are computed from a single card read instead of one query per deck.
 - Time and UUID generation are injected where deterministic behavior is required.
-- SwiftUI previews use in-memory dependencies instead of accessing SwiftData directly.
+- SwiftUI previews and tests share the same in-memory dependencies instead of accessing SwiftData directly.
+- If local storage cannot be opened, the app shows an error screen instead of crashing.
 
 ## Tech Stack
 
@@ -48,7 +52,7 @@ Dependencies point toward the domain and application layers. Framework-specific 
 
 ## Testing
 
-The test suite contains 186 tests across 34 suites. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, and presentation logic.
+The test suite contains 180 tests across 35 suites. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, and presentation logic.
 
 Run the tests from Xcode with `Product > Test`, or from the command line:
 
@@ -64,7 +68,7 @@ xcodebuild test \
 Requirements:
 
 - Xcode 26.6 or later
-- iOS 26.5 simulator or device
+- iOS 26.5 iPhone simulator or device
 
 Steps:
 
@@ -84,14 +88,17 @@ Kioku/
 ├── Application/       # Use cases, ports, read models, and session logic
 ├── Infrastructure/    # SwiftData, FSRS, and TTS adapters
 ├── Features/          # SwiftUI screens and view models
-└── Support/Previews/  # Preview fixtures and in-memory dependencies
+├── Resources/         # Asset catalog and string catalog
+└── Support/
+    ├── InMemory/      # In-memory adapters shared by previews and tests
+    └── Previews/      # Preview fixtures and factories
 
 KiokuTests/
 ├── DomainTests/
 ├── ApplicationTests/
 ├── InfrastructureTests/
 ├── FeatureTests/
-└── TestSupport/
+└── TestSupport/       # Domain factories for tests
 ```
 
 ## Scope
