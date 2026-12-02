@@ -8,7 +8,7 @@ final class AppleSpeechSynthesizer: NSObject, SpeechSynthesizer {
 
     init(
         synthesizer: any SystemSpeechSynthesizing = AVSpeechSynthesizer(),
-        voiceProvider: @escaping (String) -> AVSpeechSynthesisVoice? = AVSpeechSynthesisVoice.init(language:)
+        voiceProvider: @escaping (String) -> AVSpeechSynthesisVoice? = VoiceSelector.preferredVoice(for:)
     ) {
         self.synthesizer = synthesizer
         self.voiceProvider = voiceProvider
