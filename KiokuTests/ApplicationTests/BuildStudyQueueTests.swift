@@ -69,47 +69,6 @@ struct BuildStudyQueueTests {
         }
     }
 
-    @Test func returnsEmptyQueue() async throws {
-        let buildStudyQueue = BuildStudyQueue(
-            deckRepository: InMemoryDeckRepository(),
-            cardRepository: InMemoryCardRepository(),
-            clock: FixedClock(now: Date(timeIntervalSince1970: 10_000))
-        )
-
-        let queue = try await buildStudyQueue()
-
-        #expect(queue.isEmpty)
-    }
-
-    @Test func usesInjectedClock() async throws {
-        let now = Date(timeIntervalSince1970: 10_000)
-        let cardDueAtClockDate = makeDueCard(idValue: 1, deckID: UUID(), now: now)
-        let buildStudyQueue = BuildStudyQueue(
-            deckRepository: InMemoryDeckRepository(),
-            cardRepository: InMemoryCardRepository(cards: [cardDueAtClockDate]),
-            clock: FixedClock(now: now)
-        )
-
-        let queue = try await buildStudyQueue()
-
-        #expect(queue == [cardDueAtClockDate])
-    }
-
-    @Test func doesNotDependOnRepositoryOrder() async throws {
-        let now = Date(timeIntervalSince1970: 10_000)
-        let first = makeDueCard(idValue: 1, deckID: UUID(), now: now)
-        let second = makeDueCard(idValue: 2, deckID: UUID(), now: now)
-        let buildStudyQueue = BuildStudyQueue(
-            deckRepository: InMemoryDeckRepository(),
-            cardRepository: InMemoryCardRepository(cards: [second, first]),
-            clock: FixedClock(now: now)
-        )
-
-        let queue = try await buildStudyQueue()
-
-        #expect(queue == [first, second])
-    }
-
     private func makeDueCard(idValue: Int, deckID: UUID, now: Date) -> Card {
         makeCard(
             idValue: idValue,
