@@ -3,20 +3,21 @@ import SwiftUI
 
 @main
 struct KiokuApp: App {
-    private let container: AppContainer
+    private let container: Result<AppContainer, any Error>
 
     init() {
-        do {
-            container = try AppContainer()
-        } catch {
-            fatalError("Failed to initialize app container: \(error)")
-        }
+        container = Result { try AppContainer() }
     }
 
     var body: some Scene {
         WindowGroup {
-            AppRootView(container: container)
-                .modelContainer(container.modelContainer)
+            switch container {
+            case .success(let container):
+                AppRootView(container: container)
+                    .modelContainer(container.modelContainer)
+            case .failure:
+                StartupErrorView()
+            }
         }
     }
 }
