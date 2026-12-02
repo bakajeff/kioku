@@ -132,9 +132,9 @@ private extension SpeechLanguage {
     DeckEditorView(title: "New Deck", name: "", hasNaturalVoice: { _ in false }) { _, _ in true }
 }
 
-#Preview("Deck Editor - Rename") {
+#Preview("Deck Editor - Edit") {
     DeckEditorView(
-        title: "Rename Deck",
+        title: "Edit Deck",
         name: PreviewFixtures.languageDeck.name,
         speechLanguage: PreviewFixtures.languageDeck.speechLanguage
     ) { _, _ in true }
