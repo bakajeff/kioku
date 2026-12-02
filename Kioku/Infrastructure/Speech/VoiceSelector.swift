@@ -4,7 +4,7 @@ import AVFoundation
 ///
 /// `AVSpeechSynthesisVoice(language:)` returns the compact default voice, which sounds robotic.
 /// Enhanced and premium voices sound far more natural, but iOS only offers them once the person
-/// downloads them in Settings › Accessibility › Read & Speak › Voices.
+/// downloads them in Settings › Accessibility › Spoken Content › Voices.
 nonisolated enum VoiceSelector {
     struct Candidate: Equatable {
         let identifier: String
@@ -15,8 +15,29 @@ nonisolated enum VoiceSelector {
     }
 
     static func preferredVoice(for language: String) -> AVSpeechSynthesisVoice? {
-        let voices = AVSpeechSynthesisVoice.speechVoices()
-        let candidates = voices.map { voice in
+        guard let identifier = preferredIdentifier(for: language, among: installedCandidates()) else {
+            return AVSpeechSynthesisVoice(language: language)
+        }
+
+        return AVSpeechSynthesisVoice(identifier: identifier) ?? AVSpeechSynthesisVoice(language: language)
+    }
+
+    static func hasNaturalVoice(for language: String) -> Bool {
+        hasNaturalVoice(for: language, among: installedCandidates())
+    }
+
+    /// True when an enhanced or premium voice is installed for the language.
+    static func hasNaturalVoice(for language: String, among candidates: [Candidate]) -> Bool {
+        guard let identifier = preferredIdentifier(for: language, among: candidates),
+              let voice = candidates.first(where: { $0.identifier == identifier }) else {
+            return false
+        }
+
+        return voice.quality.rank > AVSpeechSynthesisVoiceQuality.default.rank
+    }
+
+    private static func installedCandidates() -> [Candidate] {
+        AVSpeechSynthesisVoice.speechVoices().map { voice in
             Candidate(
                 identifier: voice.identifier,
                 language: voice.language,
@@ -25,12 +46,6 @@ nonisolated enum VoiceSelector {
                     || voice.voiceTraits.contains(.isPersonalVoice)
             )
         }
-
-        guard let identifier = preferredIdentifier(for: language, among: candidates) else {
-            return AVSpeechSynthesisVoice(language: language)
-        }
-
-        return AVSpeechSynthesisVoice(identifier: identifier) ?? AVSpeechSynthesisVoice(language: language)
     }
 
     /// Prefers an exact locale match, then the highest quality, then a stable order by identifier.

@@ -46,6 +46,25 @@ struct VoiceSelectorTests {
         #expect(VoiceSelector.preferredIdentifier(for: "pt-BR", among: candidates) == nil)
     }
 
+    @Test func reportsNaturalVoiceWhenEnhancedOrPremiumIsInstalled() {
+        let candidates = [
+            candidate("compact", quality: .default),
+            candidate("enhanced", quality: .enhanced),
+        ]
+
+        #expect(VoiceSelector.hasNaturalVoice(for: "en-US", among: candidates))
+    }
+
+    @Test func reportsNoNaturalVoiceWhenOnlyTheBasicVoiceIsInstalled() {
+        let candidates = [
+            candidate("compact", quality: .default),
+            candidate("bells", quality: .premium, isExcluded: true),
+            candidate("british", language: "en-GB", quality: .premium),
+        ]
+
+        #expect(!VoiceSelector.hasNaturalVoice(for: "en-US", among: candidates))
+    }
+
     private func candidate(
         _ identifier: String,
         language: String = "en-US",
