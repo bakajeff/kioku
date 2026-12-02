@@ -300,6 +300,50 @@ struct CardDetailsView: View {
     }
 }
 
+private extension LearningState {
+    var localizedTitle: LocalizedStringResource {
+        switch self {
+        case .new:
+            "New"
+        case .learning:
+            "Learning"
+        case .review:
+            "Review"
+        case .relearning:
+            "Relearning"
+        }
+    }
+}
+
+private extension ReviewRating {
+    var localizedTitle: LocalizedStringResource {
+        switch self {
+        case .again:
+            "Again"
+        case .hard:
+            "Hard"
+        case .good:
+            "Good"
+        case .easy:
+            "Easy"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .again:
+            .red
+        case .hard:
+            .orange
+        case .good:
+            .blue
+        case .easy:
+            .green
+        }
+    }
+}
+
+#if DEBUG
 #Preview("Card Detail - With History") {
     NavigationStack {
         CardDetailsView(
@@ -344,46 +388,4 @@ struct CardDetailsView: View {
         )
     }
 }
-
-private extension LearningState {
-    var localizedTitle: LocalizedStringResource {
-        switch self {
-        case .new:
-            "New"
-        case .learning:
-            "Learning"
-        case .review:
-            "Review"
-        case .relearning:
-            "Relearning"
-        }
-    }
-}
-
-private extension ReviewRating {
-    var localizedTitle: LocalizedStringResource {
-        switch self {
-        case .again:
-            "Again"
-        case .hard:
-            "Hard"
-        case .good:
-            "Good"
-        case .easy:
-            "Easy"
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .again:
-            .red
-        case .hard:
-            .orange
-        case .good:
-            .blue
-        case .easy:
-            .green
-        }
-    }
-}
+#endif

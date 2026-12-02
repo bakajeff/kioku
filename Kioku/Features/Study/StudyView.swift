@@ -368,6 +368,7 @@ struct StudyView: View {
     }
 }
 
+#if DEBUG
 #Preview("Study - Question Hidden") {
     NavigationStack {
         StudyView(
@@ -458,3 +459,4 @@ struct StudyView: View {
         )
     }
 }
+#endif

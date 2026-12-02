@@ -197,6 +197,39 @@ struct DeckDetailView: View {
     }
 }
 
+private enum CardEditorState: Identifiable {
+    case creating
+    case editing(Card)
+
+    var id: String {
+        switch self {
+        case .creating:
+            "creating"
+        case .editing(let card):
+            card.id.uuidString
+        }
+    }
+
+    var card: Card? {
+        switch self {
+        case .creating:
+            nil
+        case .editing(let card):
+            card
+        }
+    }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .creating:
+            "New Card"
+        case .editing:
+            "Edit Card"
+        }
+    }
+}
+
+#if DEBUG
 #Preview("Deck Detail - Cards Due") {
     NavigationStack {
         DeckDetailView(
@@ -264,35 +297,4 @@ struct DeckDetailView: View {
         )
     }
 }
-
-private enum CardEditorState: Identifiable {
-    case creating
-    case editing(Card)
-
-    var id: String {
-        switch self {
-        case .creating:
-            "creating"
-        case .editing(let card):
-            card.id.uuidString
-        }
-    }
-
-    var card: Card? {
-        switch self {
-        case .creating:
-            nil
-        case .editing(let card):
-            card
-        }
-    }
-
-    var title: LocalizedStringResource {
-        switch self {
-        case .creating:
-            "New Card"
-        case .editing:
-            "Edit Card"
-        }
-    }
-}
+#endif
