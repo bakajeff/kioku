@@ -265,20 +265,6 @@ struct DeckDetailView: View {
     }
 }
 
-#Preview("Card Editor - Create Empty") {
-    CardEditorView(title: "New Card", front: "", back: "") { _, _ in true }
-        .presentationDetents([.medium])
-}
-
-#Preview("Card Editor - Edit Long Content") {
-    CardEditorView(
-        title: "Edit Card",
-        front: PreviewFixtures.longCard.front,
-        back: PreviewFixtures.longCard.back
-    ) { _, _ in true }
-    .presentationDetents([.medium])
-}
-
 private enum CardEditorState: Identifiable {
     case creating
     case editing(Card)
