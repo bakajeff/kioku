@@ -1,5 +1,5 @@
+#if DEBUG
 import Foundation
-@testable import Kioku
 
 actor InMemoryReviewHistoryRepository: ReviewHistoryRepository {
     private var storage: [UUID: Review]
@@ -21,8 +21,5 @@ actor InMemoryReviewHistoryRepository: ReviewHistoryRepository {
             .filter { $0.cardID == cardID }
             .sortedByReviewChronology()
     }
-
-    func allReviews() -> [Review] {
-        storage.values.sortedByReviewChronology()
-    }
 }
+#endif

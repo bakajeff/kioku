@@ -1,110 +1,6 @@
 #if DEBUG
 import Foundation
 
-nonisolated struct PreviewClock: Clock {
-    let now: Date
-}
-
-nonisolated struct PreviewUUIDGenerator: UUIDGenerator {
-    let uuid: UUID
-
-    func generate() -> UUID {
-        uuid
-    }
-}
-
-actor PreviewDeckRepository: DeckRepository {
-    private var decks: [UUID: Deck]
-
-    init(decks: [Deck]) {
-        self.decks = Dictionary(uniqueKeysWithValues: decks.map { ($0.id, $0) })
-    }
-
-    func save(_ deck: Deck) {
-        decks[deck.id] = deck
-    }
-
-    func deck(id: UUID) -> Deck? {
-        decks[id]
-    }
-
-    func allDecks() -> [Deck] {
-        decks.values.sorted { $0.createdAt < $1.createdAt }
-    }
-
-    func delete(id: UUID) {
-        decks[id] = nil
-    }
-}
-
-actor PreviewCardRepository: CardRepository {
-    private var cards: [UUID: Card]
-
-    init(cards: [Card]) {
-        self.cards = Dictionary(uniqueKeysWithValues: cards.map { ($0.id, $0) })
-    }
-
-    func save(_ card: Card) {
-        cards[card.id] = card
-    }
-
-    func card(id: UUID) -> Card? {
-        cards[id]
-    }
-
-    func allCards() -> [Card] {
-        Array(cards.values)
-    }
-
-    func cards(deckID: UUID) -> [Card] {
-        cards.values
-            .filter { $0.deckID == deckID }
-            .sorted {
-                if $0.front != $1.front {
-                    return $0.front.localizedStandardCompare($1.front) == .orderedAscending
-                }
-
-                return $0.createdAt < $1.createdAt
-            }
-    }
-
-    func delete(id: UUID) {
-        cards[id] = nil
-    }
-}
-
-actor PreviewReviewHistoryRepository: ReviewHistoryRepository {
-    private var reviews: [UUID: Review]
-
-    init(reviews: [Review]) {
-        self.reviews = Dictionary(uniqueKeysWithValues: reviews.map { ($0.id, $0) })
-    }
-
-    func save(_ review: Review) {
-        reviews[review.id] = review
-    }
-
-    func review(id: UUID) -> Review? {
-        reviews[id]
-    }
-
-    func reviews(cardID: UUID) -> [Review] {
-        reviews.values
-            .filter { $0.cardID == cardID }
-            .sortedByReviewChronology()
-    }
-}
-
-struct PreviewReviewTransaction: ReviewTransaction {
-    let cardRepository: PreviewCardRepository
-    let reviewHistoryRepository: PreviewReviewHistoryRepository
-
-    func commit(card: Card, review: Review) async throws {
-        await cardRepository.save(card)
-        await reviewHistoryRepository.save(review)
-    }
-}
-
 nonisolated struct PreviewSchedulingEngine: SchedulingEngine {
     func schedule(
         state: SchedulingState,
@@ -146,11 +42,11 @@ final class PreviewSpeechSynthesizer: SpeechSynthesizer {
 
 @MainActor
 struct PreviewUseCaseFactory {
-    let deckRepository: PreviewDeckRepository
-    let cardRepository: PreviewCardRepository
-    let reviewHistoryRepository: PreviewReviewHistoryRepository
-    let clock: PreviewClock
-    let uuidGenerator: PreviewUUIDGenerator
+    let deckRepository: InMemoryDeckRepository
+    let cardRepository: InMemoryCardRepository
+    let reviewHistoryRepository: InMemoryReviewHistoryRepository
+    let clock: FixedClock
+    let uuidGenerator: FixedUUIDGenerator
 
     init() {
         self.init(
@@ -176,11 +72,11 @@ struct PreviewUseCaseFactory {
         reviews: [Review],
         now: Date
     ) {
-        deckRepository = PreviewDeckRepository(decks: decks)
-        cardRepository = PreviewCardRepository(cards: cards)
-        reviewHistoryRepository = PreviewReviewHistoryRepository(reviews: reviews)
-        clock = PreviewClock(now: now)
-        uuidGenerator = PreviewUUIDGenerator(uuid: UUID(uuidString: "99999999-0000-0000-0000-000000000001")!)
+        deckRepository = InMemoryDeckRepository(decks: decks)
+        cardRepository = InMemoryCardRepository(cards: cards)
+        reviewHistoryRepository = InMemoryReviewHistoryRepository(reviews: reviews)
+        clock = FixedClock(now: now)
+        uuidGenerator = FixedUUIDGenerator(uuid: UUID(uuidString: "99999999-0000-0000-0000-000000000001")!)
     }
 
     func makeDeckListViewModel() -> DeckListViewModel {
@@ -232,7 +128,7 @@ struct PreviewUseCaseFactory {
                 buildStudyQueue: makeBuildStudyQueue(),
                 reviewCard: ReviewCard(
                     cardRepository: cardRepository,
-                    reviewTransaction: PreviewReviewTransaction(
+                    reviewTransaction: InMemoryReviewTransaction(
                         cardRepository: cardRepository,
                         reviewHistoryRepository: reviewHistoryRepository
                     ),

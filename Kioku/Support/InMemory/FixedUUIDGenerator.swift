@@ -1,5 +1,5 @@
+#if DEBUG
 import Foundation
-@testable import Kioku
 
 nonisolated struct FixedUUIDGenerator: UUIDGenerator {
     let uuid: UUID
@@ -8,3 +8,4 @@ nonisolated struct FixedUUIDGenerator: UUIDGenerator {
         uuid
     }
 }
+#endif

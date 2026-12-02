@@ -1,4 +1,5 @@
-@testable import Kioku
+#if DEBUG
+import Foundation
 
 struct InMemoryReviewTransaction: ReviewTransaction {
     let cardRepository: any CardRepository
@@ -9,3 +10,4 @@ struct InMemoryReviewTransaction: ReviewTransaction {
         try await reviewHistoryRepository.save(review)
     }
 }
+#endif

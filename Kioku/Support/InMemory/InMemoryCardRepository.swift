@@ -1,5 +1,5 @@
+#if DEBUG
 import Foundation
-@testable import Kioku
 
 actor InMemoryCardRepository: CardRepository {
     private var storage: [UUID: Card]
@@ -28,3 +28,4 @@ actor InMemoryCardRepository: CardRepository {
         storage[id] = nil
     }
 }
+#endif
