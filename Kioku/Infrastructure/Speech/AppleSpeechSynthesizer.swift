@@ -49,7 +49,3 @@ protocol SystemSpeechSynthesizing: AnyObject {
 }
 
 extension AVSpeechSynthesizer: SystemSpeechSynthesizing {}
-
-enum AppleSpeechSynthesizerError: Error {
-    case voiceUnavailable
-}
