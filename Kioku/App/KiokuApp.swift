@@ -41,7 +41,8 @@ private struct AppRootView: View {
             listDecks: container.listDecks,
             summarizeDecks: container.summarizeDecks,
             updateDeck: container.updateDeck,
-            deleteDeck: container.deleteDeck
+            deleteDeck: container.deleteDeck,
+            voiceCatalog: container.voiceCatalog
         )) { deck in
             deckDetail(for: deck)
         } makeStudyViewModel: { deck in

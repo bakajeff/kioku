@@ -162,6 +162,13 @@ struct DeckListViewModelTests {
         #expect(dependencies.viewModel.errorMessage == nil)
     }
 
+    @Test func reportsWhichLanguagesHaveANaturalVoice() {
+        let dependencies = makeDependencies(decks: [])
+
+        #expect(dependencies.viewModel.hasNaturalVoice(for: .englishUnitedStates))
+        #expect(!dependencies.viewModel.hasNaturalVoice(for: .japaneseJapan))
+    }
+
     private func makeDependencies(
         decks: [Deck],
         cards: [Card] = [],
@@ -180,7 +187,8 @@ struct DeckListViewModelTests {
             listDecks: ListDecks(repository: deckRepository),
             summarizeDecks: SummarizeDecks(cardRepository: cardRepository, clock: clock),
             updateDeck: UpdateDeck(repository: deckRepository, clock: clock),
-            deleteDeck: DeleteDeck(repository: deckRepository)
+            deleteDeck: DeleteDeck(repository: deckRepository),
+            voiceCatalog: PreviewVoiceCatalog(languagesWithNaturalVoice: [.englishUnitedStates])
         )
 
         return DeckListViewModelDependencies(viewModel: viewModel)

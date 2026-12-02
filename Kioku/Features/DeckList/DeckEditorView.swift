@@ -2,21 +2,26 @@ import SwiftUI
 
 struct DeckEditorView: View {
     @Environment(\.dismiss) private var dismiss
+    /// Read in `body` so the voice hint refreshes after a voice is downloaded in Settings.
+    @Environment(\.scenePhase) private var scenePhase
 
     let title: LocalizedStringResource
     @State private var name: String
     @State private var speechLanguage: SpeechLanguage
+    let hasNaturalVoice: (SpeechLanguage) -> Bool
     let save: (String, SpeechLanguage) async -> Bool
 
     init(
         title: LocalizedStringResource,
         name: String,
         speechLanguage: SpeechLanguage = .defaultLanguage,
+        hasNaturalVoice: @escaping (SpeechLanguage) -> Bool = { _ in true },
         save: @escaping (String, SpeechLanguage) async -> Bool
     ) {
         self.title = title
         _name = State(initialValue: name)
         _speechLanguage = State(initialValue: speechLanguage)
+        self.hasNaturalVoice = hasNaturalVoice
         self.save = save
     }
 
@@ -42,7 +47,7 @@ struct DeckEditorView: View {
                         }
                     }
                 } footer: {
-                    Text("Used to read the front of cards in this deck.")
+                    readingLanguageFooter
                 }
             }
             .navigationTitle(title)
@@ -71,6 +76,18 @@ struct DeckEditorView: View {
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var readingLanguageFooter: some View {
+        let _ = scenePhase
+
+        if hasNaturalVoice(speechLanguage) {
+            Text("Used to read the front of cards in this deck.")
+        } else {
+            Text("Used to read the front of cards in this deck. For a more natural voice, download an Enhanced or Premium voice in Settings › Accessibility › Spoken Content › Voices.")
+                .accessibilityIdentifier("deckEditor.voiceHint")
         }
     }
 
@@ -109,6 +126,10 @@ private extension SpeechLanguage {
 #if DEBUG
 #Preview("Deck Editor - New") {
     DeckEditorView(title: "New Deck", name: "") { _, _ in true }
+}
+
+#Preview("Deck Editor - Basic Voice Only") {
+    DeckEditorView(title: "New Deck", name: "", hasNaturalVoice: { _ in false }) { _, _ in true }
 }
 
 #Preview("Deck Editor - Rename") {

@@ -21,7 +21,11 @@ struct DeckListView: View {
                     await viewModel.loadDecks()
                 }
                 .sheet(isPresented: $isCreatingDeck) {
-                    DeckEditorView(title: "New Deck", name: "") { name, speechLanguage in
+                    DeckEditorView(
+                        title: "New Deck",
+                        name: "",
+                        hasNaturalVoice: viewModel.hasNaturalVoice(for:)
+                    ) { name, speechLanguage in
                         await viewModel.createDeck(named: name, speechLanguage: speechLanguage)
                     }
                 }
@@ -29,7 +33,8 @@ struct DeckListView: View {
                     DeckEditorView(
                         title: "Edit Deck",
                         name: deck.name,
-                        speechLanguage: deck.speechLanguage
+                        speechLanguage: deck.speechLanguage,
+                        hasNaturalVoice: viewModel.hasNaturalVoice(for:)
                     ) { name, speechLanguage in
                         await viewModel.editDeck(deck, name: name, speechLanguage: speechLanguage)
                     }

@@ -41,6 +41,19 @@ final class PreviewSpeechSynthesizer: SpeechSynthesizer {
 }
 
 @MainActor
+final class PreviewVoiceCatalog: VoiceCatalog {
+    var languagesWithNaturalVoice: Set<SpeechLanguage>
+
+    init(languagesWithNaturalVoice: Set<SpeechLanguage> = Set(SpeechLanguage.allCases)) {
+        self.languagesWithNaturalVoice = languagesWithNaturalVoice
+    }
+
+    func hasNaturalVoice(for language: SpeechLanguage) -> Bool {
+        languagesWithNaturalVoice.contains(language)
+    }
+}
+
+@MainActor
 struct PreviewUseCaseFactory {
     let deckRepository: InMemoryDeckRepository
     let cardRepository: InMemoryCardRepository
@@ -89,7 +102,8 @@ struct PreviewUseCaseFactory {
             listDecks: ListDecks(repository: deckRepository),
             summarizeDecks: makeSummarizeDecks(),
             updateDeck: UpdateDeck(repository: deckRepository, clock: clock),
-            deleteDeck: DeleteDeck(repository: deckRepository)
+            deleteDeck: DeleteDeck(repository: deckRepository),
+            voiceCatalog: PreviewVoiceCatalog()
         )
     }
 

@@ -9,6 +9,7 @@ final class DeckListViewModel {
     private let summarizeDecks: SummarizeDecks
     private let updateDeck: UpdateDeck
     private let deleteDeck: DeleteDeck
+    private let voiceCatalog: any VoiceCatalog
 
     private(set) var decks: [Deck] = []
     private(set) var summaries: [UUID: DeckSummary] = [:]
@@ -21,13 +22,20 @@ final class DeckListViewModel {
         listDecks: ListDecks,
         summarizeDecks: SummarizeDecks,
         updateDeck: UpdateDeck,
-        deleteDeck: DeleteDeck
+        deleteDeck: DeleteDeck,
+        voiceCatalog: any VoiceCatalog
     ) {
         self.createDeckUseCase = createDeck
         self.listDecks = listDecks
         self.summarizeDecks = summarizeDecks
         self.updateDeck = updateDeck
         self.deleteDeck = deleteDeck
+        self.voiceCatalog = voiceCatalog
+    }
+
+    /// Lets the deck editor suggest downloading a better voice when only the basic one is installed.
+    func hasNaturalVoice(for language: SpeechLanguage) -> Bool {
+        voiceCatalog.hasNaturalVoice(for: language)
     }
 
     func summary(for deck: Deck) -> DeckSummary {

@@ -17,6 +17,7 @@ final class AppContainer {
     let reviewCard: ReviewCard
     let buildStudyQueue: BuildStudyQueue
     let summarizeDecks: SummarizeDecks
+    let voiceCatalog: any VoiceCatalog = SystemVoiceCatalog()
 
     private let deckRepository: SwiftDataDeckRepository
     private let cardRepository: SwiftDataCardRepository
