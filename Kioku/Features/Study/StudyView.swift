@@ -172,6 +172,8 @@ struct StudyView: View {
                     ratingButton(rating)
                 }
             }
+            // Keeps every button as tall as the tallest one.
+            .fixedSize(horizontal: false, vertical: true)
         }
         .disabled(viewModel.isReviewing)
         .accessibilityElement(children: .contain)
@@ -188,29 +190,36 @@ struct StudyView: View {
             }
         } label: {
             VStack(spacing: 2) {
+                // Longer titles, such as "Não lembrei", wrap instead of truncating.
                 Text(rating.localizedTitle)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(rating.tint)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
 
                 if let interval = viewModel.ratingIntervals[rating] {
                     Text(interval.shortReviewInterval)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
+                        .lineLimit(1)
                 }
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity)
+            .minimumScaleFactor(0.85)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .opacity(pendingRating == rating ? 0 : 1)
             .overlay {
                 if pendingRating == rating {
                     ProgressView()
                 }
             }
+            .contentShape(.capsule)
         }
-        .buttonStyle(.glass)
-        .controlSize(.large)
+        // The system glass button style pads too much for four buttons in a row.
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
         .keyboardShortcut(KeyEquivalent(Character(String(rating.rawValue))), modifiers: [])
         .accessibilityValue(Text(viewModel.ratingIntervals[rating]?.shortReviewInterval ?? ""))
         .accessibilityIdentifier("study.rating.\(rating.identifier)")
