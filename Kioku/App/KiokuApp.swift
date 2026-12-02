@@ -1,4 +1,3 @@
-import SwiftData
 import SwiftUI
 
 @main
@@ -14,7 +13,6 @@ struct KiokuApp: App {
             switch container {
             case .success(let container):
                 AppRootView(container: container)
-                    .modelContainer(container.modelContainer)
             case .failure:
                 StartupErrorView()
             }

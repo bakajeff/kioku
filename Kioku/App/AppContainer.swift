@@ -3,7 +3,7 @@ import SwiftData
 
 @MainActor
 final class AppContainer {
-    let modelContainer: ModelContainer
+    private let modelContainer: ModelContainer
     let createDeck: CreateDeck
     let getDeck: GetDeck
     let listDecks: ListDecks
