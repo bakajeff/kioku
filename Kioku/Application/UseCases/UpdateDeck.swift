@@ -9,7 +9,12 @@ struct UpdateDeck: Sendable {
         self.clock = clock
     }
 
-    func callAsFunction(id: UUID, name: String) async throws -> Deck {
+    /// Updates the deck name and, when given, its reading language.
+    func callAsFunction(
+        id: UUID,
+        name: String,
+        speechLanguage: SpeechLanguage? = nil
+    ) async throws -> Deck {
         guard let existingDeck = try await repository.deck(id: id) else {
             throw DomainError.deckNotFound
         }
@@ -22,7 +27,7 @@ struct UpdateDeck: Sendable {
         let updatedDeck = Deck(
             id: existingDeck.id,
             name: trimmedName,
-            speechLanguage: existingDeck.speechLanguage,
+            speechLanguage: speechLanguage ?? existingDeck.speechLanguage,
             createdAt: existingDeck.createdAt,
             updatedAt: clock.now,
             isArchived: existingDeck.isArchived

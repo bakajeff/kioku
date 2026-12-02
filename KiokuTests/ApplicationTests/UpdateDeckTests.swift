@@ -39,6 +39,22 @@ struct UpdateDeckTests {
         #expect(updatedDeck.speechLanguage == .japaneseJapan)
     }
 
+    @Test func updatesSpeechLanguage() async throws {
+        let existingDeck = makeDeck(idValue: 1, name: "Japanese")
+        let updateDeck = UpdateDeck(
+            repository: InMemoryDeckRepository(decks: [existingDeck]),
+            clock: FixedClock(now: Date(timeIntervalSince1970: 9_000))
+        )
+
+        let updatedDeck = try await updateDeck(
+            id: existingDeck.id,
+            name: "Japanese",
+            speechLanguage: .japaneseJapan
+        )
+
+        #expect(updatedDeck.speechLanguage == .japaneseJapan)
+    }
+
     @Test func trimsName() async throws {
         let existingDeck = makeDeck(idValue: 1, name: "Old")
         let updateDeck = UpdateDeck(
