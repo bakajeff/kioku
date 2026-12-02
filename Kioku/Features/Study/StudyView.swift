@@ -6,7 +6,6 @@ struct StudyView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State var viewModel: StudyViewModel
-    @State private var pendingRating: ReviewRating?
     var startsOnAppear = true
 
     var body: some View {
@@ -148,8 +147,12 @@ struct StudyView: View {
     @ViewBuilder
     private var answerControls: some View {
         if viewModel.isAnswerRevealed {
-            ratingButtons
-                .transition(.opacity)
+            RatingButtons(
+                intervals: viewModel.ratingIntervals,
+                isReviewing: viewModel.isReviewing,
+                answer: viewModel.answer
+            )
+            .transition(.opacity)
         } else {
             Button(action: revealAnswer) {
                 Text("Show Answer")
@@ -163,66 +166,6 @@ struct StudyView: View {
             .accessibilityIdentifier("study.revealAnswer")
             .transition(.opacity)
         }
-    }
-
-    private var ratingButtons: some View {
-        GlassEffectContainer(spacing: 8) {
-            HStack(spacing: 8) {
-                ForEach(ReviewRating.allCases, id: \.self) { rating in
-                    ratingButton(rating)
-                }
-            }
-            // Keeps every button as tall as the tallest one.
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .disabled(viewModel.isReviewing)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("How well did you remember?")
-        .accessibilityIdentifier("study.ratingButtons")
-    }
-
-    private func ratingButton(_ rating: ReviewRating) -> some View {
-        Button {
-            Task {
-                pendingRating = rating
-                defer { pendingRating = nil }
-                await viewModel.answer(rating)
-            }
-        } label: {
-            VStack(spacing: 2) {
-                // Longer titles, such as "Não lembrei", wrap instead of truncating.
-                Text(rating.localizedTitle)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(rating.tint)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-
-                if let interval = viewModel.ratingIntervals[rating] {
-                    Text(interval.shortReviewInterval)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                }
-            }
-            .minimumScaleFactor(0.85)
-            .padding(.horizontal, 4)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .opacity(pendingRating == rating ? 0 : 1)
-            .overlay {
-                if pendingRating == rating {
-                    ProgressView()
-                }
-            }
-            .contentShape(.capsule)
-        }
-        // The system glass button style pads too much for four buttons in a row.
-        .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .capsule)
-        .keyboardShortcut(KeyEquivalent(Character(String(rating.rawValue))), modifiers: [])
-        .accessibilityValue(Text(viewModel.ratingIntervals[rating]?.shortReviewInterval ?? ""))
-        .accessibilityIdentifier("study.rating.\(rating.identifier)")
     }
 
     // MARK: - States
@@ -284,74 +227,6 @@ struct StudyView: View {
             localized: "You reviewed \(viewModel.totalCount) cards.",
             comment: "Summary shown when a study session is completed."
         )
-    }
-}
-
-/// The card surface: the front, and once revealed, the back below a divider.
-private struct FlashcardView: View {
-    let card: Card
-    let isAnswerRevealed: Bool
-    let reveal: () -> Void
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                Text(card.front)
-                    .font(.title.weight(.semibold))
-                    .accessibilityIdentifier("study.card.front")
-
-                if isAnswerRevealed {
-                    Divider()
-
-                    Group {
-                        if card.back.isEmpty {
-                            Text("No answer")
-                                .foregroundStyle(.secondary)
-                        } else {
-                            Text(card.back)
-                        }
-                    }
-                    .font(.title3)
-                    .accessibilityIdentifier("study.card.back")
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-                }
-            }
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(28)
-        }
-        .defaultScrollAnchor(.center, for: .alignment)
-        .scrollBounceBehavior(.basedOnSize)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(
-            Color(uiColor: .secondarySystemGroupedBackground),
-            in: .rect(cornerRadius: 32, style: .continuous)
-        )
-        .contentShape(.rect(cornerRadius: 32, style: .continuous))
-        .onTapGesture {
-            if !isAnswerRevealed {
-                reveal()
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityAction(named: "Show Answer") {
-            reveal()
-        }
-    }
-}
-
-private extension ReviewRating {
-    var identifier: String {
-        switch self {
-        case .again:
-            "again"
-        case .hard:
-            "hard"
-        case .good:
-            "good"
-        case .easy:
-            "easy"
-        }
     }
 }
 

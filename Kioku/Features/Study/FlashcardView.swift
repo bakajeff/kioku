@@ -1,0 +1,62 @@
+import SwiftUI
+
+/// The card surface: the front, and once revealed, the back below a divider.
+struct FlashcardView: View {
+    let card: Card
+    let isAnswerRevealed: Bool
+    let reveal: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 24) {
+                Text(card.front)
+                    .font(.title.weight(.semibold))
+                    .accessibilityIdentifier("study.card.front")
+
+                if isAnswerRevealed {
+                    Divider()
+
+                    Group {
+                        if card.back.isEmpty {
+                            Text("No answer")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text(card.back)
+                        }
+                    }
+                    .font(.title3)
+                    .accessibilityIdentifier("study.card.back")
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(28)
+        }
+        .defaultScrollAnchor(.center, for: .alignment)
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            Color(uiColor: .secondarySystemGroupedBackground),
+            in: .rect(cornerRadius: 32, style: .continuous)
+        )
+        .contentShape(.rect(cornerRadius: 32, style: .continuous))
+        .onTapGesture {
+            if !isAnswerRevealed {
+                reveal()
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: "Show Answer") {
+            reveal()
+        }
+    }
+}
+
+#if DEBUG
+#Preview("Flashcard - Answer Revealed") {
+    FlashcardView(card: PreviewFixtures.shortCard, isAnswerRevealed: true, reveal: {})
+        .padding()
+        .background(Color(uiColor: .systemGroupedBackground))
+}
+#endif
