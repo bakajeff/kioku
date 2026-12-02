@@ -17,7 +17,7 @@ final class AppContainer {
     let reviewCard: ReviewCard
     let buildStudyQueue: BuildStudyQueue
     let summarizeDecks: SummarizeDecks
-    let voiceCatalog: any VoiceCatalog = SystemVoiceCatalog()
+    let voiceCatalog: SystemVoiceCatalog
 
     private let deckRepository: SwiftDataDeckRepository
     private let cardRepository: SwiftDataCardRepository
@@ -38,6 +38,7 @@ final class AppContainer {
         let reviewTransaction = SwiftDataReviewTransaction(modelContext: modelContext)
         let schedulingEngine = FSRSSchedulingEngine(configuration: try SchedulerConfiguration())
         let speechSynthesizer = AppleSpeechSynthesizer()
+        let voiceCatalog = SystemVoiceCatalog()
         let clock = SystemClock()
         let uuidGenerator = SystemUUIDGenerator()
 
@@ -47,6 +48,7 @@ final class AppContainer {
         self.reviewTransaction = reviewTransaction
         self.schedulingEngine = schedulingEngine
         self.speechSynthesizer = speechSynthesizer
+        self.voiceCatalog = voiceCatalog
         self.clock = clock
         self.uuidGenerator = uuidGenerator
         createDeck = CreateDeck(
