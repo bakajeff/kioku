@@ -8,6 +8,7 @@ struct DeckEditorView: View {
     let title: LocalizedStringResource
     @State private var name: String
     @State private var speechLanguage: SpeechLanguage
+    @FocusState private var isNameFocused: Bool
     let hasNaturalVoice: (SpeechLanguage) -> Bool
     let save: (String, SpeechLanguage) async -> Bool
 
@@ -30,6 +31,7 @@ struct DeckEditorView: View {
             Form {
                 Section {
                     TextField("Name", text: $name)
+                        .focused($isNameFocused)
                         .accessibilityIdentifier("deckEditor.name")
                         .textInputAutocapitalization(.sentences)
                         .submitLabel(.done)
@@ -53,6 +55,11 @@ struct DeckEditorView: View {
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                if name.isEmpty {
+                    isNameFocused = true
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
