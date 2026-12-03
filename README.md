@@ -58,7 +58,7 @@ Dependencies point toward the domain and application layers. Framework-specific 
 
 The unit test suite contains 192 tests across 36 suites, written with Swift Testing. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, and presentation logic.
 
-`KiokuUITests` adds 12 XCUITest UI tests that drive the real app through onboarding, deck and card management, card details, and study sessions. They launch the app with `-ui-testing`, which only debug builds understand: the app then uses an in-memory store seeded with a known deck, so tests never depend on, or change, the data on the simulator. UI tests find elements by accessibility identifier, so they don't depend on the interface language.
+`KiokuUITests` adds 13 XCUITest UI tests that drive the real app through onboarding, deck and card management, card details, and study sessions. They launch the app with `-ui-testing`, which only debug builds understand: the app then uses an in-memory store seeded with a known deck, so tests never depend on, or change, the data on the simulator. UI tests find elements by accessibility identifier, so they don't depend on the interface language.
 
 Run the tests from Xcode with `Product > Test`, or from the command line:
 
