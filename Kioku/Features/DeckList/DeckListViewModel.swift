@@ -51,7 +51,8 @@ final class DeckListViewModel {
         defer { isLoading = false }
 
         do {
-            try await refreshDecks()
+            try await reloadDecks()
+            try await reloadSummaries()
             errorMessage = nil
         } catch {
             errorMessage = "Unable to load decks."
@@ -70,8 +71,10 @@ final class DeckListViewModel {
         defer { isLoading = false }
 
         do {
-            _ = try await createDeckUseCase(name: name, speechLanguage: speechLanguage)
-            try await refreshDecks()
+            let deck = try await createDeckUseCase(name: name, speechLanguage: speechLanguage)
+            try await reloadDecks()
+            // A new deck has no cards, so there is nothing to count.
+            summaries[deck.id] = .empty
             errorMessage = nil
             return true
         } catch DomainError.emptyDeckName {
@@ -93,7 +96,8 @@ final class DeckListViewModel {
 
         do {
             _ = try await updateDeck(id: deck.id, name: name, speechLanguage: speechLanguage)
-            try await refreshDecks()
+            // Renaming or changing the language leaves the cards, and so the summaries, untouched.
+            try await reloadDecks()
             errorMessage = nil
             return true
         } catch DomainError.emptyDeckName {
@@ -126,7 +130,8 @@ final class DeckListViewModel {
         do {
             try await deleteDeck(id: deck.id)
             deckPendingDeletion = nil
-            try await refreshDecks()
+            summaries[deck.id] = nil
+            try await reloadDecks()
             errorMessage = nil
         } catch DomainError.deckNotFound {
             deckPendingDeletion = nil
@@ -136,9 +141,14 @@ final class DeckListViewModel {
         }
     }
 
-    private func refreshDecks() async throws {
-        let decks = try await listDecks()
-        self.decks = decks
+    /// Decks are few and cheap to list; it keeps their sort order in one place, `ListDecks`.
+    private func reloadDecks() async throws {
+        decks = try await listDecks()
+    }
+
+    /// Counts cards for every deck. Only needed when cards may have changed: on load, on pull to
+    /// refresh, and after a study session.
+    private func reloadSummaries() async throws {
         summaries = try await summarizeDecks(deckIDs: decks.map(\.id))
     }
 }

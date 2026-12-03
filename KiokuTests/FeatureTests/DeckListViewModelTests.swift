@@ -162,6 +162,39 @@ struct DeckListViewModelTests {
         #expect(dependencies.viewModel.errorMessage == nil)
     }
 
+    @Test func editingADeckKeepsSummariesWithoutRecountingCards() async throws {
+        let now = Date(timeIntervalSince1970: 9_000)
+        let deck = makeDeck(idValue: 1, name: "Old")
+        let cardRepository = CountingCardRepository(cards: [
+            makeCard(idValue: 1, deckID: deck.id, front: "Due", scheduling: makeSchedulingState(dueDate: now))
+        ])
+        let dependencies = makeDependencies(decks: [deck], now: now, countingRepository: cardRepository)
+        await dependencies.viewModel.loadDecks()
+        let countsAfterLoad = await cardRepository.countCallCount
+
+        _ = await dependencies.viewModel.editDeck(deck, name: "New", speechLanguage: deck.speechLanguage)
+
+        #expect(await cardRepository.countCallCount == countsAfterLoad)
+        let editedDeck = try #require(dependencies.viewModel.decks.first)
+        #expect(dependencies.viewModel.summary(for: editedDeck) == DeckSummary(totalCards: 1, cardsAvailableToStudy: 1))
+    }
+
+    @Test func deletingADeckDropsItsSummaryWithoutRecountingCards() async throws {
+        let now = Date(timeIntervalSince1970: 9_000)
+        let deck = makeDeck(idValue: 1, name: "Japanese")
+        let cardRepository = CountingCardRepository(cards: [
+            makeCard(idValue: 1, deckID: deck.id, front: "Due", scheduling: makeSchedulingState(dueDate: now))
+        ])
+        let dependencies = makeDependencies(decks: [deck], now: now, countingRepository: cardRepository)
+        await dependencies.viewModel.loadDecks()
+        let countsAfterLoad = await cardRepository.countCallCount
+
+        await dependencies.viewModel.confirmDeleteDeck(deck)
+
+        #expect(await cardRepository.countCallCount == countsAfterLoad)
+        #expect(dependencies.viewModel.summaries.isEmpty)
+    }
+
     @Test func reportsWhichLanguagesHaveANaturalVoice() {
         let dependencies = makeDependencies(decks: [])
 
@@ -173,9 +206,11 @@ struct DeckListViewModelTests {
         decks: [Deck],
         cards: [Card] = [],
         now: Date = Date(timeIntervalSince1970: 9_000),
-        cardRepository: InMemoryCardRepository = InMemoryCardRepository()
+        cardRepository: InMemoryCardRepository = InMemoryCardRepository(),
+        countingRepository: CountingCardRepository? = nil
     ) -> DeckListViewModelDependencies {
-        let cardRepository = cards.isEmpty ? cardRepository : InMemoryCardRepository(cards: cards)
+        let cardRepository: any CardRepository = countingRepository
+            ?? (cards.isEmpty ? cardRepository : InMemoryCardRepository(cards: cards))
         let deckRepository = InMemoryDeckRepository(decks: decks)
         let clock = FixedClock(now: now)
         let viewModel = DeckListViewModel(
@@ -197,4 +232,25 @@ struct DeckListViewModelTests {
 
 private struct DeckListViewModelDependencies {
     let viewModel: DeckListViewModel
+}
+
+/// Records how often the list asks the store to count cards.
+private actor CountingCardRepository: CardRepository {
+    private let wrapped: InMemoryCardRepository
+    private(set) var countCallCount = 0
+
+    init(cards: [Card]) {
+        wrapped = InMemoryCardRepository(cards: cards)
+    }
+
+    func save(_ card: Card) async { await wrapped.save(card) }
+    func card(id: UUID) async -> Card? { await wrapped.card(id: id) }
+    func allCards() async -> [Card] { await wrapped.allCards() }
+    func cards(deckID: UUID) async -> [Card] { await wrapped.cards(deckID: deckID) }
+    func delete(id: UUID) async { await wrapped.delete(id: id) }
+
+    func countCards(deckID: UUID, dueBy date: Date?) async -> Int {
+        countCallCount += 1
+        return await wrapped.countCards(deckID: deckID, dueBy: date)
+    }
 }
