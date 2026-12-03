@@ -6,7 +6,13 @@ struct KiokuApp: App {
     private let container: Result<AppContainer, any Error>
 
     init() {
+        #if DEBUG
+        container = Result {
+            AppContainer.isUITesting ? try AppContainer.makeForUITesting() : try AppContainer()
+        }
+        #else
         container = Result { try AppContainer() }
+        #endif
 
         if case .failure(let error) = container {
             // The app can't work without its store, so this is logged as a fault.
