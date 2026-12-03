@@ -18,11 +18,19 @@
 			remoteGlobalIDString = 269544BD300AB1A000DB0349;
 			remoteInfo = Kioku;
 		};
+		26EDA4B030C0F4EB001E1AC3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 269544B6300AB1A000DB0349 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 269544BD300AB1A000DB0349;
+			remoteInfo = Kioku;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		269544BE300AB1A000DB0349 /* Kioku.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kioku.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		26A00011300AB1A100DB0349 /* KiokuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KiokuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		26EDA4A930C0F4EB001E1AC3 /* KiokuUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KiokuUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -34,6 +42,11 @@
 		26A00014300AB1A100DB0349 /* KiokuTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = KiokuTests;
+			sourceTree = "<group>";
+		};
+		26EDA4AA30C0F4EB001E1AC3 /* KiokuUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = KiokuUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -54,6 +67,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		26EDA4A630C0F4EA001E1AC3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -62,6 +82,7 @@
 			children = (
 				269544C0300AB1A000DB0349 /* Kioku */,
 				26A00014300AB1A100DB0349 /* KiokuTests */,
+				26EDA4AA30C0F4EB001E1AC3 /* KiokuUITests */,
 				269544BF300AB1A000DB0349 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -71,6 +92,7 @@
 			children = (
 				269544BE300AB1A000DB0349 /* Kioku.app */,
 				26A00011300AB1A100DB0349 /* KiokuTests.xctest */,
+				26EDA4A930C0F4EB001E1AC3 /* KiokuUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -124,6 +146,29 @@
 			productReference = 26A00011300AB1A100DB0349 /* KiokuTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		26EDA4A830C0F4EA001E1AC3 /* KiokuUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 26EDA4AD30C0F4EB001E1AC3 /* Build configuration list for PBXNativeTarget "KiokuUITests" */;
+			buildPhases = (
+				26EDA4A530C0F4EA001E1AC3 /* Sources */,
+				26EDA4A630C0F4EA001E1AC3 /* Frameworks */,
+				26EDA4A730C0F4EA001E1AC3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				26EDA4B130C0F4EB001E1AC3 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				26EDA4AA30C0F4EB001E1AC3 /* KiokuUITests */,
+			);
+			name = KiokuUITests;
+			packageProductDependencies = (
+			);
+			productName = KiokuUITests;
+			productReference = 26EDA4A930C0F4EB001E1AC3 /* KiokuUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -131,11 +176,15 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2660;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2710;
 				TargetAttributes = {
 					269544BD300AB1A000DB0349 = {
 						CreatedOnToolsVersion = 26.6;
+					};
+					26EDA4A830C0F4EA001E1AC3 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 269544BD300AB1A000DB0349;
 					};
 				};
 			};
@@ -159,6 +208,7 @@
 			targets = (
 				269544BD300AB1A000DB0349 /* Kioku */,
 				26A00017300AB1A100DB0349 /* KiokuTests */,
+				26EDA4A830C0F4EA001E1AC3 /* KiokuUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -172,6 +222,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		26A0001A300AB1A100DB0349 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		26EDA4A730C0F4EA001E1AC3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -195,6 +252,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		26EDA4A530C0F4EA001E1AC3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -202,6 +266,11 @@
 			isa = PBXTargetDependency;
 			target = 269544BD300AB1A000DB0349 /* Kioku */;
 			targetProxy = 26A00016300AB1A100DB0349 /* PBXContainerItemProxy */;
+		};
+		26EDA4B130C0F4EB001E1AC3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 269544BD300AB1A000DB0349 /* Kioku */;
+			targetProxy = 26EDA4B030C0F4EB001E1AC3 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -437,6 +506,48 @@
 			};
 			name = Release;
 		};
+		26EDA4AE30C0F4EB001E1AC3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = probablyworks.KiokuUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Kioku;
+			};
+			name = Debug;
+		};
+		26EDA4AF30C0F4EB001E1AC3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = probablyworks.KiokuUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Kioku;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -463,6 +574,15 @@
 			buildConfigurations = (
 				26A0001D300AB1A100DB0349 /* Debug */,
 				26A0001E300AB1A100DB0349 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		26EDA4AD30C0F4EB001E1AC3 /* Build configuration list for PBXNativeTarget "KiokuUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				26EDA4AE30C0F4EB001E1AC3 /* Debug */,
+				26EDA4AF30C0F4EB001E1AC3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

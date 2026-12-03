@@ -40,6 +40,17 @@
                ReferencedContainer = "container:Kioku.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "26EDA4A830C0F4EA001E1AC3"
+               BuildableName = "KiokuUITests.xctest"
+               BlueprintName = "KiokuUITests"
+               ReferencedContainer = "container:Kioku.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction
