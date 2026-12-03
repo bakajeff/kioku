@@ -23,8 +23,8 @@ The project follows a layered architecture with dependency inversion:
 - **Application** contains use cases, ports, read models, and study-session orchestration.
 - **Infrastructure** implements persistence, FSRS scheduling, and text-to-speech adapters.
 - **Features** contains SwiftUI views and observable view models.
-- **App** provides dependency composition through `AppContainer`.
-- **Support** holds in-memory adapters and fixtures shared by SwiftUI previews and tests, plus the app's loggers.
+- **App** provides dependency composition through `AppContainer` and the app's loggers.
+- **Support** holds in-memory adapters and fixtures shared by SwiftUI previews and tests.
 
 Dependencies point toward the domain and application layers. Framework-specific code remains behind protocols defined by the application layer.
 
@@ -85,7 +85,7 @@ No account, backend, or API key is required.
 
 ```text
 Kioku/
-├── App/               # App entry point and dependency composition
+├── App/               # App entry point, dependency composition, and loggers
 ├── Domain/            # Entities and business rules
 ├── Application/       # Use cases, ports, read models, and session logic
 ├── Infrastructure/    # SwiftData, FSRS, and TTS adapters
@@ -93,7 +93,6 @@ Kioku/
 ├── Resources/         # Asset catalog and string catalog
 └── Support/
     ├── InMemory/      # In-memory adapters shared by previews and tests
-    ├── Logging/       # os.Logger categories for the app
     └── Previews/      # Preview fixtures and factories
 
 KiokuTests/
