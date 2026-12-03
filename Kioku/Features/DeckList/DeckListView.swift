@@ -47,20 +47,6 @@ struct DeckListView: View {
                 .fullScreenCover(item: $studySession, onDismiss: reload) { route in
                     StudyView(viewModel: factory.makeStudyViewModel(deckID: route.deck?.id))
                 }
-                .confirmationDialog(
-                    deletionTitle,
-                    isPresented: isConfirmingDeletion,
-                    titleVisibility: .visible,
-                    presenting: viewModel.deckPendingDeletion
-                ) { deck in
-                    Button("Delete Deck", role: .destructive) {
-                        Task {
-                            await viewModel.confirmDeleteDeck(deck)
-                        }
-                    }
-                } message: { _ in
-                    Text("All of its cards and review history will also be deleted. This can’t be undone.")
-                }
                 .localizedErrorAlert(viewModel.errorMessage) {
                     viewModel.errorMessage = nil
                 }
@@ -122,6 +108,21 @@ struct DeckListView: View {
                     }
                     .contextMenu {
                         deckActions(for: deck)
+                    }
+                    // Attached to the row, so on iOS the dialog points at the deck being deleted
+                    // instead of floating over the middle of the screen.
+                    .confirmationDialog(
+                        deletionTitle(for: deck),
+                        isPresented: isConfirmingDeletion(of: deck),
+                        titleVisibility: .visible
+                    ) {
+                        Button("Delete Deck", role: .destructive) {
+                            Task {
+                                await viewModel.confirmDeleteDeck(deck)
+                            }
+                        }
+                    } message: {
+                        Text("All of its cards and review history will also be deleted. This can’t be undone.")
                     }
                 }
             }
@@ -212,17 +213,13 @@ struct DeckListView: View {
             : String(localized: "\(totalDueCount) cards due", comment: "Number of cards due across all decks.")
     }
 
-    private var deletionTitle: String {
-        guard let deck = viewModel.deckPendingDeletion else {
-            return ""
-        }
-
-        return String(localized: "Delete “\(deck.name)”?", comment: "Title asking to confirm deck deletion.")
+    private func deletionTitle(for deck: Deck) -> String {
+        String(localized: "Delete “\(deck.name)”?", comment: "Title asking to confirm deck deletion.")
     }
 
-    private var isConfirmingDeletion: Binding<Bool> {
+    private func isConfirmingDeletion(of deck: Deck) -> Binding<Bool> {
         Binding(
-            get: { viewModel.deckPendingDeletion != nil },
+            get: { viewModel.deckPendingDeletion?.id == deck.id },
             set: { isPresented in
                 if !isPresented {
                     viewModel.cancelDeleteDeck()
