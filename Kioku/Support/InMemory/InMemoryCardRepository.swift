@@ -24,6 +24,13 @@ actor InMemoryCardRepository: CardRepository {
         storage.values.filter { $0.deckID == deckID }
     }
 
+    func countCards(deckID: UUID, dueBy date: Date?) -> Int {
+        let builder = StudyQueueBuilder()
+        return storage.values.count { card in
+            card.deckID == deckID && date.map { builder.isDue(card, now: $0) } ?? true
+        }
+    }
+
     func delete(id: UUID) {
         storage[id] = nil
     }

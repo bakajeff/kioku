@@ -139,7 +139,7 @@ final class DeckListViewModel {
     private func refreshDecks() async throws {
         let decks = try await listDecks()
         self.decks = decks
-        summaries = try await summarizeDecks()
+        summaries = try await summarizeDecks(deckIDs: decks.map(\.id))
     }
 }
 

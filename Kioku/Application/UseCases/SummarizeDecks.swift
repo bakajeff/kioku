@@ -9,12 +9,19 @@ struct SummarizeDecks: Sendable {
         self.clock = clock
     }
 
-    /// Summarizes every deck that has cards, reading the card store once.
-    func callAsFunction() async throws -> [UUID: DeckSummary] {
+    /// Summarizes the given decks by counting their cards in the store, without loading them.
+    func callAsFunction(deckIDs: [UUID]) async throws -> [UUID: DeckSummary] {
         let now = clock.now
-        let cardsByDeck = Dictionary(grouping: try await cardRepository.allCards(), by: \.deckID)
+        var summaries: [UUID: DeckSummary] = [:]
 
-        return cardsByDeck.mapValues { DeckSummary(cards: $0, now: now) }
+        for deckID in deckIDs {
+            summaries[deckID] = DeckSummary(
+                totalCards: try await cardRepository.countCards(deckID: deckID, dueBy: nil),
+                cardsAvailableToStudy: try await cardRepository.countCards(deckID: deckID, dueBy: now)
+            )
+        }
+
+        return summaries
     }
 
     /// Summarizes cards that were already loaded by the caller.

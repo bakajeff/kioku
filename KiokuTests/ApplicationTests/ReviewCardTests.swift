@@ -286,6 +286,12 @@ private actor BlockingCardRepository: CardRepository {
         storage.values.filter { $0.deckID == deckID }
     }
 
+    func countCards(deckID: UUID, dueBy date: Date?) -> Int {
+        storage.values.count { card in
+            card.deckID == deckID && date.map { card.scheduling.dueDate <= $0 } ?? true
+        }
+    }
+
     func delete(id: UUID) {
         storage[id] = nil
     }

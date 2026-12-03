@@ -149,6 +149,30 @@ struct SwiftDataCardRepositoryTests {
         #expect(card == nil)
     }
 
+    @Test func countsCardsWithTheSameDueRuleAsTheStudyQueue() async throws {
+        let repository = try makeRepository()
+        let deckID = makeDeck(idValue: 1, name: "Japanese").id
+        let otherDeckID = makeDeck(idValue: 2, name: "Spanish").id
+        let now = Date(timeIntervalSince1970: 5_000)
+        let cards = [
+            makeCard(idValue: 1, deckID: deckID, front: "Overdue", scheduling: makeSchedulingState(dueDate: now.addingTimeInterval(-1))),
+            makeCard(idValue: 2, deckID: deckID, front: "Due now", scheduling: makeSchedulingState(dueDate: now)),
+            makeCard(idValue: 3, deckID: deckID, front: "Later", scheduling: makeSchedulingState(dueDate: now.addingTimeInterval(1))),
+            makeCard(idValue: 4, deckID: otherDeckID, front: "Other deck", scheduling: makeSchedulingState(dueDate: now)),
+        ]
+        for card in cards {
+            try await repository.save(card)
+        }
+
+        let total = try await repository.countCards(deckID: deckID, dueBy: nil)
+        let due = try await repository.countCards(deckID: deckID, dueBy: now)
+
+        let deckCards = cards.filter { $0.deckID == deckID }
+        #expect(total == deckCards.count)
+        #expect(due == StudyQueueBuilder().build(from: deckCards, now: now).count)
+        #expect(due == 2)
+    }
+
     private func makeRepository() throws -> SwiftDataCardRepository {
         let container = try ModelContainerFactory.make(isStoredInMemoryOnly: true)
         let context = ModelContext(container)

@@ -5,7 +5,7 @@ import Testing
 struct SummarizeDecksTests {
     private let now = Date(timeIntervalSince1970: 10_000)
 
-    @Test func summarizesEachDeckWithCards() async throws {
+    @Test func summarizesEachRequestedDeck() async throws {
         let firstDeckID = UUID()
         let secondDeckID = UUID()
         let summarizeDecks = SummarizeDecks(
@@ -17,7 +17,7 @@ struct SummarizeDecksTests {
             clock: FixedClock(now: now)
         )
 
-        let summaries = try await summarizeDecks()
+        let summaries = try await summarizeDecks(deckIDs: [firstDeckID, secondDeckID])
 
         #expect(summaries == [
             firstDeckID: DeckSummary(totalCards: 2, cardsAvailableToStudy: 1),
@@ -25,15 +25,16 @@ struct SummarizeDecksTests {
         ])
     }
 
-    @Test func omitsDecksWithoutCards() async throws {
+    @Test func reportsEmptySummaryForDeckWithoutCards() async throws {
+        let deckID = UUID()
         let summarizeDecks = SummarizeDecks(
             cardRepository: InMemoryCardRepository(),
             clock: FixedClock(now: now)
         )
 
-        let summaries = try await summarizeDecks()
+        let summaries = try await summarizeDecks(deckIDs: [deckID])
 
-        #expect(summaries.isEmpty)
+        #expect(summaries == [deckID: .empty])
     }
 
     @Test func summarizesLoadedCardsAtClockDate() {

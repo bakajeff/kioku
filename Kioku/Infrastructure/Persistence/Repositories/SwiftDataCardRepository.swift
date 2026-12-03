@@ -44,6 +44,23 @@ final class SwiftDataCardRepository: CardRepository, @unchecked Sendable {
         return try records.map { try CardMapper.toDomain($0) }
     }
 
+    /// Runs a `COUNT` in SQLite, so no card is turned into an object.
+    func countCards(deckID: UUID, dueBy date: Date?) async throws -> Int {
+        guard let date else {
+            return try modelContext.fetchCount(FetchDescriptor<CardRecord>(
+                predicate: #Predicate { record in
+                    record.deckID == deckID
+                }
+            ))
+        }
+
+        return try modelContext.fetchCount(FetchDescriptor<CardRecord>(
+            predicate: #Predicate { record in
+                record.deckID == deckID && record.dueDate <= date
+            }
+        ))
+    }
+
     func delete(id: UUID) async throws {
         guard let record = try fetchRecord(id: id) else {
             return
