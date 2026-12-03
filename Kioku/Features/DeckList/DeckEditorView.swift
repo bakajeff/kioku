@@ -30,6 +30,7 @@ struct DeckEditorView: View {
             Form {
                 Section {
                     TextField("Name", text: $name)
+                        .accessibilityIdentifier("deckEditor.name")
                         .textInputAutocapitalization(.sentences)
                         .submitLabel(.done)
                         .onSubmit {
@@ -74,6 +75,7 @@ struct DeckEditorView: View {
                     }
                     .foregroundStyle(.tint)
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("deckEditor.save")
                 }
             }
         }

@@ -117,6 +117,7 @@ struct DeckDetailView: View {
                 Label("New Card", systemImage: "plus")
             }
             .disabled(viewModel.deck == nil)
+            .accessibilityIdentifier("deckDetail.newCard")
         }
 
         if !viewModel.cards.isEmpty {

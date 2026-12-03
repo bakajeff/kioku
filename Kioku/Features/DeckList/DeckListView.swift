@@ -142,6 +142,7 @@ struct DeckListView: View {
                 Label("New Deck", systemImage: "plus")
             }
             .disabled(viewModel.isLoading)
+            .accessibilityIdentifier("deckList.newDeck")
         }
 
         if !viewModel.decks.isEmpty {

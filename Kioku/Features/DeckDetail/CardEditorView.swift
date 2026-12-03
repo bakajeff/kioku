@@ -31,9 +31,11 @@ struct CardEditorView: View {
             Form {
                 Section {
                     TextField("Front", text: $front, axis: .vertical)
+                        .accessibilityIdentifier("cardEditor.front")
                         .lineLimit(3, reservesSpace: true)
                         .focused($isFrontFocused)
                     TextField("Back", text: $back, axis: .vertical)
+                        .accessibilityIdentifier("cardEditor.back")
                         .lineLimit(3, reservesSpace: true)
                 }
             }
@@ -62,6 +64,7 @@ struct CardEditorView: View {
                     }
                     .disabled(!canSave || isSaving)
                     .foregroundStyle(.tint)
+                    .accessibilityIdentifier("cardEditor.save")
                 }
             }
             .onAppear {
