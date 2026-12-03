@@ -56,7 +56,7 @@ final class StudyViewModel {
         } catch DomainError.deckNotFound {
             errorMessage = "Deck not found."
         } catch {
-            Logger.study.failure("Start study session", error)
+            Logger.study.error("Start study session failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
             errorMessage = "Unable to start study session."
         }
     }
@@ -78,7 +78,7 @@ final class StudyViewModel {
             try await speakCardFront(card: currentCard)
         } catch {
             // Speech is optional, so the session goes on silently; the log keeps the reason.
-            Logger.speech.failure("Read card front", error)
+            Logger.speech.error("Read card front failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
             speakCardFront.stop()
         }
     }
@@ -98,7 +98,7 @@ final class StudyViewModel {
         } catch DomainError.studySessionFinished {
             errorMessage = "The study session has already ended."
         } catch {
-            Logger.study.failure("Save review", error)
+            Logger.study.error("Save review failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
             errorMessage = "Unable to save your review."
         }
     }
@@ -145,7 +145,7 @@ final class StudyViewModel {
         do {
             return try previewReviewRatings(card: card)
         } catch {
-            Logger.scheduling.failure("Preview rating intervals", error)
+            Logger.scheduling.error("Preview rating intervals failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
             return [:]
         }
     }

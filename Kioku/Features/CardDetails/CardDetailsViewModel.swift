@@ -39,7 +39,7 @@ final class CardDetailsViewModel {
             details = nil
             errorMessage = "Deck not found."
         } catch {
-            Logger.cards.failure("Load card details", error)
+            Logger.cards.error("Load card details failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
             details = nil
             errorMessage = "Unable to load card details."
         }

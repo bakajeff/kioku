@@ -10,7 +10,7 @@ struct KiokuApp: App {
 
         if case .failure(let error) = container {
             // The app can't work without its store, so this is logged as a fault.
-            Logger.app.fault("Opening local storage failed: \(String(reflecting: type(of: error)), privacy: .public) \(error, privacy: .private)")
+            Logger.app.fault("Opening local storage failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
         }
     }
 

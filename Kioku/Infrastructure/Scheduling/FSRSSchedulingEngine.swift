@@ -31,7 +31,7 @@ nonisolated struct FSRSSchedulingEngine: SchedulingEngine {
             nextCard = try fsrs.next(card: fsrsCard, now: reviewedAt, grade: fsrsRating).card
         } catch {
             // The FSRS error is replaced by our own, so log it before it is lost.
-            Logger.scheduling.failure("Schedule review", error)
+            Logger.scheduling.error("Schedule review failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
             throw FSRSSchedulingEngineError.schedulingFailed
         }
 

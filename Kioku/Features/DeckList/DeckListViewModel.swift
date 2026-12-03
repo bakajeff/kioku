@@ -56,7 +56,7 @@ final class DeckListViewModel {
             try await reloadSummaries()
             errorMessage = nil
         } catch {
-            Logger.decks.failure("Load decks", error)
+            Logger.decks.error("Load decks failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
             errorMessage = "Unable to load decks."
         }
     }
@@ -82,7 +82,7 @@ final class DeckListViewModel {
         } catch DomainError.emptyDeckName {
             errorMessage = "Enter a deck name."
         } catch {
-            Logger.decks.failure("Create deck", error)
+            Logger.decks.error("Create deck failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
             errorMessage = "Unable to create deck."
         }
 
@@ -108,7 +108,7 @@ final class DeckListViewModel {
         } catch DomainError.deckNotFound {
             errorMessage = "Deck not found."
         } catch {
-            Logger.decks.failure("Save deck", error)
+            Logger.decks.error("Save deck failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
             errorMessage = "Unable to save deck."
         }
 
@@ -141,7 +141,7 @@ final class DeckListViewModel {
             deckPendingDeletion = nil
             errorMessage = "Deck not found."
         } catch {
-            Logger.decks.failure("Delete deck", error)
+            Logger.decks.error("Delete deck failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
             errorMessage = "Unable to delete deck."
         }
     }
