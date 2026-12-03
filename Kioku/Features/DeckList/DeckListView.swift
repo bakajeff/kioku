@@ -94,11 +94,14 @@ struct DeckListView: View {
                         }
                     }
                     .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) {
+                        // Not `.destructive`: that role removes the row at once, before the
+                        // confirmation dialog anchored to it can appear.
+                        Button {
                             viewModel.requestDeleteDeck(deck)
                         } label: {
                             Label("Delete", systemImage: "trash")
                         }
+                        .tint(.red)
 
                         Button {
                             deckBeingEdited = deck

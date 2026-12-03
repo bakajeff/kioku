@@ -42,6 +42,21 @@ final class DeckListUITests: XCTestCase {
     }
 
     @MainActor
+    func testSwipingToDeleteKeepsTheDeckUntilConfirmed() {
+        let app = XCUIApplication.launchKioku()
+        XCTAssertTrue(app.spanishDeck.waitForExistence(timeout: 5))
+        app.spanishDeck.swipeLeft()
+        app.buttons["Delete"].tap()
+
+        let confirmButton = app.buttons["Delete Deck"].firstMatch
+        XCTAssertTrue(confirmButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.spanishDeck.exists, "The deck must stay visible while the deletion is unconfirmed.")
+        confirmButton.tap()
+
+        XCTAssertTrue(app.element("deckList.empty").waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testDeletingADeckAsksForConfirmationAndRemovesIt() {
         let app = XCUIApplication.launchKioku()
         XCTAssertTrue(app.spanishDeck.waitForExistence(timeout: 5))
