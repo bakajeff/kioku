@@ -24,7 +24,7 @@ The project follows a layered architecture with dependency inversion:
 - **Infrastructure** implements persistence, FSRS scheduling, and text-to-speech adapters.
 - **Features** contains SwiftUI views and observable view models.
 - **App** provides dependency composition through `AppContainer`.
-- **Support** holds in-memory adapters and fixtures shared by SwiftUI previews and tests.
+- **Support** holds in-memory adapters and fixtures shared by SwiftUI previews and tests, plus the app's loggers.
 
 Dependencies point toward the domain and application layers. Framework-specific code remains behind protocols defined by the application layer.
 
@@ -35,10 +35,11 @@ Dependencies point toward the domain and application layers. Framework-specific 
 - Deleting a card or deck also removes its related review history to prevent orphaned records.
 - `StudySession` and `ReviewInProgressTracker` use actors to protect mutable state across concurrency boundaries.
 - The app target uses main-actor isolation by default; domain types and ports are `nonisolated` so actors can use them freely.
-- Deck summaries are computed from a single card read instead of one query per deck.
+- Deck summaries count cards in SQLite with `fetchCount` instead of loading them, and are only recounted when cards may have changed.
 - Time and UUID generation are injected where deterministic behavior is required.
 - SwiftUI previews and tests share the same in-memory dependencies instead of accessing SwiftData directly.
-- If local storage cannot be opened, the app shows an error screen instead of crashing.
+- If local storage cannot be opened, the app shows an error screen instead of crashing and logs the cause as a fault.
+- Unexpected errors are logged with `os.Logger` where they stop propagating; error types and codes are public, descriptions stay private.
 
 ## Tech Stack
 
@@ -92,6 +93,7 @@ Kioku/
 ├── Resources/         # Asset catalog and string catalog
 └── Support/
     ├── InMemory/      # In-memory adapters shared by previews and tests
+    ├── Logging/       # os.Logger categories for the app
     └── Previews/      # Preview fixtures and factories
 
 KiokuTests/
