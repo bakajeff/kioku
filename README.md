@@ -39,6 +39,7 @@ Dependencies point toward the domain and application layers. Framework-specific 
 - Time and UUID generation are injected where deterministic behavior is required.
 - SwiftUI previews and tests share the same in-memory dependencies instead of accessing SwiftData directly.
 - Screens receive a `ViewModelFactory` through their initializer; previews pass an in-memory one. Navigation pushes `DeckRoute` and `CardRoute` values, so a screen's view model is created only when it is shown.
+- The SwiftData models are versioned with `VersionedSchema` and opened through `KiokuMigrationPlan`, so stores written by earlier releases migrate instead of failing to open. See [Changing the Data Model](#changing-the-data-model).
 - If local storage cannot be opened, the app shows an error screen instead of crashing and logs the cause as a fault.
 - Unexpected errors are logged with `os.Logger` where they stop propagating; error types and codes are public, descriptions stay private.
 
@@ -56,7 +57,7 @@ Dependencies point toward the domain and application layers. Framework-specific 
 
 ## Testing
 
-The unit test suite contains 192 tests across 36 suites, written with Swift Testing. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, and presentation logic.
+The unit test suite contains 196 tests across 37 suites, written with Swift Testing. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, presentation logic, and schema migration. When the app only hosts the unit tests, debug builds give it an empty in-memory store, so running the tests never opens or migrates the data on the simulator.
 
 `KiokuUITests` adds 13 XCUITest UI tests that drive the real app through onboarding, deck and card management, card details, and study sessions. They launch the app with `-ui-testing`, which only debug builds understand: the app then uses an in-memory store seeded with a known deck, so tests never depend on, or change, the data on the simulator. UI tests find elements by accessibility identifier, so they don't depend on the interface language.
 
@@ -68,6 +69,17 @@ xcodebuild test \
   -scheme Kioku \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2'
 ```
+
+## Changing the Data Model
+
+Every model shipped in a release is frozen inside its schema version in `Infrastructure/Persistence/Schema`. Changing a frozen model would make SwiftData treat existing stores as an unknown schema. To change the data model:
+
+1. Add `KiokuSchemaV2` with a copy of every model, and make the changes there.
+2. Point `CurrentSchema` at `KiokuSchemaV2`. The rest of the app uses the `DeckRecord`, `CardRecord` and `ReviewRecord` aliases, so it follows automatically.
+3. Append `KiokuSchemaV2` to `KiokuMigrationPlan.schemas` and add a stage from V1 to V2: `.lightweight` for changes SwiftData can infer (adding a property with a default value, or renaming one with `@Attribute(originalName:)`), `.custom` when existing data must be transformed.
+4. Keep `KiokuTests/Fixtures/KiokuV1.store` and its tests: they must still pass, proving V1 stores migrate without losing data. Once V2 ships, add a `KiokuV2.store` fixture written by it, so the next version is tested against both.
+
+Renaming a property without `originalName` migrates without errors but silently drops its values; the fixture tests catch that.
 
 ## Run Locally
 
