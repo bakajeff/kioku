@@ -8,7 +8,13 @@ struct KiokuApp: App {
     init() {
         #if DEBUG
         container = Result {
-            AppContainer.isUITesting ? try AppContainer.makeForUITesting() : try AppContainer()
+            if AppContainer.isUITesting {
+                try AppContainer.makeForUITesting()
+            } else if AppContainer.isHostingUnitTests {
+                try AppContainer.makeForUnitTestHost()
+            } else {
+                try AppContainer()
+            }
         }
         #else
         container = Result { try AppContainer() }
