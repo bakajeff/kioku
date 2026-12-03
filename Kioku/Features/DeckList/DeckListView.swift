@@ -3,8 +3,7 @@ import SwiftUI
 struct DeckListView: View {
     @State var viewModel: DeckListViewModel
     var loadsOnAppear = true
-    let makeDeckDetailView: (Deck) -> DeckDetailView
-    let makeStudyViewModel: (Deck?) -> StudyViewModel
+    let factory: any ViewModelFactory
 
     @State private var searchText = ""
     @State private var isCreatingDeck = false
@@ -40,7 +39,7 @@ struct DeckListView: View {
                     }
                 }
                 .fullScreenCover(item: $studySession, onDismiss: reload) { route in
-                    StudyView(viewModel: makeStudyViewModel(route.deck))
+                    StudyView(viewModel: factory.makeStudyViewModel(deckID: route.deck?.id))
                 }
                 .confirmationDialog(
                     deletionTitle,
@@ -90,7 +89,10 @@ struct DeckListView: View {
             List {
                 ForEach(filteredDecks) { deck in
                     NavigationLink {
-                        makeDeckDetailView(deck)
+                        DeckDetailView(
+                            viewModel: factory.makeDeckDetailViewModel(deckID: deck.id),
+                            factory: factory
+                        )
                     } label: {
                         DeckRow(deck: deck, summary: viewModel.summary(for: deck))
                     }
@@ -295,67 +297,31 @@ private struct DeckRow: View {
 }
 
 #if DEBUG
-private func previewDeckDetailView(for deck: Deck) -> DeckDetailView {
-    let factory = PreviewUseCaseFactory()
-    return DeckDetailView(
-        viewModel: .preview(
-            deck: deck,
-            cards: PreviewFixtures.cards.filter { $0.deckID == deck.id }
-        ),
-        loadsOnAppear: false,
-        makeStudyViewModel: { .preview(currentCard: PreviewFixtures.shortCard, totalCount: 2) },
-        makeCardDetailsViewModel: { card in
-            factory.makeCardDetailsViewModel(cardID: card.id)
-        }
-    )
-}
-
-private func previewStudyViewModel(for deck: Deck?) -> StudyViewModel {
-    .preview(currentCard: PreviewFixtures.shortCard, totalCount: 2)
-}
-
 #Preview("Deck List - With Decks") {
-    DeckListView(
-        viewModel: .preview(),
-        loadsOnAppear: false,
-        makeDeckDetailView: previewDeckDetailView,
-        makeStudyViewModel: previewStudyViewModel
-    )
+    DeckListView(viewModel: .preview(), loadsOnAppear: false, factory: PreviewUseCaseFactory())
 }
 
 #Preview("Deck List - Empty") {
-    DeckListView(
-        viewModel: .preview(decks: []),
-        loadsOnAppear: false,
-        makeDeckDetailView: previewDeckDetailView,
-        makeStudyViewModel: previewStudyViewModel
-    )
+    DeckListView(viewModel: .preview(decks: []), loadsOnAppear: false, factory: PreviewUseCaseFactory())
 }
 
 #Preview("Deck List - Many Decks") {
     DeckListView(
         viewModel: .preview(decks: PreviewFixtures.manyDecks),
         loadsOnAppear: false,
-        makeDeckDetailView: previewDeckDetailView,
-        makeStudyViewModel: previewStudyViewModel
+        factory: PreviewUseCaseFactory()
     )
 }
 
 #Preview("Deck List - Loading") {
-    DeckListView(
-        viewModel: .preview(isLoading: true),
-        loadsOnAppear: false,
-        makeDeckDetailView: previewDeckDetailView,
-        makeStudyViewModel: previewStudyViewModel
-    )
+    DeckListView(viewModel: .preview(isLoading: true), loadsOnAppear: false, factory: PreviewUseCaseFactory())
 }
 
 #Preview("Deck List - Error") {
     DeckListView(
         viewModel: .preview(errorMessage: "Unable to load decks."),
         loadsOnAppear: false,
-        makeDeckDetailView: previewDeckDetailView,
-        makeStudyViewModel: previewStudyViewModel
+        factory: PreviewUseCaseFactory()
     )
 }
 #endif

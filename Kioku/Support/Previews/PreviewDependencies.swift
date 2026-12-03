@@ -54,7 +54,7 @@ final class PreviewVoiceCatalog: VoiceCatalog {
 }
 
 @MainActor
-struct PreviewUseCaseFactory {
+struct PreviewUseCaseFactory: ViewModelFactory {
     let deckRepository: InMemoryDeckRepository
     let cardRepository: InMemoryCardRepository
     let reviewHistoryRepository: InMemoryReviewHistoryRepository

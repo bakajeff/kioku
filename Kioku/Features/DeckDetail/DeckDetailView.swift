@@ -3,8 +3,7 @@ import SwiftUI
 struct DeckDetailView: View {
     @State var viewModel: DeckDetailViewModel
     var loadsOnAppear = true
-    let makeStudyViewModel: () -> StudyViewModel
-    let makeCardDetailsViewModel: (Card) -> CardDetailsViewModel
+    let factory: any ViewModelFactory
 
     @State private var searchText = ""
     @State private var editorState: CardEditorState?
@@ -30,7 +29,7 @@ struct DeckDetailView: View {
                 }
             }
             .fullScreenCover(isPresented: $isStudying, onDismiss: reload) {
-                StudyView(viewModel: makeStudyViewModel())
+                StudyView(viewModel: factory.makeStudyViewModel(deckID: viewModel.deckID))
             }
             .localizedErrorAlert(viewModel.errorMessage) {
                 viewModel.errorMessage = nil
@@ -65,7 +64,7 @@ struct DeckDetailView: View {
             List {
                 ForEach(filteredCards) { card in
                     NavigationLink {
-                        CardDetailsView(viewModel: makeCardDetailsViewModel(card))
+                        CardDetailsView(viewModel: factory.makeCardDetailsViewModel(cardID: card.id))
                     } label: {
                         CardRow(card: card)
                     }
@@ -238,10 +237,7 @@ private enum CardEditorState: Identifiable {
         DeckDetailView(
             viewModel: .preview(),
             loadsOnAppear: false,
-            makeStudyViewModel: { .preview(currentCard: PreviewFixtures.shortCard, totalCount: 2) },
-            makeCardDetailsViewModel: { card in
-                PreviewUseCaseFactory().makeCardDetailsViewModel(cardID: card.id)
-            }
+            factory: PreviewUseCaseFactory()
         )
     }
 }
@@ -251,10 +247,7 @@ private enum CardEditorState: Identifiable {
         DeckDetailView(
             viewModel: .preview(deck: PreviewFixtures.emptyDeck, cards: []),
             loadsOnAppear: false,
-            makeStudyViewModel: { .preview(currentCard: nil, totalCount: 0) },
-            makeCardDetailsViewModel: { card in
-                PreviewUseCaseFactory().makeCardDetailsViewModel(cardID: card.id)
-            }
+            factory: PreviewUseCaseFactory()
         )
     }
 }
@@ -264,10 +257,7 @@ private enum CardEditorState: Identifiable {
         DeckDetailView(
             viewModel: .preview(deck: PreviewFixtures.languageDeck, cards: [PreviewFixtures.futureCard]),
             loadsOnAppear: false,
-            makeStudyViewModel: { .preview(currentCard: nil, totalCount: 0) },
-            makeCardDetailsViewModel: { card in
-                PreviewUseCaseFactory().makeCardDetailsViewModel(cardID: card.id)
-            }
+            factory: PreviewUseCaseFactory()
         )
     }
 }
@@ -280,10 +270,7 @@ private enum CardEditorState: Identifiable {
                 cards: [PreviewFixtures.longCard, PreviewFixtures.specialCharactersCard]
             ),
             loadsOnAppear: false,
-            makeStudyViewModel: { .preview(currentCard: PreviewFixtures.longCard, totalCount: 2) },
-            makeCardDetailsViewModel: { card in
-                PreviewUseCaseFactory().makeCardDetailsViewModel(cardID: card.id)
-            }
+            factory: PreviewUseCaseFactory()
         )
     }
 }
@@ -293,10 +280,7 @@ private enum CardEditorState: Identifiable {
         DeckDetailView(
             viewModel: .preview(errorMessage: "Unable to load cards."),
             loadsOnAppear: false,
-            makeStudyViewModel: { .preview(currentCard: PreviewFixtures.shortCard, totalCount: 2) },
-            makeCardDetailsViewModel: { card in
-                PreviewUseCaseFactory().makeCardDetailsViewModel(cardID: card.id)
-            }
+            factory: PreviewUseCaseFactory()
         )
     }
 }

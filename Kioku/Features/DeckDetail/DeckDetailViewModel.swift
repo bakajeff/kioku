@@ -5,7 +5,7 @@ import Observation
 @MainActor
 @Observable
 final class DeckDetailViewModel {
-    private let deckID: UUID
+    let deckID: UUID
     private let getDeck: GetDeck
     private let createCardUseCase: CreateCard
     private let listCardsUseCase: ListCards

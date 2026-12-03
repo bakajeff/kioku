@@ -42,39 +42,7 @@ private struct AppRootView: View {
     }
 
     private var deckList: some View {
-        DeckListView(viewModel: DeckListViewModel(
-            createDeck: container.createDeck,
-            listDecks: container.listDecks,
-            summarizeDecks: container.summarizeDecks,
-            updateDeck: container.updateDeck,
-            deleteDeck: container.deleteDeck,
-            voiceCatalog: container.voiceCatalog
-        )) { deck in
-            deckDetail(for: deck)
-        } makeStudyViewModel: { deck in
-            container.makeStudyViewModel(deckID: deck?.id)
-        }
-    }
-
-    private func deckDetail(for deck: Deck) -> DeckDetailView {
-        DeckDetailView(
-            viewModel: DeckDetailViewModel(
-                deckID: deck.id,
-                getDeck: container.getDeck,
-                createCard: container.createCard,
-                listCards: container.listCards,
-                summarizeDecks: container.summarizeDecks,
-                updateCard: container.updateCard,
-                deleteCard: container.deleteCard
-            )
-        ) {
-            container.makeStudyViewModel(deckID: deck.id)
-        } makeCardDetailsViewModel: { card in
-            CardDetailsViewModel(
-                cardID: card.id,
-                getCardDetails: container.getCardDetails
-            )
-        }
+        DeckListView(viewModel: container.makeDeckListViewModel(), factory: container)
     }
 
     private var isPresentingOnboarding: Binding<Bool> {

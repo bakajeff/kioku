@@ -4,20 +4,20 @@ import SwiftData
 @MainActor
 final class AppContainer {
     private let modelContainer: ModelContainer
-    let createDeck: CreateDeck
-    let getDeck: GetDeck
-    let listDecks: ListDecks
-    let updateDeck: UpdateDeck
-    let deleteDeck: DeleteDeck
-    let createCard: CreateCard
-    let listCards: ListCards
-    let updateCard: UpdateCard
-    let deleteCard: DeleteCard
-    let getCardDetails: GetCardDetails
-    let reviewCard: ReviewCard
-    let buildStudyQueue: BuildStudyQueue
-    let summarizeDecks: SummarizeDecks
-    let voiceCatalog: SystemVoiceCatalog
+    private let createDeck: CreateDeck
+    private let getDeck: GetDeck
+    private let listDecks: ListDecks
+    private let updateDeck: UpdateDeck
+    private let deleteDeck: DeleteDeck
+    private let createCard: CreateCard
+    private let listCards: ListCards
+    private let updateCard: UpdateCard
+    private let deleteCard: DeleteCard
+    private let getCardDetails: GetCardDetails
+    private let reviewCard: ReviewCard
+    private let buildStudyQueue: BuildStudyQueue
+    private let summarizeDecks: SummarizeDecks
+    private let voiceCatalog: SystemVoiceCatalog
 
     private let deckRepository: SwiftDataDeckRepository
     private let cardRepository: SwiftDataCardRepository
@@ -90,18 +90,49 @@ final class AppContainer {
         )
     }
 
-    func makeStudySession(deckID: UUID? = nil) -> StudySession {
-        StudySession(
-            buildStudyQueue: buildStudyQueue,
-            reviewCard: reviewCard,
-            clock: clock,
-            deckID: deckID
+    convenience init() throws {
+        try self.init(modelContainer: ModelContainerFactory.make())
+    }
+}
+
+// MARK: - ViewModelFactory
+
+extension AppContainer: ViewModelFactory {
+    func makeDeckListViewModel() -> DeckListViewModel {
+        DeckListViewModel(
+            createDeck: createDeck,
+            listDecks: listDecks,
+            summarizeDecks: summarizeDecks,
+            updateDeck: updateDeck,
+            deleteDeck: deleteDeck,
+            voiceCatalog: voiceCatalog
         )
     }
 
-    func makeStudyViewModel(deckID: UUID? = nil) -> StudyViewModel {
+    func makeDeckDetailViewModel(deckID: UUID) -> DeckDetailViewModel {
+        DeckDetailViewModel(
+            deckID: deckID,
+            getDeck: getDeck,
+            createCard: createCard,
+            listCards: listCards,
+            summarizeDecks: summarizeDecks,
+            updateCard: updateCard,
+            deleteCard: deleteCard
+        )
+    }
+
+    func makeCardDetailsViewModel(cardID: UUID) -> CardDetailsViewModel {
+        CardDetailsViewModel(cardID: cardID, getCardDetails: getCardDetails)
+    }
+
+    func makeStudyViewModel(deckID: UUID?) -> StudyViewModel {
         StudyViewModel(
-            session: makeStudySession(deckID: deckID),
+            session: StudySession(
+                buildStudyQueue: buildStudyQueue,
+                reviewCard: reviewCard,
+                clock: clock,
+                deckID: deckID
+            ),
             previewReviewRatings: PreviewReviewRatings(
                 schedulingEngine: schedulingEngine,
                 clock: clock
@@ -112,9 +143,5 @@ final class AppContainer {
                 speechSynthesizer: speechSynthesizer
             )
         )
-    }
-
-    convenience init() throws {
-        try self.init(modelContainer: ModelContainerFactory.make())
     }
 }
