@@ -23,7 +23,7 @@ The project follows a layered architecture with dependency inversion:
 - **Application** contains use cases, ports, read models, and study-session orchestration.
 - **Infrastructure** implements persistence, FSRS scheduling, and text-to-speech adapters.
 - **Features** contains SwiftUI views and observable view models.
-- **App** provides dependency composition through `AppContainer` and the app's loggers.
+- **App** provides dependency composition through `AppContainer`, which builds every screen's view model through `ViewModelFactory`, and the app's loggers.
 - **Support** holds in-memory adapters and fixtures shared by SwiftUI previews and tests.
 
 Dependencies point toward the domain and application layers. Framework-specific code remains behind protocols defined by the application layer.
@@ -38,6 +38,7 @@ Dependencies point toward the domain and application layers. Framework-specific 
 - Deck summaries count cards in SQLite with `fetchCount` instead of loading them, and are only recounted when cards may have changed.
 - Time and UUID generation are injected where deterministic behavior is required.
 - SwiftUI previews and tests share the same in-memory dependencies instead of accessing SwiftData directly.
+- Screens receive a `ViewModelFactory` through their initializer; previews pass an in-memory one. Navigation pushes `DeckRoute` and `CardRoute` values, so a screen's view model is created only when it is shown.
 - If local storage cannot be opened, the app shows an error screen instead of crashing and logs the cause as a fault.
 - Unexpected errors are logged with `os.Logger` where they stop propagating; error types and codes are public, descriptions stay private.
 
