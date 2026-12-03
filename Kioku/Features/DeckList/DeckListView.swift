@@ -14,6 +14,12 @@ struct DeckListView: View {
         NavigationStack {
             content
                 .navigationTitle("Decks")
+                .navigationDestination(for: DeckRoute.self) { route in
+                    DeckDetailView(
+                        viewModel: factory.makeDeckDetailViewModel(deckID: route.deckID),
+                        factory: factory
+                    )
+                }
                 .toolbar { toolbarContent }
                 .searchable(text: $searchText, prompt: "Search Decks")
                 .refreshable {
@@ -88,12 +94,7 @@ struct DeckListView: View {
         } else {
             List {
                 ForEach(filteredDecks) { deck in
-                    NavigationLink {
-                        DeckDetailView(
-                            viewModel: factory.makeDeckDetailViewModel(deckID: deck.id),
-                            factory: factory
-                        )
-                    } label: {
+                    NavigationLink(value: DeckRoute(deckID: deck.id)) {
                         DeckRow(deck: deck, summary: viewModel.summary(for: deck))
                     }
                     .swipeActions(edge: .leading) {

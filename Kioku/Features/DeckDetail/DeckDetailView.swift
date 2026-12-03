@@ -12,6 +12,9 @@ struct DeckDetailView: View {
     var body: some View {
         content
             .navigationTitle(viewModel.deck?.name ?? "")
+            .navigationDestination(for: CardRoute.self) { route in
+                CardDetailsView(viewModel: factory.makeCardDetailsViewModel(cardID: route.cardID))
+            }
             .toolbar { toolbarContent }
             .searchable(text: $searchText, prompt: "Search Cards")
             .sheet(item: $editorState) { state in
@@ -63,9 +66,7 @@ struct DeckDetailView: View {
         } else {
             List {
                 ForEach(filteredCards) { card in
-                    NavigationLink {
-                        CardDetailsView(viewModel: factory.makeCardDetailsViewModel(cardID: card.id))
-                    } label: {
+                    NavigationLink(value: CardRoute(cardID: card.id)) {
                         CardRow(card: card)
                     }
                     .accessibilityIdentifier("deckDetail.card.\(card.id.uuidString)")
