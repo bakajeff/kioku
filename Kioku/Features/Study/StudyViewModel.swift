@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import Observation
 
 @MainActor
@@ -55,6 +56,7 @@ final class StudyViewModel {
         } catch DomainError.deckNotFound {
             errorMessage = "Deck not found."
         } catch {
+            Logger.study.failure("Start study session", error)
             errorMessage = "Unable to start study session."
         }
     }
@@ -75,6 +77,8 @@ final class StudyViewModel {
         do {
             try await speakCardFront(card: currentCard)
         } catch {
+            // Speech is optional, so the session goes on silently; the log keeps the reason.
+            Logger.speech.failure("Read card front", error)
             speakCardFront.stop()
         }
     }
@@ -94,6 +98,7 @@ final class StudyViewModel {
         } catch DomainError.studySessionFinished {
             errorMessage = "The study session has already ended."
         } catch {
+            Logger.study.failure("Save review", error)
             errorMessage = "Unable to save your review."
         }
     }
@@ -128,10 +133,20 @@ final class StudyViewModel {
         totalCount = state.totalCount
         scheduledCardCount = state.scheduledCardCount
         nextReviewDate = state.nextReviewDate
-        ratingIntervals = currentCard.flatMap { try? previewReviewRatings(card: $0) } ?? [:]
+        ratingIntervals = currentCard.map(previewIntervals(for:)) ?? [:]
 
         if previousCard != currentCard {
             speakCardFront.stop()
+        }
+    }
+
+    /// The buttons still work without intervals, so a failure only hides them and is logged.
+    private func previewIntervals(for card: Card) -> [ReviewRating: TimeInterval] {
+        do {
+            return try previewReviewRatings(card: card)
+        } catch {
+            Logger.scheduling.failure("Preview rating intervals", error)
+            return [:]
         }
     }
 }

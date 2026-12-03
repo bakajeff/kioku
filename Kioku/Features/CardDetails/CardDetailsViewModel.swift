@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import Observation
 
 @MainActor
@@ -38,6 +39,7 @@ final class CardDetailsViewModel {
             details = nil
             errorMessage = "Deck not found."
         } catch {
+            Logger.cards.failure("Load card details", error)
             details = nil
             errorMessage = "Unable to load card details."
         }

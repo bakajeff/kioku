@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import Observation
 
 @MainActor
@@ -48,6 +49,7 @@ final class DeckDetailViewModel {
         } catch DomainError.deckNotFound {
             errorMessage = "Deck not found."
         } catch {
+            Logger.cards.failure("Load cards", error)
             errorMessage = "Unable to load cards."
         }
     }
@@ -62,6 +64,7 @@ final class DeckDetailViewModel {
         } catch DomainError.deckNotFound {
             errorMessage = "Deck not found."
         } catch {
+            Logger.cards.failure("Create card", error)
             errorMessage = "Unable to create card."
         }
 
@@ -78,6 +81,7 @@ final class DeckDetailViewModel {
         } catch DomainError.cardNotFound {
             errorMessage = "Card not found."
         } catch {
+            Logger.cards.failure("Update card", error)
             errorMessage = "Unable to update card."
         }
 
@@ -91,6 +95,7 @@ final class DeckDetailViewModel {
         } catch DomainError.cardNotFound {
             errorMessage = "Card not found."
         } catch {
+            Logger.cards.failure("Delete card", error)
             errorMessage = "Unable to delete card."
         }
     }

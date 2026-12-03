@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import Observation
 
 @MainActor
@@ -55,6 +56,7 @@ final class DeckListViewModel {
             try await reloadSummaries()
             errorMessage = nil
         } catch {
+            Logger.decks.failure("Load decks", error)
             errorMessage = "Unable to load decks."
         }
     }
@@ -80,6 +82,7 @@ final class DeckListViewModel {
         } catch DomainError.emptyDeckName {
             errorMessage = "Enter a deck name."
         } catch {
+            Logger.decks.failure("Create deck", error)
             errorMessage = "Unable to create deck."
         }
 
@@ -105,6 +108,7 @@ final class DeckListViewModel {
         } catch DomainError.deckNotFound {
             errorMessage = "Deck not found."
         } catch {
+            Logger.decks.failure("Save deck", error)
             errorMessage = "Unable to save deck."
         }
 
@@ -137,6 +141,7 @@ final class DeckListViewModel {
             deckPendingDeletion = nil
             errorMessage = "Deck not found."
         } catch {
+            Logger.decks.failure("Delete deck", error)
             errorMessage = "Unable to delete deck."
         }
     }

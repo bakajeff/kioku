@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import class FSRS.FSRS
 import class FSRS.FSRSDefaults
 import struct FSRS.FSRSParameters
@@ -29,6 +30,8 @@ nonisolated struct FSRSSchedulingEngine: SchedulingEngine {
         do {
             nextCard = try fsrs.next(card: fsrsCard, now: reviewedAt, grade: fsrsRating).card
         } catch {
+            // The FSRS error is replaced by our own, so log it before it is lost.
+            Logger.scheduling.failure("Schedule review", error)
             throw FSRSSchedulingEngineError.schedulingFailed
         }
 
