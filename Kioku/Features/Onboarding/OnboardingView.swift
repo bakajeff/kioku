@@ -38,6 +38,7 @@ struct OnboardingView: View {
             .frame(maxWidth: 480)
             .padding(.horizontal, 32)
             .frame(maxWidth: .infinity)
+            .accessibilityIdentifier("onboarding.content")
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) {
@@ -54,7 +55,6 @@ struct OnboardingView: View {
             .padding(.bottom, 16)
             .accessibilityIdentifier("onboarding.continue")
         }
-        .accessibilityIdentifier("onboarding.content")
     }
 }
 
