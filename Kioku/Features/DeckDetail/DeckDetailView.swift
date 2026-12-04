@@ -20,8 +20,8 @@ struct DeckDetailView: View {
             .sheet(item: $editorState) { state in
                 CardEditorView(
                     title: state.title,
-                    front: state.card?.front.plainText ?? "",
-                    back: state.card?.back.plainText ?? ""
+                    front: state.card?.front ?? .empty,
+                    back: state.card?.back ?? .empty
                 ) { front, back in
                     switch state {
                     case .creating:

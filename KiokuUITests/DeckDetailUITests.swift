@@ -25,14 +25,10 @@ final class DeckDetailUITests: XCTestCase {
         let app = launchInSpanishDeck()
         app.buttons["deckDetail.newCard"].tap()
 
-        let frontField = app.textViews["cardEditor.front"].exists
-            ? app.textViews["cardEditor.front"]
-            : app.textFields["cardEditor.front"]
+        let frontField = app.textViews["cardEditor.front"]
         XCTAssertTrue(frontField.waitForExistence(timeout: 5))
         frontField.typeText("Adiós")
-        let backField = app.textViews["cardEditor.back"].exists
-            ? app.textViews["cardEditor.back"]
-            : app.textFields["cardEditor.back"]
+        let backField = app.textViews["cardEditor.back"]
         backField.tap()
         backField.typeText("Goodbye")
         app.buttons["cardEditor.save"].tap()
