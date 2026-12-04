@@ -10,6 +10,8 @@ actor StudySession {
     private var scheduledQueue: [Card] = []
     private var reviewedCardIDs: Set<UUID> = []
     private var totalCount = 0
+    /// The actor lets a second `answer` in while the first awaits its save; this turns it away.
+    private var isAnswering = false
 
     init(
         buildStudyQueue: BuildStudyQueue,
@@ -33,6 +35,12 @@ actor StudySession {
     }
 
     func answer(_ rating: ReviewRating) async throws -> StudySessionState {
+        guard !isAnswering else {
+            throw DomainError.reviewAlreadyInProgress
+        }
+        isAnswering = true
+        defer { isAnswering = false }
+
         promoteDueCards()
         guard let card = readyQueue.first else {
             throw DomainError.studySessionFinished

@@ -267,6 +267,47 @@ struct StudySessionTests {
         #expect(repeatedState.totalCount == 2)
     }
 
+    @Test func rejectsAnswerWhileAnotherIsBeingSaved() async throws {
+        let now = Date(timeIntervalSince1970: 10_000)
+        let card = makeDueCard(idValue: 1, deckID: UUID(), now: now)
+        let cardRepository = BlockingCardRepository(card: card)
+        let reviewHistoryRepository = InMemoryReviewHistoryRepository()
+        let clock = FixedClock(now: now)
+        let session = StudySession(
+            buildStudyQueue: BuildStudyQueue(
+                deckRepository: InMemoryDeckRepository(),
+                cardRepository: cardRepository,
+                clock: clock
+            ),
+            reviewCard: ReviewCard(
+                cardRepository: cardRepository,
+                reviewTransaction: InMemoryReviewTransaction(
+                    cardRepository: cardRepository,
+                    reviewHistoryRepository: reviewHistoryRepository
+                ),
+                schedulingEngine: StudySessionSchedulingEngine(),
+                clock: clock,
+                uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "00000000-0000-0000-0000-000000000999")!)
+            ),
+            clock: clock
+        )
+        _ = try await session.start()
+
+        let firstAnswer = Task {
+            try await session.answer(.good)
+        }
+        await cardRepository.waitUntilCardLookupStarts()
+
+        await #expect(throws: DomainError.reviewAlreadyInProgress) {
+            try await session.answer(.easy)
+        }
+
+        await cardRepository.finishCardLookup()
+        _ = try await firstAnswer.value
+
+        #expect(await reviewHistoryRepository.reviews(cardID: card.id).count == 1)
+    }
+
     private func makeDependencies(
         decks: [Deck] = [],
         cards: [Card],
@@ -423,5 +464,70 @@ private final nonisolated class MutableStudyClock: Clock, @unchecked Sendable {
         lock.withLock {
             value = date
         }
+    }
+}
+
+private actor BlockingCardRepository: CardRepository {
+    private var storage: [UUID: Card]
+    private var didStartCardLookup = false
+    private var lookupStartContinuations: [CheckedContinuation<Void, Never>] = []
+    private var lookupFinishContinuation: CheckedContinuation<Void, Never>?
+
+    init(card: Card) {
+        storage = [card.id: card]
+    }
+
+    func save(_ card: Card) {
+        storage[card.id] = card
+    }
+
+    /// Only the first lookup waits for `finishCardLookup()`, so a second review never hangs.
+    func card(id: UUID) async -> Card? {
+        guard !didStartCardLookup else {
+            return storage[id]
+        }
+
+        didStartCardLookup = true
+        lookupStartContinuations.forEach { $0.resume() }
+        lookupStartContinuations.removeAll()
+
+        await withCheckedContinuation { continuation in
+            lookupFinishContinuation = continuation
+        }
+
+        return storage[id]
+    }
+
+    func allCards() -> [Card] {
+        Array(storage.values)
+    }
+
+    func cards(deckID: UUID) -> [Card] {
+        storage.values.filter { $0.deckID == deckID }
+    }
+
+    func countCards(deckID: UUID, dueBy date: Date?) -> Int {
+        storage.values.count { card in
+            card.deckID == deckID && date.map { card.scheduling.dueDate <= $0 } ?? true
+        }
+    }
+
+    func delete(id: UUID) {
+        storage[id] = nil
+    }
+
+    func waitUntilCardLookupStarts() async {
+        if didStartCardLookup {
+            return
+        }
+
+        await withCheckedContinuation { continuation in
+            lookupStartContinuations.append(continuation)
+        }
+    }
+
+    func finishCardLookup() {
+        lookupFinishContinuation?.resume()
+        lookupFinishContinuation = nil
     }
 }

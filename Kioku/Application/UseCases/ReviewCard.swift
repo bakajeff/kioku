@@ -6,37 +6,22 @@ struct ReviewCard: Sendable {
     private let schedulingEngine: any SchedulingEngine
     private let clock: any Clock
     private let uuidGenerator: any UUIDGenerator
-    private let inProgressReviews: ReviewInProgressTracker
 
     init(
         cardRepository: any CardRepository,
         reviewTransaction: any ReviewTransaction,
         schedulingEngine: any SchedulingEngine,
         clock: any Clock,
-        uuidGenerator: any UUIDGenerator,
-        inProgressReviews: ReviewInProgressTracker = ReviewInProgressTracker()
+        uuidGenerator: any UUIDGenerator
     ) {
         self.cardRepository = cardRepository
         self.reviewTransaction = reviewTransaction
         self.schedulingEngine = schedulingEngine
         self.clock = clock
         self.uuidGenerator = uuidGenerator
-        self.inProgressReviews = inProgressReviews
     }
 
     func callAsFunction(cardID: UUID, rating: ReviewRating) async throws -> Card {
-        try await inProgressReviews.beginReview(cardID: cardID)
-        do {
-            let reviewedCard = try await review(cardID: cardID, rating: rating)
-            await inProgressReviews.finishReview(cardID: cardID)
-            return reviewedCard
-        } catch {
-            await inProgressReviews.finishReview(cardID: cardID)
-            throw error
-        }
-    }
-
-    private func review(cardID: UUID, rating: ReviewRating) async throws -> Card {
         guard let existingCard = try await cardRepository.card(id: cardID) else {
             throw DomainError.cardNotFound
         }
