@@ -12,6 +12,7 @@ struct CardEditorView: View {
     /// color palette is open.
     @State private var activeFace = CardEditorModel.Face.front
     @State private var isShowingColors = false
+    @State private var isConfirmingDiscard = false
     let save: (RichText, RichText) async -> Bool
 
     init(
@@ -65,6 +66,7 @@ struct CardEditorView: View {
                     activeFace = face
                 }
             }
+            .interactiveDismissDisabled(model.hasChanges)
             .attributedTextFormattingDefinition(CardTextFormattingDefinition())
             .disabled(isSaving)
             .navigationTitle(title)
@@ -82,13 +84,25 @@ struct CardEditorView: View {
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button {
-                dismiss()
+                if model.hasChanges {
+                    isConfirmingDiscard = true
+                } else {
+                    dismiss()
+                }
             } label: {
                 Label("Cancel", systemImage: "xmark")
                     .labelStyle(.iconOnly)
             }
             .foregroundStyle(.secondary)
             .disabled(isSaving)
+            .accessibilityIdentifier("cardEditor.cancel")
+            .confirmationDialog("Discard this card?", isPresented: $isConfirmingDiscard) {
+                Button("Discard Changes", role: .destructive) {
+                    dismiss()
+                }
+                .accessibilityIdentifier("cardEditor.discard")
+                Button("Keep Editing", role: .cancel) {}
+            }
         }
 
         ToolbarItem(placement: .confirmationAction) {

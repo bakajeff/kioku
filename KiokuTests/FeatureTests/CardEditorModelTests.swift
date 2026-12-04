@@ -73,6 +73,26 @@ struct CardEditorModelTests {
         #expect(CardEditorModel.Face.back.textStyle == .body)
     }
 
+    @Test func tracksChangesFromTheOpenedCard() {
+        let model = CardEditorModel(front: "Cat", back: "Gato")
+        #expect(!model.hasChanges)
+
+        model.back = AttributedString("Gata")
+        #expect(model.hasChanges)
+
+        model.back = AttributedString("Gato")
+        #expect(!model.hasChanges)
+    }
+
+    @Test func countsFormattingAsAChange() {
+        let model = CardEditorModel(front: "Cat", back: .empty)
+        model.frontSelection = AttributedTextSelection(range: model.front.startIndex..<model.front.endIndex)
+
+        model.toggle(.bold, in: .front, fontContext: fontContext)
+
+        #expect(model.hasChanges)
+    }
+
     // MARK: - Formatting
 
     @Test func togglesAStyleOnTheSelection() {

@@ -49,4 +49,24 @@ final class DeckDetailUITests: XCTestCase {
         XCTAssertEqual(front.label, "Hola")
         XCTAssertEqual(app.staticTexts["cardDetails.back"].label, "Hello")
     }
+
+    @MainActor
+    func testCancellingAsksBeforeDiscardingTheCard() {
+        let app = launchInSpanishDeck()
+        app.buttons["deckDetail.newCard"].tap()
+
+        let frontField = app.textViews["cardEditor.front"]
+        XCTAssertTrue(frontField.waitForExistence(timeout: 5))
+        frontField.typeText("Adiós")
+        app.buttons["cardEditor.cancel"].tap()
+
+        let discard = app.buttons["cardEditor.discard"].firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: 5))
+        discard.tap()
+
+        XCTAssertTrue(app.row(startingWith: "Hola").waitForExistence(timeout: 5))
+        XCTAssertFalse(app.row(startingWith: "Adiós").exists)
+        XCTAssertTrue(app.staticTexts["2 cards · 2 due"].exists)
+    }
+
 }

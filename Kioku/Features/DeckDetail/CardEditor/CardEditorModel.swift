@@ -25,10 +25,21 @@ final class CardEditorModel {
     var back: AttributedString
     var frontSelection = AttributedTextSelection()
     var backSelection = AttributedTextSelection()
+    private var savedFront: AttributedString
+    private var savedBack: AttributedString
 
     init(front: RichText, back: RichText) {
-        self.front = AttributedString(editing: front, textStyle: Face.front.textStyle)
-        self.back = AttributedString(editing: back, textStyle: Face.back.textStyle)
+        let front = AttributedString(editing: front, textStyle: Face.front.textStyle)
+        let back = AttributedString(editing: back, textStyle: Face.back.textStyle)
+        self.front = front
+        self.back = back
+        savedFront = front
+        savedBack = back
+    }
+
+    /// Whether closing the editor would lose anything typed or formatted.
+    var hasChanges: Bool {
+        front != savedFront || back != savedBack
     }
 
     /// A card needs a front; its back may be empty.
