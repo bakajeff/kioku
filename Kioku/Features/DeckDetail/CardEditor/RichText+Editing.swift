@@ -13,6 +13,28 @@ struct CardTextAttributes: AttributeScope {
     let swiftUI: AttributeScopes.SwiftUIAttributes
 }
 
+extension Font {
+    /// The font the editor gives a run, or `nil` for unformatted text, which then follows the
+    /// editor's own font.
+    static func cardEditing(textStyle: Font.TextStyle, size: TextSize, isBold: Bool, isItalic: Bool) -> Font? {
+        guard size != .body || isBold || isItalic else {
+            return nil
+        }
+
+        var font = Font.system(textStyle)
+        if size != .body {
+            font = font.scaled(by: size.scale)
+        }
+        if isBold {
+            font = font.bold()
+        }
+        if isItalic {
+            font = font.italic()
+        }
+        return font
+    }
+}
+
 extension AttributedString {
     /// Card text as the editor shows it, where `textStyle` is the style of unformatted text.
     ///
@@ -25,20 +47,15 @@ extension AttributedString {
             let formatting = run.formatting
             var part = AttributedString(run.text)
 
-            if formatting.size != .body || !formatting.style.isDisjoint(with: [.bold, .italic]) {
-                var font = Font.system(textStyle)
-                if formatting.size != .body {
-                    font = font.scaled(by: formatting.size.scale)
-                    part[CardTextSizeAttribute.self] = formatting.size
-                }
-                if formatting.style.contains(.bold) {
-                    font = font.bold()
-                }
-                if formatting.style.contains(.italic) {
-                    font = font.italic()
-                }
-                part.font = font
+            if formatting.size != .body {
+                part[CardTextSizeAttribute.self] = formatting.size
             }
+            part.font = Font.cardEditing(
+                textStyle: textStyle,
+                size: formatting.size,
+                isBold: formatting.style.contains(.bold),
+                isItalic: formatting.style.contains(.italic)
+            )
 
             if formatting.style.contains(.underline) {
                 part.underlineStyle = .single
@@ -58,37 +75,45 @@ extension AttributedString {
     }
 }
 
+extension TextFormatting {
+    /// The formatting of one run of the editor's text. `fontContext` resolves fonts to tell bold
+    /// and italic apart; colors outside the palettes, and any other attribute, are left out.
+    init(editing attributes: AttributeContainer, fontContext: Font.Context) {
+        self.init()
+
+        if let font = attributes.font {
+            let resolved = font.resolve(in: fontContext)
+            if resolved.isBold {
+                style.insert(.bold)
+            }
+            if resolved.isItalic {
+                style.insert(.italic)
+            }
+        }
+        if attributes.underlineStyle != nil {
+            style.insert(.underline)
+        }
+        if attributes.strikethroughStyle != nil {
+            style.insert(.strikethrough)
+        }
+        size = attributes[CardTextSizeAttribute.self] ?? .body
+        color = attributes.foregroundColor.flatMap { color in
+            TextColor.textColors.first { $0.color == color }
+        }
+        highlight = attributes.backgroundColor.flatMap { color in
+            TextColor.highlightColors.first { $0.highlightColor == color }
+        }
+    }
+}
+
 extension RichText {
-    /// Reads back what the editor holds. `fontContext` resolves fonts to tell bold and italic
-    /// apart; colors outside the palette, and any other attribute, are left out.
+    /// Reads back what the editor holds.
     init(editing text: AttributedString, fontContext: Font.Context) {
         let runs = text.runs.map { run in
-            var formatting = TextFormatting()
-
-            if let font = run.font {
-                let resolved = font.resolve(in: fontContext)
-                if resolved.isBold {
-                    formatting.style.insert(.bold)
-                }
-                if resolved.isItalic {
-                    formatting.style.insert(.italic)
-                }
-            }
-            if run.underlineStyle != nil {
-                formatting.style.insert(.underline)
-            }
-            if run.strikethroughStyle != nil {
-                formatting.style.insert(.strikethrough)
-            }
-            formatting.size = run[CardTextSizeAttribute.self] ?? .body
-            formatting.color = run.foregroundColor.flatMap { color in
-                TextColor.allCases.first { $0.color == color }
-            }
-            formatting.highlight = run.backgroundColor.flatMap { color in
-                TextColor.allCases.first { $0.highlightColor == color }
-            }
-
-            return Run(String(text[run.range].characters), formatting: formatting)
+            Run(
+                String(text[run.range].characters),
+                formatting: TextFormatting(editing: run.attributes, fontContext: fontContext)
+            )
         }
 
         self.init(runs: runs)

@@ -57,3 +57,106 @@ final class CardEditorModel {
         }
     }
 }
+
+// MARK: - Formatting
+
+/// What the formatting controls show for a selection: a value is set only when the whole
+/// selection has it, or, at an insertion point, when the next typed text will.
+struct SelectionFormatting: Equatable {
+    var style: TextStyle = []
+    var size: TextSize?
+    var color: TextColor?
+    var highlight: TextColor?
+}
+
+extension CardEditorModel {
+    func formatting(of face: Face, fontContext: Font.Context) -> SelectionFormatting {
+        let text = text(of: face)
+        let formattings = selection(of: face).attributes(in: text).map { attributes in
+            TextFormatting(editing: attributes, fontContext: fontContext)
+        }
+        guard let first = formattings.first else {
+            return SelectionFormatting(size: .body)
+        }
+
+        return SelectionFormatting(
+            style: formattings.reduce(first.style) { $0.intersection($1.style) },
+            size: formattings.allSatisfy { $0.size == first.size } ? first.size : nil,
+            color: formattings.allSatisfy { $0.color == first.color } ? first.color : nil,
+            highlight: formattings.allSatisfy { $0.highlight == first.highlight } ? first.highlight : nil
+        )
+    }
+
+    /// Adds `style` to the selection, or removes it when the whole selection already has it.
+    func toggle(_ style: TextStyle, in face: Face, fontContext: Font.Context) {
+        let isOn = formatting(of: face, fontContext: fontContext).style.isSuperset(of: style)
+        transform(face, fontContext: fontContext) { formatting in
+            if isOn {
+                formatting.style.subtract(style)
+            } else {
+                formatting.style.formUnion(style)
+            }
+        }
+    }
+
+    func setSize(_ size: TextSize, in face: Face, fontContext: Font.Context) {
+        transform(face, fontContext: fontContext) { $0.size = size }
+    }
+
+    func setColor(_ color: TextColor?, in face: Face, fontContext: Font.Context) {
+        transform(face, fontContext: fontContext) { $0.color = color }
+    }
+
+    func setHighlight(_ highlight: TextColor?, in face: Face, fontContext: Font.Context) {
+        transform(face, fontContext: fontContext) { $0.highlight = highlight }
+    }
+
+    func clearFormatting(in face: Face, fontContext: Font.Context) {
+        transform(face, fontContext: fontContext) { $0 = .plain }
+    }
+
+    /// Changes the formatting of every run in the selection, or of the text typed next at an
+    /// insertion point, keeping the rest of each run's formatting.
+    private func transform(_ face: Face, fontContext: Font.Context, _ change: (inout TextFormatting) -> Void) {
+        switch face {
+        case .front:
+            Self.transform(&front, selection: &frontSelection, textStyle: face.textStyle, fontContext: fontContext, change)
+        case .back:
+            Self.transform(&back, selection: &backSelection, textStyle: face.textStyle, fontContext: fontContext, change)
+        }
+    }
+
+    private static func transform(
+        _ text: inout AttributedString,
+        selection: inout AttributedTextSelection,
+        textStyle: Font.TextStyle,
+        fontContext: Font.Context,
+        _ change: (inout TextFormatting) -> Void
+    ) {
+        text.transformAttributes(in: &selection) { attributes in
+            var formatting = TextFormatting(editing: attributes, fontContext: fontContext)
+            change(&formatting)
+
+            attributes.font = Font.cardEditing(
+                textStyle: textStyle,
+                size: formatting.size,
+                isBold: formatting.style.contains(.bold),
+                isItalic: formatting.style.contains(.italic)
+            )
+            attributes[CardTextSizeAttribute.self] = formatting.size == .body ? nil : formatting.size
+            attributes.underlineStyle = formatting.style.contains(.underline) ? .single : nil
+            attributes.strikethroughStyle = formatting.style.contains(.strikethrough) ? .single : nil
+            attributes.foregroundColor = formatting.color?.color
+            attributes.backgroundColor = formatting.highlight?.highlightColor
+        }
+    }
+
+    private func selection(of face: Face) -> AttributedTextSelection {
+        switch face {
+        case .front:
+            frontSelection
+        case .back:
+            backSelection
+        }
+    }
+}

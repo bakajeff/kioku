@@ -17,6 +17,30 @@ struct RichTextRendering: Equatable {
 }
 
 extension TextColor {
+    /// The colors offered for text. Yellow text is hard to read on light backgrounds, so yellow is
+    /// only offered as a highlight.
+    static let textColors = allCases.filter { $0 != .yellow }
+
+    /// The colors offered for highlights.
+    static let highlightColors = allCases
+
+    var localizedName: LocalizedStringResource {
+        switch self {
+        case .red:
+            "Red"
+        case .orange:
+            "Orange"
+        case .yellow:
+            "Yellow"
+        case .green:
+            "Green"
+        case .blue:
+            "Blue"
+        case .purple:
+            "Purple"
+        }
+    }
+
     /// The system color for this palette entry, which adapts to dark mode and increased contrast.
     var color: Color {
         switch self {
