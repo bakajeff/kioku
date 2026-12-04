@@ -160,6 +160,15 @@ struct CardDetailsView: View {
     }
 }
 
+#Preview("Card Detail - Formatted") {
+    NavigationStack {
+        CardDetailsView(
+            viewModel: .preview(details: PreviewFixtures.formattedCardDetails),
+            loadsOnAppear: false
+        )
+    }
+}
+
 #Preview("Card Detail - Long Content") {
     NavigationStack {
         CardDetailsView(

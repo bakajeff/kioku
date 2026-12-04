@@ -115,7 +115,31 @@ enum PreviewFixtures {
         scheduling: SchedulingState.new(dueDate: now.addingTimeInterval(-60))
     )
 
-    static let cards = [shortCard, learningCard, futureCard, longCard, specialCharactersCard]
+    /// Uses every kind of formatting, to check how cards render it.
+    static let formattedCard = Card(
+        id: UUID(uuidString: "10000000-0000-0000-0000-000000000006")!,
+        deckID: languageDeckID,
+        front: RichText(runs: [
+            .init("Run out of", formatting: TextFormatting(style: .bold, color: .blue)),
+            .init(" something")
+        ]),
+        back: RichText(runs: [
+            .init("Phrasal verb\n", formatting: TextFormatting(size: .heading)),
+            .init("Ficar "),
+            .init("sem", formatting: TextFormatting(style: .underline, highlight: .yellow)),
+            .init(" algo. "),
+            .init("Esgotar", formatting: TextFormatting(style: .strikethrough)),
+            .init(" "),
+            .init("Acabar", formatting: TextFormatting(style: .italic, color: .green)),
+            .init(".\n"),
+            .init("We ran out of milk.", formatting: TextFormatting(size: .small, color: .purple))
+        ]),
+        createdAt: now.addingTimeInterval(-86_400 * 2),
+        updatedAt: now.addingTimeInterval(-86_400),
+        scheduling: SchedulingState.new(dueDate: now.addingTimeInterval(-120))
+    )
+
+    static let cards = [shortCard, learningCard, futureCard, longCard, specialCharactersCard, formattedCard]
 
     static let reviews = [
         Review(
@@ -142,6 +166,10 @@ enum PreviewFixtures {
 
     static var learningCardDetails: CardDetails {
         CardDetails(card: learningCard, deckName: languageDeck.name, reviews: [])
+    }
+
+    static var formattedCardDetails: CardDetails {
+        CardDetails(card: formattedCard, deckName: languageDeck.name, reviews: [])
     }
 
     static var longCardDetails: CardDetails {

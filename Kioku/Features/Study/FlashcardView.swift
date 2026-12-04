@@ -53,6 +53,12 @@ struct FlashcardView: View {
 }
 
 #if DEBUG
+#Preview("Flashcard - Formatted") {
+    FlashcardView(card: PreviewFixtures.formattedCard, isAnswerRevealed: true, reveal: {})
+        .padding()
+        .background(Color(uiColor: .systemGroupedBackground))
+}
+
 #Preview("Flashcard - Answer Revealed") {
     FlashcardView(card: PreviewFixtures.shortCard, isAnswerRevealed: true, reveal: {})
         .padding()
