@@ -72,12 +72,21 @@ xcodebuild test \
 
 ## Changing the Data Model
 
-Every model shipped in a release is frozen inside its schema version in `Infrastructure/Persistence/Schema`. Changing a frozen model would make SwiftData treat existing stores as an unknown schema. To change the data model:
+Every model shipped in a release is frozen inside its schema version: the versions are declared in `Infrastructure/Persistence/Schema`, and their models live in `Infrastructure/Persistence/Models`, one file per model and version (`KiokuSchemaV2+CardRecord.swift`). Changing a frozen model would make SwiftData treat existing stores as an unknown schema.
 
-1. Add `KiokuSchemaV2` with a copy of every model, and make the changes there.
-2. Point `CurrentSchema` at `KiokuSchemaV2`. The rest of the app uses the `DeckRecord`, `CardRecord` and `ReviewRecord` aliases, so it follows automatically.
-3. Append `KiokuSchemaV2` to `KiokuMigrationPlan.schemas` and add a stage from V1 to V2: `.lightweight` for changes SwiftData can infer (adding a property with a default value, or renaming one with `@Attribute(originalName:)`), `.custom` when existing data must be transformed.
-4. Keep `KiokuTests/Fixtures/KiokuV1.store` and its tests: they must still pass, proving V1 stores migrate without losing data. Once V2 ships, add a `KiokuV2.store` fixture written by it, so the next version is tested against both.
+| Version | Change |
+|---------|--------|
+| V1 | Decks, cards and review history |
+| V2 | Optional `frontRuns` and `backRuns` on cards: their formatting as JSON-encoded `RichText`, next to the plain text in `front` and `back` (lightweight migration) |
+
+To change the data model:
+
+1. Add `KiokuSchemaV3` with a copy of every model, and make the changes there.
+2. Point `CurrentSchema` at `KiokuSchemaV3`. The rest of the app uses the `DeckRecord`, `CardRecord` and `ReviewRecord` aliases, so it follows automatically.
+3. Append `KiokuSchemaV3` to `KiokuMigrationPlan.schemas` and add a stage from V2 to V3: `.lightweight` for changes SwiftData can infer (adding a property with a default value, or renaming one with `@Attribute(originalName:)`), `.custom` when existing data must be transformed.
+4. Keep every fixture in `KiokuTests/Fixtures` and its tests: they must still pass, proving `KiokuV1.store` and `KiokuV2.store` migrate without losing data. Add a fixture written by the new version, so the next one is tested against all of them.
+
+New formatting attributes don't need a schema version: `RichText` leaves default values out of its JSON and fills in missing keys when decoding.
 
 Renaming a property without `originalName` migrates without errors but silently drops its values; the fixture tests catch that.
 
