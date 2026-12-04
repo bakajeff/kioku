@@ -51,6 +51,12 @@ struct RichTextTests {
         #expect(!RichText(" a ").isBlank)
     }
 
+    @Test func unformattedWhenEveryRunIsPlain() {
+        #expect(RichText.empty.isUnformatted)
+        #expect(RichText("Cat").isUnformatted)
+        #expect(!RichText(runs: [.init("Cat"), .init("!", formatting: bold)]).isUnformatted)
+    }
+
     // MARK: - Trimming
 
     @Test func trimsWhitespaceAtBothEndsAndKeepsFormatting() {

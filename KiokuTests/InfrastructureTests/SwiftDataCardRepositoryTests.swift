@@ -14,6 +14,17 @@ struct SwiftDataCardRepositoryTests {
         #expect(savedCard == card)
     }
 
+    @Test func keepsFormattingWhenSaved() async throws {
+        let repository = try makeRepository()
+        let front = RichText(runs: [.init("猫", formatting: TextFormatting(style: [.bold, .underline], size: .heading, color: .blue))])
+        let back = RichText(runs: [.init("A "), .init("cat", formatting: TextFormatting(highlight: .green))])
+        let card = makeCard(idValue: 1, deckID: makeDeck(idValue: 1, name: "Japanese").id, front: front, back: back)
+
+        try await repository.save(card)
+
+        #expect(try await repository.card(id: card.id) == card)
+    }
+
     @Test func readsCardByID() async throws {
         let repository = try makeRepository()
         let card = makeCard(idValue: 1, deckID: makeDeck(idValue: 1, name: "Japanese").id, front: "Question")

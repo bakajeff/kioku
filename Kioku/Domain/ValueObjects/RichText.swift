@@ -50,6 +50,11 @@ nonisolated struct RichText: Hashable, Sendable {
         runs.map(\.text).joined()
     }
 
+    /// Whether every run uses the default formatting.
+    var isUnformatted: Bool {
+        runs.allSatisfy { $0.formatting == .plain }
+    }
+
     /// Whether the text has nothing but whitespace.
     var isBlank: Bool {
         runs.allSatisfy { $0.text.allSatisfy(\.isWhitespace) }

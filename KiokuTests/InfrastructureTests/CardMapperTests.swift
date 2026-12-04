@@ -60,6 +60,46 @@ struct CardMapperTests {
         #expect(record.lapseCount == card.scheduling.lapseCount)
     }
 
+    @Test func storesFormattingNextToThePlainText() throws {
+        let front = RichText(runs: [.init("The "), .init("cat", formatting: TextFormatting(style: .bold, color: .red))])
+        let back = RichText(runs: [.init("猫", formatting: TextFormatting(size: .title, highlight: .yellow))])
+        let card = makeCard(idValue: 1, deckID: UUID(), front: front, back: back)
+
+        let record = CardMapper.toRecord(card)
+
+        #expect(record.front == "The cat")
+        #expect(record.back == "猫")
+        #expect(record.frontRuns != nil)
+        #expect(record.backRuns != nil)
+        let roundTripped = try CardMapper.toDomain(record)
+        #expect(roundTripped.front == front)
+        #expect(roundTripped.back == back)
+    }
+
+    @Test func storesNoRunsForUnformattedText() {
+        let record = CardMapper.toRecord(makeCard(idValue: 1, deckID: UUID(), front: "Front", back: "Back"))
+
+        #expect(record.frontRuns == nil)
+        #expect(record.backRuns == nil)
+    }
+
+    @Test func clearsRunsWhenFormattingIsRemoved() {
+        let record = CardMapper.toRecord(
+            makeCard(idValue: 1, deckID: UUID(), front: RichText(runs: [.init("Front", formatting: TextFormatting(style: .italic))]))
+        )
+
+        CardMapper.update(record, with: makeCard(idValue: 1, deckID: UUID(), front: "Front"))
+
+        #expect(record.frontRuns == nil)
+    }
+
+    @Test func readsThePlainTextWhenRunsDoNotDecode() throws {
+        let record = makeRecord()
+        record.frontRuns = Data("not json".utf8)
+
+        #expect(try CardMapper.toDomain(record).front == "Front")
+    }
+
     @Test func rejectsInvalidLearningStateRawValue() {
         let record = makeRecord(learningStateRawValue: 999)
 
