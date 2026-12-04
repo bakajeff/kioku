@@ -25,6 +25,8 @@ final class CardEditorModel {
     var back: AttributedString
     var frontSelection = AttributedTextSelection()
     var backSelection = AttributedTextSelection()
+    /// How many cards were saved with "Save and Add Another" since the editor opened.
+    private(set) var addedCount = 0
     private var savedFront: AttributedString
     private var savedBack: AttributedString
 
@@ -40,6 +42,17 @@ final class CardEditorModel {
     /// Whether closing the editor would lose anything typed or formatted.
     var hasChanges: Bool {
         front != savedFront || back != savedBack
+    }
+
+    /// Empties both faces for the next card, after one was saved.
+    func startNextCard() {
+        front = AttributedString()
+        back = AttributedString()
+        frontSelection = AttributedTextSelection()
+        backSelection = AttributedTextSelection()
+        savedFront = front
+        savedBack = back
+        addedCount += 1
     }
 
     /// A card needs a front; its back may be empty.

@@ -93,6 +93,22 @@ struct CardEditorModelTests {
         #expect(model.hasChanges)
     }
 
+    @Test func startsTheNextCardEmptyAndUnchanged() {
+        let model = CardEditorModel(front: .empty, back: .empty)
+        model.front = AttributedString("Cat")
+        model.back = AttributedString("Gato")
+
+        model.startNextCard()
+
+        #expect(model.isEmpty(.front))
+        #expect(model.isEmpty(.back))
+        #expect(!model.hasChanges)
+        #expect(model.addedCount == 1)
+
+        model.startNextCard()
+        #expect(model.addedCount == 2)
+    }
+
     // MARK: - Formatting
 
     @Test func togglesAStyleOnTheSelection() {

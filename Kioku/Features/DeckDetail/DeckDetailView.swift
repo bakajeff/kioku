@@ -21,7 +21,8 @@ struct DeckDetailView: View {
                 CardEditorView(
                     title: state.title,
                     front: state.card?.front ?? .empty,
-                    back: state.card?.back ?? .empty
+                    back: state.card?.back ?? .empty,
+                    addsAnother: state.card == nil
                 ) { front, back in
                     switch state {
                     case .creating:

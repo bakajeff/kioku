@@ -13,16 +13,22 @@ struct CardEditorView: View {
     @State private var activeFace = CardEditorModel.Face.front
     @State private var isShowingColors = false
     @State private var isConfirmingDiscard = false
+    @State private var isShowingAddedNotice = false
+    @State private var scrollPosition = ScrollPosition(edge: .top)
+    /// Whether the editor offers "Save and Add Another", which only makes sense for new cards.
+    let addsAnother: Bool
     let save: (RichText, RichText) async -> Bool
 
     init(
         title: LocalizedStringResource,
         front: RichText,
         back: RichText,
+        addsAnother: Bool = false,
         save: @escaping (RichText, RichText) async -> Bool
     ) {
         self.title = title
         _model = State(initialValue: CardEditorModel(front: front, back: back))
+        self.addsAnother = addsAnother
         self.save = save
     }
 
@@ -51,9 +57,12 @@ struct CardEditorView: View {
                         face: .back,
                         focusedFace: $focusedFace
                     )
+
+                    actions
                 }
                 .padding()
             }
+            .scrollPosition($scrollPosition)
             .scrollDismissesKeyboard(.interactively)
             .background(Color(uiColor: .systemGroupedBackground))
             .safeAreaInset(edge: .bottom) {
@@ -64,6 +73,22 @@ struct CardEditorView: View {
             .onChange(of: focusedFace) { _, face in
                 if let face {
                     activeFace = face
+                }
+            }
+            .overlay(alignment: .top) {
+                if isShowingAddedNotice {
+                    addedNotice
+                }
+            }
+            .sensoryFeedback(.success, trigger: model.addedCount)
+            .task(id: model.addedCount) {
+                guard isShowingAddedNotice else {
+                    return
+                }
+
+                try? await Task.sleep(for: .seconds(2))
+                withAnimation {
+                    isShowingAddedNotice = false
                 }
             }
             .interactiveDismissDisabled(model.hasChanges)
@@ -120,6 +145,45 @@ struct CardEditorView: View {
         }
     }
 
+    private var actions: some View {
+        VStack(spacing: 12) {
+            if addsAnother {
+                Button {
+                    Task {
+                        await saveAndStartNext()
+                    }
+                } label: {
+                    Label("Save and Add Another", systemImage: "plus")
+                        .frame(maxWidth: .infinity)
+                }
+                .disabled(!model.canSave || isSaving)
+                .accessibilityIdentifier("cardEditor.saveAndAddAnother")
+            }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
+    }
+
+    private var addedNotice: some View {
+        Label {
+            if model.addedCount == 1 {
+                Text("Card Added")
+            } else {
+                Text("\(model.addedCount) Cards Added")
+            }
+        } icon: {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        }
+        .font(.subheadline.weight(.semibold))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .glassEffect(.regular, in: .capsule)
+        .padding(.top, 8)
+        .transition(.move(edge: .top).combined(with: .opacity))
+        .accessibilityIdentifier("cardEditor.addedNotice")
+    }
+
     private var formattingBar: some View {
         FormattingBar(
             formatting: model.formatting(of: activeFace, fontContext: fontContext),
@@ -140,6 +204,30 @@ struct CardEditorView: View {
             },
             isShowingColors: $isShowingColors
         )
+    }
+
+    private func saveAndStartNext() async {
+        guard !isSaving else {
+            return
+        }
+
+        isSaving = true
+        let content = model.content(fontContext: fontContext)
+        let isSaved = await save(content.front, content.back)
+        isSaving = false
+        guard isSaved else {
+            return
+        }
+
+        model.startNextCard()
+        withAnimation {
+            scrollPosition.scrollTo(edge: .top)
+        }
+        focusedFace = .front
+        AccessibilityNotification.Announcement("Card Added").post()
+        withAnimation {
+            isShowingAddedNotice = true
+        }
     }
 
     private func saveAndDismiss() async {
@@ -206,7 +294,7 @@ private struct CardFaceEditor: View {
 
 #if DEBUG
 #Preview("Card Editor - Create Empty") {
-    CardEditorView(title: "New Card", front: .empty, back: .empty) { _, _ in true }
+    CardEditorView(title: "New Card", front: .empty, back: .empty, addsAnother: true) { _, _ in true }
 }
 
 #Preview("Card Editor - Edit Formatted") {

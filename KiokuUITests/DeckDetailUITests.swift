@@ -51,6 +51,34 @@ final class DeckDetailUITests: XCTestCase {
     }
 
     @MainActor
+    func testAddingSeveralCardsInARow() {
+        let app = launchInSpanishDeck()
+        app.buttons["deckDetail.newCard"].tap()
+
+        let frontField = app.textViews["cardEditor.front"]
+        let backField = app.textViews["cardEditor.back"]
+        XCTAssertTrue(frontField.waitForExistence(timeout: 5))
+
+        for (front, back) in [("Uno", "One"), ("Dos", "Two")] {
+            frontField.tap()
+            frontField.typeText(front)
+            backField.tap()
+            backField.typeText(back)
+            app.buttons["cardEditor.saveAndAddAnother"].tap()
+            XCTAssertTrue(app.descendants(matching: .any)["cardEditor.addedNotice"].waitForExistence(timeout: 5))
+        }
+
+        frontField.tap()
+        frontField.typeText("Tres")
+        app.buttons["cardEditor.save"].tap()
+
+        XCTAssertTrue(app.row(startingWith: "Tres").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.row(startingWith: "Uno").exists)
+        XCTAssertTrue(app.row(startingWith: "Dos").exists)
+        XCTAssertTrue(app.staticTexts["5 cards · 5 due"].exists)
+    }
+
+    @MainActor
     func testCancellingAsksBeforeDiscardingTheCard() {
         let app = launchInSpanishDeck()
         app.buttons["deckDetail.newCard"].tap()
