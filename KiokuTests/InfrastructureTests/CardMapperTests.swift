@@ -46,8 +46,8 @@ struct CardMapperTests {
 
         #expect(record.id == card.id)
         #expect(record.deckID == card.deckID)
-        #expect(record.front == card.front)
-        #expect(record.back == card.back)
+        #expect(record.front == card.front.plainText)
+        #expect(record.back == card.back.plainText)
         #expect(record.createdAt == card.createdAt)
         #expect(record.updatedAt == card.updatedAt)
         #expect(record.dueDate == card.scheduling.dueDate)

@@ -20,8 +20,8 @@ struct DeckDetailView: View {
             .sheet(item: $editorState) { state in
                 CardEditorView(
                     title: state.title,
-                    front: state.card?.front ?? "",
-                    back: state.card?.back ?? ""
+                    front: state.card?.front.plainText ?? "",
+                    back: state.card?.back.plainText ?? ""
                 ) { front, back in
                     switch state {
                     case .creating:
@@ -150,7 +150,7 @@ struct DeckDetailView: View {
         }
 
         return viewModel.cards.filter {
-            $0.front.localizedStandardContains(query) || $0.back.localizedStandardContains(query)
+            $0.front.plainText.localizedStandardContains(query) || $0.back.plainText.localizedStandardContains(query)
         }
     }
 
@@ -187,11 +187,11 @@ private struct CardRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(card.front)
+            Text(card.front.plainText)
                 .lineLimit(2)
 
-            if !card.back.isEmpty {
-                Text(card.back)
+            if card.back != .empty {
+                Text(card.back.plainText)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

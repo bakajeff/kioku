@@ -26,7 +26,7 @@ nonisolated struct StudyQueueBuilder: Sendable {
             return lhs.createdAt < rhs.createdAt
         }
 
-        let frontComparison = lhs.front.localizedStandardCompare(rhs.front)
+        let frontComparison = lhs.front.plainText.localizedStandardCompare(rhs.front.plainText)
         if frontComparison != .orderedSame {
             return frontComparison == .orderedAscending
         }

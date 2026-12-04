@@ -17,7 +17,7 @@ struct ListCards: Sendable {
         let cards = try await cardRepository.cards(deckID: deckID)
 
         return cards.sorted {
-            let frontComparison = $0.front.localizedStandardCompare($1.front)
+            let frontComparison = $0.front.plainText.localizedStandardCompare($1.front.plainText)
             if frontComparison == .orderedSame {
                 return $0.createdAt < $1.createdAt
             }

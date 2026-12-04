@@ -9,8 +9,8 @@ nonisolated enum CardMapper {
         return Card(
             id: record.id,
             deckID: record.deckID,
-            front: record.front,
-            back: record.back,
+            front: RichText(record.front),
+            back: RichText(record.back),
             createdAt: record.createdAt,
             updatedAt: record.updatedAt,
             scheduling: SchedulingState(
@@ -35,8 +35,8 @@ nonisolated enum CardMapper {
     static func update(_ record: CardRecord, with card: Card) {
         record.id = card.id
         record.deckID = card.deckID
-        record.front = card.front
-        record.back = card.back
+        record.front = card.front.plainText
+        record.back = card.back.plainText
         record.createdAt = card.createdAt
         record.updatedAt = card.updatedAt
         record.dueDate = card.scheduling.dueDate

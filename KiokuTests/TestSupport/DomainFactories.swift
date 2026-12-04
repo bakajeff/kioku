@@ -18,8 +18,8 @@ nonisolated func makeDeck(
 nonisolated func makeCard(
     idValue: Int,
     deckID: UUID,
-    front: String,
-    back: String = "Back",
+    front: RichText,
+    back: RichText = "Back",
     createdAt: Date = Date(timeIntervalSince1970: 1_800),
     updatedAt: Date = Date(timeIntervalSince1970: 3_600),
     scheduling: SchedulingState? = nil

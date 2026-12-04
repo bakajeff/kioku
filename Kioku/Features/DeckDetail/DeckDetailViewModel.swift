@@ -56,7 +56,7 @@ final class DeckDetailViewModel {
 
     func createCard(front: String, back: String) async -> Bool {
         do {
-            _ = try await createCardUseCase(deckID: deckID, front: front, back: back)
+            _ = try await createCardUseCase(deckID: deckID, front: RichText(front), back: RichText(back))
             await load()
             return true
         } catch DomainError.emptyCardFront {
@@ -73,7 +73,7 @@ final class DeckDetailViewModel {
 
     func updateCard(_ card: Card, front: String, back: String) async -> Bool {
         do {
-            _ = try await updateCardUseCase(id: card.id, front: front, back: back)
+            _ = try await updateCardUseCase(id: card.id, front: RichText(front), back: RichText(back))
             await load()
             return true
         } catch DomainError.emptyCardFront {

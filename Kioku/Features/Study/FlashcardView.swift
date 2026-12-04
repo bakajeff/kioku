@@ -9,7 +9,7 @@ struct FlashcardView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                Text(card.front)
+                Text(card.front.plainText)
                     .font(.title.weight(.semibold))
                     .accessibilityIdentifier("study.card.front")
 
@@ -17,11 +17,11 @@ struct FlashcardView: View {
                     Divider()
 
                     Group {
-                        if card.back.isEmpty {
+                        if card.back == .empty {
                             Text("No answer")
                                 .foregroundStyle(.secondary)
                         } else {
-                            Text(card.back)
+                            Text(card.back.plainText)
                         }
                     }
                     .font(.title3)

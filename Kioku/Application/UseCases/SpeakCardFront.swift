@@ -18,7 +18,7 @@ struct SpeakCardFront {
             throw DomainError.deckNotFound
         }
 
-        try speechSynthesizer.speak(card.front, language: deck.speechLanguage)
+        try speechSynthesizer.speak(card.front.plainText, language: deck.speechLanguage)
     }
 
     func stop() {

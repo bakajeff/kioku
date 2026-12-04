@@ -18,7 +18,7 @@ struct CreateCard: Sendable {
         self.uuidGenerator = uuidGenerator
     }
 
-    func callAsFunction(deckID: UUID, front: String, back: String) async throws -> Card {
+    func callAsFunction(deckID: UUID, front: RichText, back: RichText) async throws -> Card {
         guard try await deckRepository.deck(id: deckID) != nil else {
             throw DomainError.deckNotFound
         }

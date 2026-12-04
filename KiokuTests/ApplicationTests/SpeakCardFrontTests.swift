@@ -19,7 +19,7 @@ struct SpeakCardFrontTests {
 
         try await speakCardFront(card: card)
 
-        #expect(speechSynthesizer.spokenText == card.front)
+        #expect(speechSynthesizer.spokenText == card.front.plainText)
         #expect(speechSynthesizer.spokenLanguage == .japaneseJapan)
     }
 

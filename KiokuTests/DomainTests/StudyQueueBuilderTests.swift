@@ -106,7 +106,7 @@ struct StudyQueueBuilderTests {
 
     private func makeDueCard(
         idValue: Int,
-        front: String,
+        front: RichText,
         learningState: LearningState,
         now: Date
     ) -> Card {

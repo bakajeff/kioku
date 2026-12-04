@@ -98,8 +98,8 @@ struct CardEditorView: View {
 #Preview("Card Editor - Edit Long Content") {
     CardEditorView(
         title: "Edit Card",
-        front: PreviewFixtures.longCard.front,
-        back: PreviewFixtures.longCard.back
+        front: PreviewFixtures.longCard.front.plainText,
+        back: PreviewFixtures.longCard.back.plainText
     ) { _, _ in true }
     .presentationDetents([.medium])
 }

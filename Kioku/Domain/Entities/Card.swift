@@ -3,8 +3,8 @@ import Foundation
 nonisolated struct Card: Equatable, Identifiable, Sendable {
     let id: UUID
     let deckID: UUID
-    let front: String
-    let back: String
+    let front: RichText
+    let back: RichText
     let createdAt: Date
     let updatedAt: Date
     var scheduling: SchedulingState
@@ -12,8 +12,8 @@ nonisolated struct Card: Equatable, Identifiable, Sendable {
     init(
         id: UUID,
         deckID: UUID,
-        front: String,
-        back: String,
+        front: RichText,
+        back: RichText,
         createdAt: Date,
         updatedAt: Date,
         scheduling: SchedulingState? = nil
@@ -29,11 +29,11 @@ nonisolated struct Card: Equatable, Identifiable, Sendable {
 
     /// The front and back with surrounding whitespace removed, which is how cards are stored.
     /// A card needs a front; its back may be empty.
-    static func validatedContent(front: String, back: String) throws -> (front: String, back: String) {
-        let trimmedFront = front.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedFront.isEmpty else {
+    static func validatedContent(front: RichText, back: RichText) throws -> (front: RichText, back: RichText) {
+        let trimmedFront = front.trimmed()
+        guard trimmedFront != .empty else {
             throw DomainError.emptyCardFront
         }
-        return (trimmedFront, back.trimmingCharacters(in: .whitespacesAndNewlines))
+        return (trimmedFront, back.trimmed())
     }
 }

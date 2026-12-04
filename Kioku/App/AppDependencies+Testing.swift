@@ -53,8 +53,8 @@ extension AppDependencies {
             let card = Card(
                 id: UUID(),
                 deckID: deck.id,
-                front: front,
-                back: back,
+                front: RichText(front),
+                back: RichText(back),
                 createdAt: createdAt,
                 updatedAt: createdAt
             )

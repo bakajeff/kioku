@@ -54,7 +54,7 @@ struct CreateCardTests {
 
         let card = try await createCard(deckID: deck.id, front: "Question", back: "   ")
 
-        #expect(card.back.isEmpty)
+        #expect(card.back == .empty)
     }
 
     @Test func rejectsMissingDeck() async throws {

@@ -347,7 +347,7 @@ struct StudySessionTests {
         makeCard(
             idValue: idValue,
             deckID: deckID,
-            front: String(idValue),
+            front: RichText(String(idValue)),
             scheduling: makeSchedulingState(dueDate: now, learningState: .review)
         )
     }

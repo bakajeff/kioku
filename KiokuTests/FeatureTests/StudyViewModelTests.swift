@@ -211,7 +211,7 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.speakCurrentCardFront()
 
-        #expect(speechSynthesizer.spokenTexts == [card.front])
+        #expect(speechSynthesizer.spokenTexts == [card.front.plainText])
         #expect(speechSynthesizer.spokenLanguages == [.portugueseBrazil])
     }
 
@@ -229,7 +229,7 @@ struct StudyViewModelTests {
         await dependencies.viewModel.speakCurrentCardFront()
         await dependencies.viewModel.speakCurrentCardFront()
 
-        #expect(speechSynthesizer.spokenTexts == [card.front, card.front])
+        #expect(speechSynthesizer.spokenTexts == [card.front.plainText, card.front.plainText])
     }
 
     @Test func doesNotRequestSpeechWithoutCurrentCard() async throws {
@@ -324,7 +324,7 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.speakCurrentCardFront()
 
-        #expect(speechSynthesizer.spokenTexts == [card.front])
+        #expect(speechSynthesizer.spokenTexts == [card.front.plainText])
         #expect(speechSynthesizer.spokenLanguages == [.japaneseJapan])
     }
 
@@ -396,7 +396,7 @@ struct StudyViewModelTests {
         makeCard(
             idValue: idValue,
             deckID: deckID,
-            front: String(idValue),
+            front: RichText(String(idValue)),
             scheduling: makeSchedulingState(dueDate: now, learningState: .review)
         )
     }

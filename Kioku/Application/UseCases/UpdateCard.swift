@@ -9,7 +9,7 @@ struct UpdateCard: Sendable {
         self.clock = clock
     }
 
-    func callAsFunction(id: UUID, front: String, back: String) async throws -> Card {
+    func callAsFunction(id: UUID, front: RichText, back: RichText) async throws -> Card {
         guard let existingCard = try await repository.card(id: id) else {
             throw DomainError.cardNotFound
         }

@@ -35,7 +35,7 @@ struct CardDetailsView: View {
 
         return List {
             Section("Front") {
-                Text(card.front)
+                Text(card.front.plainText)
                     .font(.title3.weight(.semibold))
                     .textSelection(.enabled)
                     .accessibilityIdentifier("cardDetails.front")
@@ -43,11 +43,11 @@ struct CardDetailsView: View {
 
             Section("Back") {
                 Group {
-                    if card.back.isEmpty {
+                    if card.back == .empty {
                         Text("No answer")
                             .foregroundStyle(.secondary)
                     } else {
-                        Text(card.back)
+                        Text(card.back.plainText)
                             .textSelection(.enabled)
                     }
                 }

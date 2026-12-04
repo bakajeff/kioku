@@ -108,3 +108,10 @@ nonisolated extension RichText: Codable {
         try container.encode(runs)
     }
 }
+
+/// Lets unformatted text be written as a literal, such as `front: "猫"`.
+nonisolated extension RichText: ExpressibleByStringLiteral {
+    init(stringLiteral value: String) {
+        self.init(value)
+    }
+}
