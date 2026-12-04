@@ -19,14 +19,11 @@ struct UpdateDeck: Sendable {
             throw DomainError.deckNotFound
         }
 
-        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedName.isEmpty else {
-            throw DomainError.emptyDeckName
-        }
+        let validatedName = try Deck.validatedName(name)
 
         let updatedDeck = Deck(
             id: existingDeck.id,
-            name: trimmedName,
+            name: validatedName,
             speechLanguage: speechLanguage ?? existingDeck.speechLanguage,
             createdAt: existingDeck.createdAt,
             updatedAt: clock.now

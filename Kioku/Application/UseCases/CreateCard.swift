@@ -23,18 +23,14 @@ struct CreateCard: Sendable {
             throw DomainError.deckNotFound
         }
 
-        let trimmedFront = front.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedBack = back.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedFront.isEmpty else {
-            throw DomainError.emptyCardFront
-        }
+        let content = try Card.validatedContent(front: front, back: back)
 
         let date = clock.now
         let card = Card(
             id: uuidGenerator.generate(),
             deckID: deckID,
-            front: trimmedFront,
-            back: trimmedBack,
+            front: content.front,
+            back: content.back,
             createdAt: date,
             updatedAt: date,
             scheduling: .new(dueDate: date)

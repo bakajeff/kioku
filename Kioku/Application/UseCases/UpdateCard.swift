@@ -14,17 +14,13 @@ struct UpdateCard: Sendable {
             throw DomainError.cardNotFound
         }
 
-        let trimmedFront = front.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedBack = back.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedFront.isEmpty else {
-            throw DomainError.emptyCardFront
-        }
+        let content = try Card.validatedContent(front: front, back: back)
 
         let updatedCard = Card(
             id: existingCard.id,
             deckID: existingCard.deckID,
-            front: trimmedFront,
-            back: trimmedBack,
+            front: content.front,
+            back: content.back,
             createdAt: existingCard.createdAt,
             updatedAt: clock.now,
             scheduling: existingCard.scheduling

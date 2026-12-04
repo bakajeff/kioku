@@ -19,15 +19,12 @@ struct CreateDeck: Sendable {
         name: String,
         speechLanguage: SpeechLanguage = .defaultLanguage
     ) async throws -> Deck {
-        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedName.isEmpty else {
-            throw DomainError.emptyDeckName
-        }
+        let validatedName = try Deck.validatedName(name)
 
         let date = clock.now
         let deck = Deck(
             id: uuidGenerator.generate(),
-            name: trimmedName,
+            name: validatedName,
             speechLanguage: speechLanguage,
             createdAt: date,
             updatedAt: date

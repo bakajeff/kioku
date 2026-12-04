@@ -26,4 +26,14 @@ nonisolated struct Card: Equatable, Identifiable, Sendable {
         self.updatedAt = updatedAt
         self.scheduling = scheduling ?? .new(dueDate: createdAt)
     }
+
+    /// The front and back with surrounding whitespace removed, which is how cards are stored.
+    /// A card needs a front; its back may be empty.
+    static func validatedContent(front: String, back: String) throws -> (front: String, back: String) {
+        let trimmedFront = front.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedFront.isEmpty else {
+            throw DomainError.emptyCardFront
+        }
+        return (trimmedFront, back.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
 }
