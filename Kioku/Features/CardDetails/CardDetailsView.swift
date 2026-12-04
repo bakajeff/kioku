@@ -31,9 +31,11 @@ struct CardDetailsView: View {
     }
 
     private func detailsContent(_ details: CardDetails) -> some View {
-        List {
+        let card = details.card
+
+        return List {
             Section("Front") {
-                Text(details.front)
+                Text(card.front)
                     .font(.title3.weight(.semibold))
                     .textSelection(.enabled)
                     .accessibilityIdentifier("cardDetails.front")
@@ -41,42 +43,47 @@ struct CardDetailsView: View {
 
             Section("Back") {
                 Group {
-                    if details.back.isEmpty {
+                    if card.back.isEmpty {
                         Text("No answer")
                             .foregroundStyle(.secondary)
                     } else {
-                        Text(details.back)
+                        Text(card.back)
                             .textSelection(.enabled)
                     }
                 }
                 .accessibilityIdentifier("cardDetails.back")
             }
 
-            scheduleSection(details)
-            historySection(details.reviewHistory)
-            memorySection(details)
-            infoSection(details)
+            scheduleSection(card.scheduling, reviewCount: details.reviews.count)
+            historySection(details.reviews)
+            memorySection(card.scheduling)
+            infoSection(card, deckName: details.deckName)
         }
         .accessibilityIdentifier("cardDetails.content")
     }
 
-    private func scheduleSection(_ details: CardDetails) -> some View {
+    private func scheduleSection(_ scheduling: SchedulingState, reviewCount: Int) -> some View {
         Section("Schedule") {
             LabeledContent("Next Review") {
-                Text(nextReviewText(details.scheduling))
-                    .foregroundStyle(details.scheduling.timeUntilDue <= 0 ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                // Redrawn every minute, so a card that becomes due while the screen is open says so.
+                TimelineView(.everyMinute) { context in
+                    let isDue = scheduling.dueDate <= context.date
+                    Text(isDue ? String(localized: "Due now", comment: "Card is ready to be reviewed.")
+                        : scheduling.dueDate.formatted(.relative(presentation: .named)))
+                        .foregroundStyle(isDue ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                }
             }
 
             LabeledContent("Status") {
-                Text(details.scheduling.learningState.localizedTitle)
+                Text(scheduling.learningState.localizedTitle)
             }
             .accessibilityIdentifier("cardDetails.scheduling.state")
 
-            LabeledContent("Reviews", value: details.reviewSummary.totalCount, format: .number)
+            LabeledContent("Reviews", value: reviewCount, format: .number)
         }
     }
 
-    private func historySection(_ reviews: [CardReviewDetails]) -> some View {
+    private func historySection(_ reviews: [Review]) -> some View {
         Section("History") {
             if reviews.isEmpty {
                 Text("Not reviewed yet")
@@ -101,13 +108,13 @@ struct CardDetailsView: View {
         }
     }
 
-    private func memorySection(_ details: CardDetails) -> some View {
+    private func memorySection(_ scheduling: SchedulingState) -> some View {
         Section {
             LabeledContent("Stability") {
-                Text(stabilityText(details.scheduling.stability))
+                Text(stabilityText(scheduling.stability))
             }
             LabeledContent("Difficulty") {
-                Text(details.scheduling.difficulty, format: .number.precision(.fractionLength(1)))
+                Text(scheduling.difficulty, format: .number.precision(.fractionLength(1)))
             }
         } header: {
             Text("Memory")
@@ -116,24 +123,16 @@ struct CardDetailsView: View {
         }
     }
 
-    private func infoSection(_ details: CardDetails) -> some View {
+    private func infoSection(_ card: Card, deckName: String) -> some View {
         Section("Info") {
-            LabeledContent("Deck", value: details.deckName)
+            LabeledContent("Deck", value: deckName)
             LabeledContent("Created") {
-                Text(details.createdAt, format: .dateTime.day().month().year())
+                Text(card.createdAt, format: .dateTime.day().month().year())
             }
             LabeledContent("Modified") {
-                Text(details.updatedAt, format: .dateTime.day().month().year())
+                Text(card.updatedAt, format: .dateTime.day().month().year())
             }
         }
-    }
-
-    private func nextReviewText(_ scheduling: CardSchedulingDetails) -> String {
-        guard scheduling.timeUntilDue > 0 else {
-            return String(localized: "Due now", comment: "Card is ready to be reviewed.")
-        }
-
-        return scheduling.dueDate.formatted(.relative(presentation: .named))
     }
 
     private func stabilityText(_ days: Double) -> String {

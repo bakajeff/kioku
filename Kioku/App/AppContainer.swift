@@ -72,8 +72,7 @@ final class AppContainer {
         getCardDetails = GetCardDetails(
             deckRepository: deckRepository,
             cardRepository: cardRepository,
-            reviewHistoryRepository: reviewHistoryRepository,
-            clock: clock
+            reviewHistoryRepository: reviewHistoryRepository
         )
         reviewCard = ReviewCard(
             cardRepository: cardRepository,

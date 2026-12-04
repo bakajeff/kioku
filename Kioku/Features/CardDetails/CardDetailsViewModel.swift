@@ -18,7 +18,7 @@ final class CardDetailsViewModel {
     }
 
     var hasReviewHistory: Bool {
-        !(details?.reviewHistory.isEmpty ?? true)
+        !(details?.reviews.isEmpty ?? true)
     }
 
     func load() async {
@@ -56,7 +56,7 @@ extension CardDetailsViewModel {
     ) -> CardDetailsViewModel {
         let previewDetails = details ?? PreviewFixtures.shortCardDetails
         let viewModel = PreviewUseCaseFactory().makeCardDetailsViewModel(
-            cardID: previewDetails.id
+            cardID: previewDetails.card.id
         )
         viewModel.details = previewDetails
         viewModel.isLoading = isLoading

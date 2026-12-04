@@ -11,7 +11,7 @@ struct CardDetailsViewModelTests {
 
         await viewModel.load()
 
-        #expect(viewModel.details?.id == card.id)
+        #expect(viewModel.details?.card.id == card.id)
         #expect(viewModel.details?.deckName == "Japanese")
         #expect(viewModel.errorMessage == nil)
         #expect(!viewModel.isLoading)
@@ -45,7 +45,7 @@ struct CardDetailsViewModelTests {
 
         await viewModel.load()
 
-        #expect(viewModel.details?.reviewHistory.isEmpty == true)
+        #expect(viewModel.details?.reviews.isEmpty == true)
         #expect(!viewModel.hasReviewHistory)
     }
 
@@ -57,7 +57,7 @@ struct CardDetailsViewModelTests {
 
         await viewModel.load()
 
-        #expect(viewModel.details?.reviewHistory.map(\.id) == [review.id])
+        #expect(viewModel.details?.reviews.map(\.id) == [review.id])
         #expect(viewModel.hasReviewHistory)
     }
 
@@ -71,8 +71,7 @@ struct CardDetailsViewModelTests {
         let getCardDetails = GetCardDetails(
             deckRepository: InMemoryDeckRepository(decks: decks),
             cardRepository: InMemoryCardRepository(cards: cards),
-            reviewHistoryRepository: InMemoryReviewHistoryRepository(reviews: reviews),
-            clock: FixedClock(now: Date(timeIntervalSince1970: 10_000))
+            reviewHistoryRepository: InMemoryReviewHistoryRepository(reviews: reviews)
         )
 
         return CardDetailsViewModel(

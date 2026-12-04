@@ -137,42 +137,15 @@ enum PreviewFixtures {
     ]
 
     static var shortCardDetails: CardDetails {
-        makeDetails(
-            card: shortCard,
-            deck: languageDeck,
-            reviewHistory: [
-                CardReviewDetails(
-                    id: reviews[0].id,
-                    reviewedAt: reviews[0].reviewedAt,
-                    rating: reviews[0].rating,
-                    previousLearningState: .new,
-                    resultingLearningState: .review,
-                    previousStability: 0,
-                    resultingStability: shortCard.scheduling.stability,
-                    previousDifficulty: 0,
-                    resultingDifficulty: shortCard.scheduling.difficulty
-                ),
-                CardReviewDetails(
-                    id: reviews[1].id,
-                    reviewedAt: reviews[1].reviewedAt,
-                    rating: reviews[1].rating,
-                    previousLearningState: .review,
-                    resultingLearningState: .review,
-                    previousStability: 2.1,
-                    resultingStability: shortCard.scheduling.stability,
-                    previousDifficulty: 4.8,
-                    resultingDifficulty: shortCard.scheduling.difficulty
-                )
-            ]
-        )
+        CardDetails(card: shortCard, deckName: languageDeck.name, reviews: reviews)
     }
 
     static var learningCardDetails: CardDetails {
-        makeDetails(card: learningCard, deck: languageDeck, reviewHistory: [])
+        CardDetails(card: learningCard, deckName: languageDeck.name, reviews: [])
     }
 
     static var longCardDetails: CardDetails {
-        makeDetails(card: longCard, deck: longNamedDeck, reviewHistory: [])
+        CardDetails(card: longCard, deckName: longNamedDeck.name, reviews: [])
     }
 
     static var manyDecks: [Deck] {
@@ -192,38 +165,6 @@ enum PreviewFixtures {
 
     static func summary(for cards: [Card]) -> DeckSummary {
         DeckSummary(cards: cards, now: now)
-    }
-
-    private static func makeDetails(
-        card: Card,
-        deck: Deck,
-        reviewHistory: [CardReviewDetails]
-    ) -> CardDetails {
-        CardDetails(
-            id: card.id,
-            front: card.front,
-            back: card.back,
-            deckName: deck.name,
-            createdAt: card.createdAt,
-            updatedAt: card.updatedAt,
-            scheduling: CardSchedulingDetails(
-                learningState: card.scheduling.learningState,
-                dueDate: card.scheduling.dueDate,
-                lastReviewDate: card.scheduling.lastReviewDate,
-                stability: card.scheduling.stability,
-                difficulty: card.scheduling.difficulty,
-                timeUntilDue: card.scheduling.dueDate.timeIntervalSince(now),
-                timeSinceLastReview: card.scheduling.lastReviewDate.map { now.timeIntervalSince($0) }
-            ),
-            reviewHistory: reviewHistory,
-            reviewSummary: CardReviewSummary(
-                totalCount: reviewHistory.count,
-                againCount: reviewHistory.filter { $0.rating == .again }.count,
-                hardCount: reviewHistory.filter { $0.rating == .hard }.count,
-                goodCount: reviewHistory.filter { $0.rating == .good }.count,
-                easyCount: reviewHistory.filter { $0.rating == .easy }.count
-            )
-        )
     }
 }
 #endif

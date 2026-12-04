@@ -128,8 +128,7 @@ struct PreviewUseCaseFactory: ViewModelFactory {
             getCardDetails: GetCardDetails(
                 deckRepository: deckRepository,
                 cardRepository: cardRepository,
-                reviewHistoryRepository: reviewHistoryRepository,
-                clock: clock
+                reviewHistoryRepository: reviewHistoryRepository
             )
         )
     }
