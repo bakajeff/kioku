@@ -41,28 +41,9 @@ nonisolated enum ReviewMapper {
     }
 
     static func toRecord(_ review: Review) -> ReviewRecord {
-        ReviewRecord(
-            id: review.id,
-            cardID: review.cardID,
-            reviewedAt: review.reviewedAt,
-            ratingRawValue: review.rating.rawValue,
-            previousDueDate: review.previousScheduling.dueDate,
-            previousLastReviewDate: review.previousScheduling.lastReviewDate,
-            previousStability: review.previousScheduling.stability,
-            previousDifficulty: review.previousScheduling.difficulty,
-            previousLearningStateRawValue: review.previousScheduling.learningState.rawValue,
-            previousLearningStep: review.previousScheduling.learningStep,
-            previousReviewCount: review.previousScheduling.reviewCount,
-            previousLapseCount: review.previousScheduling.lapseCount,
-            resultingDueDate: review.resultingScheduling.dueDate,
-            resultingLastReviewDate: review.resultingScheduling.lastReviewDate,
-            resultingStability: review.resultingScheduling.stability,
-            resultingDifficulty: review.resultingScheduling.difficulty,
-            resultingLearningStateRawValue: review.resultingScheduling.learningState.rawValue,
-            resultingLearningStep: review.resultingScheduling.learningStep,
-            resultingReviewCount: review.resultingScheduling.reviewCount,
-            resultingLapseCount: review.resultingScheduling.lapseCount
-        )
+        let record = ReviewRecord()
+        update(record, with: review)
+        return record
     }
 
     static func update(_ record: ReviewRecord, with review: Review) {

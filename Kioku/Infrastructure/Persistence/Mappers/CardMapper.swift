@@ -27,22 +27,9 @@ nonisolated enum CardMapper {
     }
 
     static func toRecord(_ card: Card) -> CardRecord {
-        CardRecord(
-            id: card.id,
-            deckID: card.deckID,
-            front: card.front,
-            back: card.back,
-            createdAt: card.createdAt,
-            updatedAt: card.updatedAt,
-            dueDate: card.scheduling.dueDate,
-            lastReviewDate: card.scheduling.lastReviewDate,
-            stability: card.scheduling.stability,
-            difficulty: card.scheduling.difficulty,
-            learningStateRawValue: card.scheduling.learningState.rawValue,
-            learningStep: card.scheduling.learningStep,
-            reviewCount: card.scheduling.reviewCount,
-            lapseCount: card.scheduling.lapseCount
-        )
+        let record = CardRecord()
+        update(record, with: card)
+        return record
     }
 
     static func update(_ record: CardRecord, with card: Card) {

@@ -13,14 +13,9 @@ nonisolated enum DeckMapper {
     }
 
     static func toRecord(_ deck: Deck) -> DeckRecord {
-        DeckRecord(
-            id: deck.id,
-            name: deck.name,
-            speechLanguageCode: deck.speechLanguage.rawValue,
-            createdAt: deck.createdAt,
-            updatedAt: deck.updatedAt,
-            isArchived: deck.isArchived
-        )
+        let record = DeckRecord()
+        update(record, with: deck)
+        return record
     }
 
     static func update(_ record: DeckRecord, with deck: Deck) {
