@@ -42,9 +42,9 @@ struct ReviewCard: Sendable {
         }
 
         let reviewedAt = clock.now
-        let schedulingResult: SchedulingResult
+        let scheduling: SchedulingState
         do {
-            schedulingResult = try schedulingEngine.schedule(
+            scheduling = try schedulingEngine.schedule(
                 state: existingCard.scheduling,
                 rating: rating,
                 reviewedAt: reviewedAt
@@ -54,7 +54,7 @@ struct ReviewCard: Sendable {
         }
 
         var updatedCard = existingCard
-        updatedCard.scheduling = schedulingResult.state
+        updatedCard.scheduling = scheduling
 
         let review = Review(
             id: uuidGenerator.generate(),
@@ -62,7 +62,7 @@ struct ReviewCard: Sendable {
             reviewedAt: reviewedAt,
             rating: rating,
             previousScheduling: existingCard.scheduling,
-            resultingScheduling: schedulingResult.state
+            resultingScheduling: scheduling
         )
 
         try await reviewTransaction.commit(card: updatedCard, review: review)

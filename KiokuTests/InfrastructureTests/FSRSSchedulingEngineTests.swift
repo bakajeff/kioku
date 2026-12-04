@@ -11,9 +11,9 @@ struct FSRSSchedulingEngineTests {
         for rating in ReviewRating.allCases {
             let result = try engine.schedule(state: state, rating: rating, reviewedAt: reviewedAt)
 
-            #expect(result.state.lastReviewDate == reviewedAt)
-            #expect(result.state.stability > 0)
-            #expect(result.state.difficulty > 0)
+            #expect(result.lastReviewDate == reviewedAt)
+            #expect(result.stability > 0)
+            #expect(result.difficulty > 0)
         }
     }
 
@@ -25,7 +25,7 @@ struct FSRSSchedulingEngineTests {
 
         let result = try engine.schedule(state: state, rating: .good, reviewedAt: reviewedAt)
 
-        #expect(result.state.lastReviewDate == reviewedAt)
+        #expect(result.lastReviewDate == reviewedAt)
     }
 
     @Test func appliesConfiguration() throws {
@@ -37,7 +37,7 @@ struct FSRSSchedulingEngineTests {
 
         let result = try shortIntervalEngine.schedule(state: state, rating: .easy, reviewedAt: reviewedAt)
 
-        #expect(result.state.dueDate <= reviewedAt.addingTimeInterval(86_400))
+        #expect(result.dueDate <= reviewedAt.addingTimeInterval(86_400))
     }
 
     @Test func conformsToSchedulingEngineContract() throws {
@@ -50,7 +50,7 @@ struct FSRSSchedulingEngineTests {
             reviewedAt: reviewedAt
         )
 
-        #expect(result.state.learningState == .learning || result.state.learningState == .review)
+        #expect(result.learningState == .learning || result.learningState == .review)
     }
 
     @Test func preservesReviewAndLapseCountsAcrossReviewSequence() throws {
@@ -63,14 +63,14 @@ struct FSRSSchedulingEngineTests {
             reviewedAt: firstReviewDate
         )
         let secondReview = try engine.schedule(
-            state: firstReview.state,
+            state: firstReview,
             rating: .again,
-            reviewedAt: firstReview.state.dueDate
+            reviewedAt: firstReview.dueDate
         )
 
-        #expect(firstReview.state.reviewCount == 1)
-        #expect(firstReview.state.lapseCount == 0)
-        #expect(secondReview.state.reviewCount == 2)
-        #expect(secondReview.state.lapseCount == 1)
+        #expect(firstReview.reviewCount == 1)
+        #expect(firstReview.lapseCount == 0)
+        #expect(secondReview.reviewCount == 2)
+        #expect(secondReview.lapseCount == 1)
     }
 }

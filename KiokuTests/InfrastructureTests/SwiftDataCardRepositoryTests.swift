@@ -136,9 +136,9 @@ struct SwiftDataCardRepositoryTests {
         try await cardRepository.delete(id: card.id)
 
         #expect(try await cardRepository.card(id: card.id) == nil)
-        #expect(try await reviewHistoryRepository.review(id: review.id) == nil)
+        #expect(try await reviewHistoryRepository.reviews(cardID: review.cardID).isEmpty)
         #expect(try await cardRepository.card(id: otherCard.id) == otherCard)
-        #expect(try await reviewHistoryRepository.review(id: otherReview.id) == otherReview)
+        #expect(try await reviewHistoryRepository.reviews(cardID: otherReview.cardID) == [otherReview])
     }
 
     @Test func returnsNilForMissingID() async throws {

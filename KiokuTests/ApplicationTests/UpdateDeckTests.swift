@@ -14,7 +14,7 @@ struct UpdateDeckTests {
         #expect(await repository.deck(id: existingDeck.id) == updatedDeck)
     }
 
-    @Test func preservesIdentityCreatedAtAndArchiveState() async throws {
+    @Test func preservesIdentityAndCreatedAt() async throws {
         let createdAt = Date(timeIntervalSince1970: 1_800)
         let updatedAt = Date(timeIntervalSince1970: 9_000)
         let existingDeck = Deck(
@@ -22,8 +22,7 @@ struct UpdateDeckTests {
             name: "Old",
             speechLanguage: .japaneseJapan,
             createdAt: createdAt,
-            updatedAt: Date(timeIntervalSince1970: 3_600),
-            isArchived: true
+            updatedAt: Date(timeIntervalSince1970: 3_600)
         )
         let updateDeck = UpdateDeck(
             repository: InMemoryDeckRepository(decks: [existingDeck]),
@@ -35,7 +34,6 @@ struct UpdateDeckTests {
         #expect(updatedDeck.id == existingDeck.id)
         #expect(updatedDeck.createdAt == createdAt)
         #expect(updatedDeck.updatedAt == updatedAt)
-        #expect(updatedDeck.isArchived)
         #expect(updatedDeck.speechLanguage == .japaneseJapan)
     }
 

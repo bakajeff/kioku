@@ -12,8 +12,7 @@ enum PreviewFixtures {
         id: emptyDeckID,
         name: "Baralho vazio",
         createdAt: now.addingTimeInterval(-86_400 * 8),
-        updatedAt: now.addingTimeInterval(-86_400 * 8),
-        isArchived: false
+        updatedAt: now.addingTimeInterval(-86_400 * 8)
     )
 
     static let languageDeck = Deck(
@@ -21,8 +20,7 @@ enum PreviewFixtures {
         name: "Ingles - vocabulario diario",
         speechLanguage: .englishUnitedStates,
         createdAt: now.addingTimeInterval(-86_400 * 18),
-        updatedAt: now.addingTimeInterval(-3_600),
-        isArchived: false
+        updatedAt: now.addingTimeInterval(-3_600)
     )
 
     static let longNamedDeck = Deck(
@@ -30,8 +28,7 @@ enum PreviewFixtures {
         name: "Japones com frases longas, kanji, expressoes formais e revisoes de viagem",
         speechLanguage: .japaneseJapan,
         createdAt: now.addingTimeInterval(-86_400 * 40),
-        updatedAt: now.addingTimeInterval(-86_400),
-        isArchived: false
+        updatedAt: now.addingTimeInterval(-86_400)
     )
 
     static let decks = [languageDeck, emptyDeck, longNamedDeck]
@@ -184,8 +181,7 @@ enum PreviewFixtures {
                 id: UUID(uuidString: "30000000-0000-0000-0000-\(String(format: "%012d", index))")!,
                 name: "Baralho de exemplo \(index)",
                 createdAt: now.addingTimeInterval(TimeInterval(-86_400 * index)),
-                updatedAt: now.addingTimeInterval(TimeInterval(-3_600 * index)),
-                isArchived: false
+                updatedAt: now.addingTimeInterval(TimeInterval(-3_600 * index))
             )
         }
     }

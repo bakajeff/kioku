@@ -22,7 +22,7 @@ nonisolated struct FSRSSchedulingEngine: SchedulingEngine {
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) throws -> SchedulingResult {
+    ) throws -> SchedulingState {
         let fsrsCard = FSRSSchedulingMapper.toFSRSCard(state, reviewedAt: reviewedAt)
         let fsrsRating = FSRSSchedulingMapper.toFSRSRating(rating)
         let nextCard: FSRSCard
@@ -35,6 +35,6 @@ nonisolated struct FSRSSchedulingEngine: SchedulingEngine {
             throw FSRSSchedulingEngineError.schedulingFailed
         }
 
-        return SchedulingResult(state: FSRSSchedulingMapper.toDomainState(nextCard))
+        return FSRSSchedulingMapper.toDomainState(nextCard)
     }
 }

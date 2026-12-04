@@ -362,15 +362,13 @@ private nonisolated struct StudySessionSchedulingEngine: SchedulingEngine {
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) -> SchedulingResult {
-        SchedulingResult(
-            state: makeSchedulingState(
-                dueDate: Date(timeIntervalSince1970: 20_000),
-                lastReviewDate: reviewedAt,
-                stability: state.stability + 1,
-                difficulty: state.difficulty + 1,
-                learningState: .review
-            )
+    ) -> SchedulingState {
+        makeSchedulingState(
+            dueDate: Date(timeIntervalSince1970: 20_000),
+            lastReviewDate: reviewedAt,
+            stability: state.stability + 1,
+            difficulty: state.difficulty + 1,
+            learningState: .review
         )
     }
 }
@@ -380,7 +378,7 @@ private nonisolated struct FailingStudySessionSchedulingEngine: SchedulingEngine
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) throws -> SchedulingResult {
+    ) throws -> SchedulingState {
         throw StudySessionSchedulingFailure.failed
     }
 }
@@ -396,16 +394,14 @@ private nonisolated struct ShortTermStudySessionSchedulingEngine: SchedulingEngi
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) -> SchedulingResult {
-        SchedulingResult(
-            state: makeSchedulingState(
-                dueDate: nextReviewDate,
-                lastReviewDate: reviewedAt,
-                stability: state.stability + 1,
-                difficulty: state.difficulty + 1,
-                learningState: rating == .again ? .relearning : .learning,
-                learningStep: 0
-            )
+    ) -> SchedulingState {
+        makeSchedulingState(
+            dueDate: nextReviewDate,
+            lastReviewDate: reviewedAt,
+            stability: state.stability + 1,
+            difficulty: state.difficulty + 1,
+            learningState: rating == .again ? .relearning : .learning,
+            learningStep: 0
         )
     }
 }

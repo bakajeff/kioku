@@ -388,8 +388,7 @@ struct StudyViewModelTests {
             name: "Deck",
             speechLanguage: speechLanguage,
             createdAt: Date(timeIntervalSince1970: 1_800),
-            updatedAt: Date(timeIntervalSince1970: 1_800),
-            isArchived: false
+            updatedAt: Date(timeIntervalSince1970: 1_800)
         )
     }
 
@@ -416,10 +415,6 @@ private actor CountingReviewHistoryRepository: ReviewHistoryRepository {
         storage[review.id] = review
     }
 
-    func review(id: UUID) -> Review? {
-        storage[id]
-    }
-
     func reviews(cardID: UUID) -> [Review] {
         storage.values
             .filter { $0.cardID == cardID }
@@ -444,10 +439,6 @@ private actor BlockingReviewHistoryRepository: ReviewHistoryRepository {
             finishContinuation = continuation
         }
         storage[review.id] = review
-    }
-
-    func review(id: UUID) -> Review? {
-        storage[id]
     }
 
     func reviews(cardID: UUID) -> [Review] {
@@ -477,13 +468,11 @@ private nonisolated struct StudyViewSchedulingEngine: SchedulingEngine {
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) -> SchedulingResult {
-        SchedulingResult(
-            state: makeSchedulingState(
-                dueDate: Date(timeIntervalSince1970: 20_000),
-                lastReviewDate: reviewedAt,
-                learningState: .review
-            )
+    ) -> SchedulingState {
+        makeSchedulingState(
+            dueDate: Date(timeIntervalSince1970: 20_000),
+            lastReviewDate: reviewedAt,
+            learningState: .review
         )
     }
 }
@@ -493,7 +482,7 @@ private nonisolated struct FailingStudyViewSchedulingEngine: SchedulingEngine {
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) throws -> SchedulingResult {
+    ) throws -> SchedulingState {
         throw StudyViewSchedulingFailure.failed
     }
 }
@@ -505,14 +494,12 @@ private nonisolated struct ShortTermStudyViewSchedulingEngine: SchedulingEngine 
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) -> SchedulingResult {
-        SchedulingResult(
-            state: makeSchedulingState(
-                dueDate: nextReviewDate,
-                lastReviewDate: reviewedAt,
-                learningState: rating == .again ? .relearning : .learning,
-                learningStep: 0
-            )
+    ) -> SchedulingState {
+        makeSchedulingState(
+            dueDate: nextReviewDate,
+            lastReviewDate: reviewedAt,
+            learningState: rating == .again ? .relearning : .learning,
+            learningStep: 0
         )
     }
 }

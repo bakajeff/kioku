@@ -5,5 +5,5 @@ nonisolated protocol SchedulingEngine: Sendable {
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) throws -> SchedulingResult
+    ) throws -> SchedulingState
 }

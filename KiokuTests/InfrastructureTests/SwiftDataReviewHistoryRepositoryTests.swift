@@ -10,7 +10,7 @@ struct SwiftDataReviewHistoryRepositoryTests {
 
         try await repository.save(review)
 
-        let savedReview = try await repository.review(id: review.id)
+        let savedReview = try await repository.reviews(cardID: review.cardID).first
         #expect(savedReview == review)
     }
 
@@ -37,16 +37,6 @@ struct SwiftDataReviewHistoryRepositoryTests {
 
         let reviews = try await repository.reviews(cardID: cardID)
         #expect(reviews == [updatedReview])
-    }
-
-    @Test func readsReviewByID() async throws {
-        let repository = try makeRepository()
-        let review = makeReview(idValue: 1, cardID: UUID())
-        try await repository.save(review)
-
-        let savedReview = try await repository.review(id: review.id)
-
-        #expect(savedReview == review)
     }
 
     @Test func listsReviewsByCard() async throws {
@@ -141,18 +131,10 @@ struct SwiftDataReviewHistoryRepositoryTests {
 
         try await repository.save(review)
 
-        let savedReview = try await repository.review(id: review.id)
+        let savedReview = try await repository.reviews(cardID: review.cardID).first
         #expect(savedReview == review)
         #expect(savedReview?.previousScheduling == review.previousScheduling)
         #expect(savedReview?.resultingScheduling == review.resultingScheduling)
-    }
-
-    @Test func returnsNilForMissingID() async throws {
-        let repository = try makeRepository()
-
-        let review = try await repository.review(id: UUID())
-
-        #expect(review == nil)
     }
 
     private func makeRepository() throws -> SwiftDataReviewHistoryRepository {

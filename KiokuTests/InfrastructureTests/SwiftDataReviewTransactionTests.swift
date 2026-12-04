@@ -26,7 +26,7 @@ struct SwiftDataReviewTransactionTests {
         try await transaction.commit(card: updatedCard, review: review)
 
         #expect(try await cardRepository.card(id: card.id) == updatedCard)
-        #expect(try await reviewHistoryRepository.review(id: review.id) == review)
+        #expect(try await reviewHistoryRepository.reviews(cardID: review.cardID) == [review])
     }
 
     @Test func rejectsMissingCardWithoutSavingReview() async throws {
@@ -39,7 +39,7 @@ struct SwiftDataReviewTransactionTests {
         await #expect(throws: DomainError.cardNotFound) {
             try await transaction.commit(card: card, review: review)
         }
-        #expect(try await reviewHistoryRepository.review(id: review.id) == nil)
+        #expect(try await reviewHistoryRepository.reviews(cardID: review.cardID).isEmpty)
     }
 
     @Test func preservesFSRSCountersAfterPersistenceReload() async throws {
@@ -92,9 +92,9 @@ struct SwiftDataReviewTransactionTests {
         #expect(persistedSecondResult.scheduling == secondResult.scheduling)
         let reviewRepository = SwiftDataReviewHistoryRepository(modelContext: secondContext)
         let secondReview = try #require(
-            try await reviewRepository.review(
-                id: UUID(uuidString: "00000000-0000-0000-0000-000000000902")!
-            )
+            try await reviewRepository.reviews(cardID: card.id).first {
+                $0.id == UUID(uuidString: "00000000-0000-0000-0000-000000000902")!
+            }
         )
         #expect(secondReview.previousScheduling.reviewCount == 1)
         #expect(secondReview.previousScheduling.lapseCount == 0)

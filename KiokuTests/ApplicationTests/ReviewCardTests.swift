@@ -15,7 +15,7 @@ struct ReviewCardTests {
         let card = makeCard(idValue: 1, deckID: makeDeck(idValue: 1, name: "Japanese").id, front: "Front", scheduling: existingScheduling)
         let cardRepository = InMemoryCardRepository(cards: [card])
         let reviewHistoryRepository = InMemoryReviewHistoryRepository()
-        let scheduler = RecordingSchedulingEngine(result: SchedulingResult(state: resultingScheduling))
+        let scheduler = RecordingSchedulingEngine(result: resultingScheduling)
         let reviewedAt = Date(timeIntervalSince1970: 9_000)
         let reviewID = UUID(uuidString: "00000000-0000-0000-0000-000000000999")!
         let reviewCard = ReviewCard(
@@ -42,7 +42,7 @@ struct ReviewCardTests {
     }
 
     @Test func failsWhenCardDoesNotExist() async throws {
-        let scheduler = RecordingSchedulingEngine(result: SchedulingResult(state: makeSchedulingState()))
+        let scheduler = RecordingSchedulingEngine(result: makeSchedulingState())
         let cardRepository = InMemoryCardRepository()
         let reviewHistoryRepository = InMemoryReviewHistoryRepository()
         let reviewCard = ReviewCard(
@@ -79,7 +79,7 @@ struct ReviewCardTests {
                 cardRepository: cardRepository,
                 reviewHistoryRepository: reviewHistoryRepository
             ),
-            schedulingEngine: RecordingSchedulingEngine(result: SchedulingResult(state: resultingScheduling)),
+            schedulingEngine: RecordingSchedulingEngine(result: resultingScheduling),
             clock: FixedClock(now: reviewedAt),
             uuidGenerator: FixedUUIDGenerator(uuid: reviewID)
         )
@@ -104,7 +104,7 @@ struct ReviewCardTests {
         let card = makeCard(idValue: 1, deckID: UUID(), front: "Front", scheduling: scheduling)
         let cardRepository = InMemoryCardRepository(cards: [card])
         let reviewHistoryRepository = InMemoryReviewHistoryRepository()
-        let scheduler = RecordingSchedulingEngine(result: SchedulingResult(state: makeSchedulingState()))
+        let scheduler = RecordingSchedulingEngine(result: makeSchedulingState())
         let reviewedAt = Date(timeIntervalSince1970: 9_000)
         let reviewCard = ReviewCard(
             cardRepository: cardRepository,
@@ -153,7 +153,7 @@ struct ReviewCardTests {
         let reviewCard = ReviewCard(
             cardRepository: cardRepository,
             reviewTransaction: FailingReviewTransaction(),
-            schedulingEngine: RecordingSchedulingEngine(result: SchedulingResult(state: resultingScheduling)),
+            schedulingEngine: RecordingSchedulingEngine(result: resultingScheduling),
             clock: FixedClock(now: Date(timeIntervalSince1970: 9_000)),
             uuidGenerator: FixedUUIDGenerator(uuid: UUID())
         )
@@ -174,7 +174,7 @@ struct ReviewCardTests {
                 cardRepository: cardRepository,
                 reviewHistoryRepository: reviewHistoryRepository
             ),
-            schedulingEngine: RecordingSchedulingEngine(result: SchedulingResult(state: makeSchedulingState())),
+            schedulingEngine: RecordingSchedulingEngine(result: makeSchedulingState()),
             clock: FixedClock(now: Date(timeIntervalSince1970: 9_000)),
             uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "00000000-0000-0000-0000-000000000999")!)
         )
@@ -203,10 +203,10 @@ private struct SchedulingCall: Equatable, Sendable {
 
 private final nonisolated class RecordingSchedulingEngine: SchedulingEngine, @unchecked Sendable {
     private var recordedCalls: [SchedulingCall] = []
-    private let result: SchedulingResult
+    private let result: SchedulingState
     private let lock = NSLock()
 
-    init(result: SchedulingResult) {
+    init(result: SchedulingState) {
         self.result = result
     }
 
@@ -220,7 +220,7 @@ private final nonisolated class RecordingSchedulingEngine: SchedulingEngine, @un
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) -> SchedulingResult {
+    ) -> SchedulingState {
         lock.withLock {
             recordedCalls.append(SchedulingCall(state: state, rating: rating, reviewedAt: reviewedAt))
         }
@@ -233,7 +233,7 @@ private nonisolated struct FailingSchedulingEngine: SchedulingEngine {
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) throws -> SchedulingResult {
+    ) throws -> SchedulingState {
         throw SchedulingFailure.failed
     }
 }

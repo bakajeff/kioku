@@ -7,8 +7,7 @@ nonisolated enum DeckMapper {
             name: record.name,
             speechLanguage: SpeechLanguage(rawValue: record.speechLanguageCode) ?? .defaultLanguage,
             createdAt: record.createdAt,
-            updatedAt: record.updatedAt,
-            isArchived: record.isArchived
+            updatedAt: record.updatedAt
         )
     }
 
@@ -24,6 +23,5 @@ nonisolated enum DeckMapper {
         record.speechLanguageCode = deck.speechLanguage.rawValue
         record.createdAt = deck.createdAt
         record.updatedAt = deck.updatedAt
-        record.isArchived = deck.isArchived
     }
 }

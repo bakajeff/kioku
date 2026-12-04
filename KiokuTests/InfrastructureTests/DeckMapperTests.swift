@@ -12,8 +12,7 @@ struct DeckMapperTests {
             name: "Japanese",
             speechLanguageCode: SpeechLanguage.japaneseJapan.rawValue,
             createdAt: createdAt,
-            updatedAt: updatedAt,
-            isArchived: true
+            updatedAt: updatedAt
         )
 
         let deck = DeckMapper.toDomain(record)
@@ -24,8 +23,7 @@ struct DeckMapperTests {
                 name: "Japanese",
                 speechLanguage: .japaneseJapan,
                 createdAt: createdAt,
-                updatedAt: updatedAt,
-                isArchived: true
+                updatedAt: updatedAt
             )
         )
     }
@@ -36,8 +34,7 @@ struct DeckMapperTests {
             name: "Japanese",
             speechLanguage: .japaneseJapan,
             createdAt: Date(timeIntervalSince1970: 1_800),
-            updatedAt: Date(timeIntervalSince1970: 3_600),
-            isArchived: false
+            updatedAt: Date(timeIntervalSince1970: 3_600)
         )
 
         let record = DeckMapper.toRecord(deck)
@@ -47,7 +44,6 @@ struct DeckMapperTests {
         #expect(record.speechLanguageCode == SpeechLanguage.japaneseJapan.rawValue)
         #expect(record.createdAt == deck.createdAt)
         #expect(record.updatedAt == deck.updatedAt)
-        #expect(record.isArchived == deck.isArchived)
     }
 
     @Test func defaultsUnknownPersistedLanguageToPortuguese() {

@@ -29,8 +29,7 @@ struct UpdateDeck: Sendable {
             name: trimmedName,
             speechLanguage: speechLanguage ?? existingDeck.speechLanguage,
             createdAt: existingDeck.createdAt,
-            updatedAt: clock.now,
-            isArchived: existingDeck.isArchived
+            updatedAt: clock.now
         )
 
         try await repository.save(updatedDeck)

@@ -44,8 +44,7 @@ extension AppContainer {
             name: UITestSeed.deckName,
             speechLanguage: .spanishSpain,
             createdAt: now,
-            updatedAt: now,
-            isArchived: false
+            updatedAt: now
         )
         context.insert(DeckMapper.toRecord(deck))
 

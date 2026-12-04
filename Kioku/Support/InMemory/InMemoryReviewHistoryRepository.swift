@@ -12,10 +12,6 @@ actor InMemoryReviewHistoryRepository: ReviewHistoryRepository {
         storage[review.id] = review
     }
 
-    func review(id: UUID) -> Review? {
-        storage[id]
-    }
-
     func reviews(cardID: UUID) -> [Review] {
         storage.values
             .filter { $0.cardID == cardID }

@@ -8,12 +8,8 @@ struct ListDecks: Sendable {
     }
 
     func callAsFunction() async throws -> [Deck] {
-        let decks = try await repository.allDecks()
-
-        return decks
-            .filter { !$0.isArchived }
-            .sorted {
-                $0.name.localizedStandardCompare($1.name) == .orderedAscending
-            }
+        try await repository.allDecks().sorted {
+            $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        }
     }
 }

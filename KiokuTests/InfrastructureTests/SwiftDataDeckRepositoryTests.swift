@@ -48,8 +48,7 @@ struct SwiftDataDeckRepositoryTests {
             name: "Japanese Updated",
             speechLanguage: .englishUnitedStates,
             createdAt: deck.createdAt,
-            updatedAt: Date(timeIntervalSince1970: 9_000),
-            isArchived: false
+            updatedAt: Date(timeIntervalSince1970: 9_000)
         )
         try await repository.save(deck)
 
@@ -91,10 +90,10 @@ struct SwiftDataDeckRepositoryTests {
 
         #expect(try await deckRepository.deck(id: deck.id) == nil)
         #expect(try await cardRepository.card(id: card.id) == nil)
-        #expect(try await reviewHistoryRepository.review(id: review.id) == nil)
+        #expect(try await reviewHistoryRepository.reviews(cardID: review.cardID).isEmpty)
         #expect(try await deckRepository.deck(id: otherDeck.id) == otherDeck)
         #expect(try await cardRepository.card(id: otherCard.id) == otherCard)
-        #expect(try await reviewHistoryRepository.review(id: otherReview.id) == otherReview)
+        #expect(try await reviewHistoryRepository.reviews(cardID: otherReview.cardID) == [otherReview])
     }
 
     private func makeModelContext() throws -> ModelContext {
@@ -112,8 +111,7 @@ struct SwiftDataDeckRepositoryTests {
             name: name,
             speechLanguage: speechLanguage,
             createdAt: Date(timeIntervalSince1970: 1_800),
-            updatedAt: Date(timeIntervalSince1970: 3_600),
-            isArchived: false
+            updatedAt: Date(timeIntervalSince1970: 3_600)
         )
     }
 }

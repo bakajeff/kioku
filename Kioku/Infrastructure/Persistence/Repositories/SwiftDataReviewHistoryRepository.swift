@@ -15,10 +15,6 @@ final class SwiftDataReviewHistoryRepository: ReviewHistoryRepository, @unchecke
         try modelContext.save()
     }
 
-    func review(id: UUID) async throws -> Review? {
-        try modelContext.reviewRecord(id: id).map(ReviewMapper.toDomain)
-    }
-
     func reviews(cardID: UUID) async throws -> [Review] {
         try modelContext.reviewRecords(cardID: cardID).map(ReviewMapper.toDomain).sortedByReviewChronology()
     }

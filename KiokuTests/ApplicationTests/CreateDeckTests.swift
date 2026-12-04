@@ -21,8 +21,7 @@ struct CreateDeckTests {
                 name: "Japanese",
                 speechLanguage: .japaneseJapan,
                 createdAt: date,
-                updatedAt: date,
-                isArchived: false
+                updatedAt: date
             )
         )
     }

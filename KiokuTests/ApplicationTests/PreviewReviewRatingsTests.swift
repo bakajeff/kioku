@@ -47,7 +47,7 @@ private final nonisolated class PreviewRecordingSchedulingEngine: SchedulingEngi
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) -> SchedulingResult {
+    ) -> SchedulingState {
         lock.withLock {
             states.append(state)
             ratings.append(rating)
@@ -61,6 +61,6 @@ private final nonisolated class PreviewRecordingSchedulingEngine: SchedulingEngi
         ]
         var result = state
         result.dueDate = self.reviewedAt.addingTimeInterval(intervals[rating] ?? 0)
-        return SchedulingResult(state: result)
+        return result
     }
 }

@@ -6,7 +6,7 @@ nonisolated struct PreviewSchedulingEngine: SchedulingEngine {
         state: SchedulingState,
         rating: ReviewRating,
         reviewedAt: Date
-    ) -> SchedulingResult {
+    ) -> SchedulingState {
         let interval: TimeInterval = switch rating {
         case .again: 300
         case .hard: 86_400
@@ -14,15 +14,13 @@ nonisolated struct PreviewSchedulingEngine: SchedulingEngine {
         case .easy: 86_400 * 7
         }
 
-        return SchedulingResult(
-            state: SchedulingState(
-                dueDate: reviewedAt.addingTimeInterval(interval),
-                lastReviewDate: reviewedAt,
-                stability: max(state.stability, 1),
-                difficulty: max(state.difficulty, 1),
-                learningState: rating == .again ? .relearning : .review,
-                learningStep: rating == .again ? 0 : nil
-            )
+        return SchedulingState(
+            dueDate: reviewedAt.addingTimeInterval(interval),
+            lastReviewDate: reviewedAt,
+            stability: max(state.stability, 1),
+            difficulty: max(state.difficulty, 1),
+            learningState: rating == .again ? .relearning : .review,
+            learningStep: rating == .again ? 0 : nil
         )
     }
 }

@@ -19,7 +19,7 @@ struct PreviewReviewRatings: Sendable {
                     rating: rating,
                     reviewedAt: reviewedAt
                 )
-                let interval = max(result.state.dueDate.timeIntervalSince(reviewedAt), 0)
+                let interval = max(result.dueDate.timeIntervalSince(reviewedAt), 0)
                 return (rating, interval)
             }
         )

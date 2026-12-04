@@ -30,8 +30,7 @@ struct CreateDeck: Sendable {
             name: trimmedName,
             speechLanguage: speechLanguage,
             createdAt: date,
-            updatedAt: date,
-            isArchived: false
+            updatedAt: date
         )
 
         try await repository.save(deck)
