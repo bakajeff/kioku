@@ -3,34 +3,34 @@ import SwiftUI
 
 @main
 struct KiokuApp: App {
-    private let container: Result<AppContainer, any Error>
+    private let factory: Result<ViewModelFactory, any Error>
 
     init() {
-        #if DEBUG
-        container = Result {
-            if AppContainer.isUITesting {
-                try AppContainer.makeForUITesting()
-            } else if AppContainer.isHostingUnitTests {
-                try AppContainer.makeForUnitTestHost()
-            } else {
-                try AppContainer()
-            }
-        }
-        #else
-        container = Result { try AppContainer() }
-        #endif
+        factory = Result { ViewModelFactory(dependencies: try Self.makeDependencies()) }
 
-        if case .failure(let error) = container {
+        if case .failure(let error) = factory {
             // The app can't work without its store, so this is logged as a fault.
             Logger.app.fault("Opening local storage failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
         }
     }
 
+    private static func makeDependencies() throws -> AppDependencies {
+        #if DEBUG
+        if AppDependencies.isUITesting {
+            return try .forUITesting()
+        }
+        if AppDependencies.isHostingUnitTests {
+            return try .forUnitTestHost()
+        }
+        #endif
+        return try .live(modelContainer: ModelContainerFactory.make())
+    }
+
     var body: some Scene {
         WindowGroup {
-            switch container {
-            case .success(let container):
-                AppRootView(container: container)
+            switch factory {
+            case .success(let factory):
+                AppRootView(factory: factory)
             case .failure:
                 StartupErrorView()
             }
@@ -39,7 +39,7 @@ struct KiokuApp: App {
 }
 
 private struct AppRootView: View {
-    let container: AppContainer
+    let factory: ViewModelFactory
 
     @AppStorage("onboarding.hasCompleted") private var hasCompletedOnboarding = false
 
@@ -54,7 +54,7 @@ private struct AppRootView: View {
     }
 
     private var deckList: some View {
-        DeckListView(viewModel: container.makeDeckListViewModel(), factory: container)
+        DeckListView(viewModel: factory.makeDeckListViewModel(), factory: factory)
     }
 
     private var isPresentingOnboarding: Binding<Bool> {

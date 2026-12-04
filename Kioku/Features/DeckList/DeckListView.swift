@@ -3,7 +3,7 @@ import SwiftUI
 struct DeckListView: View {
     @State var viewModel: DeckListViewModel
     var loadsOnAppear = true
-    let factory: any ViewModelFactory
+    let factory: ViewModelFactory
 
     @State private var searchText = ""
     @State private var isCreatingDeck = false
@@ -300,30 +300,30 @@ private struct DeckRow: View {
 
 #if DEBUG
 #Preview("Deck List - With Decks") {
-    DeckListView(viewModel: .preview(), loadsOnAppear: false, factory: PreviewUseCaseFactory())
+    DeckListView(viewModel: .preview(), loadsOnAppear: false, factory: .preview())
 }
 
 #Preview("Deck List - Empty") {
-    DeckListView(viewModel: .preview(decks: []), loadsOnAppear: false, factory: PreviewUseCaseFactory())
+    DeckListView(viewModel: .preview(decks: []), loadsOnAppear: false, factory: .preview())
 }
 
 #Preview("Deck List - Many Decks") {
     DeckListView(
         viewModel: .preview(decks: PreviewFixtures.manyDecks),
         loadsOnAppear: false,
-        factory: PreviewUseCaseFactory()
+        factory: .preview()
     )
 }
 
 #Preview("Deck List - Loading") {
-    DeckListView(viewModel: .preview(isLoading: true), loadsOnAppear: false, factory: PreviewUseCaseFactory())
+    DeckListView(viewModel: .preview(isLoading: true), loadsOnAppear: false, factory: .preview())
 }
 
 #Preview("Deck List - Error") {
     DeckListView(
         viewModel: .preview(errorMessage: "Unable to load decks."),
         loadsOnAppear: false,
-        factory: PreviewUseCaseFactory()
+        factory: .preview()
     )
 }
 #endif

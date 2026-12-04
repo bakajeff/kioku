@@ -51,127 +51,37 @@ final class PreviewVoiceCatalog: VoiceCatalog {
     }
 }
 
-@MainActor
-struct PreviewUseCaseFactory: ViewModelFactory {
-    let deckRepository: InMemoryDeckRepository
-    let cardRepository: InMemoryCardRepository
-    let reviewHistoryRepository: InMemoryReviewHistoryRepository
-    let clock: FixedClock
-    let uuidGenerator: FixedUUIDGenerator
+extension AppDependencies {
+    /// In-memory adapters holding the preview fixtures, with a fixed clock.
+    static func preview(
+        decks: [Deck] = PreviewFixtures.decks,
+        cards: [Card] = PreviewFixtures.cards,
+        reviews: [Review] = PreviewFixtures.reviews,
+        now: Date = PreviewFixtures.now
+    ) -> AppDependencies {
+        let cardRepository = InMemoryCardRepository(cards: cards)
+        let reviewHistoryRepository = InMemoryReviewHistoryRepository(reviews: reviews)
 
-    init() {
-        self.init(
-            decks: PreviewFixtures.decks,
-            cards: PreviewFixtures.cards,
-            reviews: PreviewFixtures.reviews,
-            now: PreviewFixtures.now
-        )
-    }
-
-    init(decks: [Deck]) {
-        self.init(
-            decks: decks,
-            cards: PreviewFixtures.cards,
-            reviews: PreviewFixtures.reviews,
-            now: PreviewFixtures.now
-        )
-    }
-
-    init(
-        decks: [Deck],
-        cards: [Card],
-        reviews: [Review],
-        now: Date
-    ) {
-        deckRepository = InMemoryDeckRepository(decks: decks)
-        cardRepository = InMemoryCardRepository(cards: cards)
-        reviewHistoryRepository = InMemoryReviewHistoryRepository(reviews: reviews)
-        clock = FixedClock(now: now)
-        uuidGenerator = FixedUUIDGenerator(uuid: UUID(uuidString: "99999999-0000-0000-0000-000000000001")!)
-    }
-
-    func makeDeckListViewModel() -> DeckListViewModel {
-        DeckListViewModel(
-            createDeck: CreateDeck(
-                repository: deckRepository,
-                clock: clock,
-                uuidGenerator: uuidGenerator
-            ),
-            listDecks: ListDecks(repository: deckRepository),
-            summarizeDecks: makeSummarizeDecks(),
-            updateDeck: UpdateDeck(repository: deckRepository, clock: clock),
-            deleteDeck: DeleteDeck(repository: deckRepository),
-            voiceCatalog: PreviewVoiceCatalog()
-        )
-    }
-
-    func makeDeckDetailViewModel(deckID: UUID) -> DeckDetailViewModel {
-        DeckDetailViewModel(
-            deckID: deckID,
-            getDeck: GetDeck(repository: deckRepository),
-            createCard: CreateCard(
-                deckRepository: deckRepository,
-                cardRepository: cardRepository,
-                clock: clock,
-                uuidGenerator: uuidGenerator
-            ),
-            listCards: ListCards(deckRepository: deckRepository, cardRepository: cardRepository),
-            summarizeDecks: makeSummarizeDecks(),
-            updateCard: UpdateCard(repository: cardRepository, clock: clock),
-            deleteCard: DeleteCard(repository: cardRepository)
-        )
-    }
-
-    func makeCardDetailsViewModel(cardID: UUID) -> CardDetailsViewModel {
-        CardDetailsViewModel(
-            cardID: cardID,
-            getCardDetails: GetCardDetails(
-                deckRepository: deckRepository,
+        return AppDependencies(
+            deckRepository: InMemoryDeckRepository(decks: decks),
+            cardRepository: cardRepository,
+            reviewHistoryRepository: reviewHistoryRepository,
+            reviewTransaction: InMemoryReviewTransaction(
                 cardRepository: cardRepository,
                 reviewHistoryRepository: reviewHistoryRepository
-            )
-        )
-    }
-
-    func makeStudyViewModel(deckID: UUID?) -> StudyViewModel {
-        StudyViewModel(
-            session: StudySession(
-                buildStudyQueue: makeBuildStudyQueue(),
-                reviewCard: ReviewCard(
-                    cardRepository: cardRepository,
-                    reviewTransaction: InMemoryReviewTransaction(
-                        cardRepository: cardRepository,
-                        reviewHistoryRepository: reviewHistoryRepository
-                    ),
-                    schedulingEngine: PreviewSchedulingEngine(),
-                    clock: clock,
-                    uuidGenerator: uuidGenerator
-                ),
-                clock: clock,
-                deckID: deckID
             ),
-            previewReviewRatings: PreviewReviewRatings(
-                schedulingEngine: PreviewSchedulingEngine(),
-                clock: clock
-            ),
-            clock: clock,
-            speakCardFront: SpeakCardFront(
-                deckRepository: deckRepository,
-                speechSynthesizer: PreviewSpeechSynthesizer()
-            )
+            schedulingEngine: PreviewSchedulingEngine(),
+            speechSynthesizer: PreviewSpeechSynthesizer(),
+            voiceCatalog: PreviewVoiceCatalog(),
+            clock: FixedClock(now: now),
+            uuidGenerator: FixedUUIDGenerator(uuid: UUID(uuidString: "99999999-0000-0000-0000-000000000001")!)
         )
     }
+}
 
-    private func makeSummarizeDecks() -> SummarizeDecks {
-        SummarizeDecks(cardRepository: cardRepository, clock: clock)
-    }
-
-    private func makeBuildStudyQueue() -> BuildStudyQueue {
-        BuildStudyQueue(
-            deckRepository: deckRepository,
-            cardRepository: cardRepository,
-            clock: clock
-        )
+extension ViewModelFactory {
+    static func preview(decks: [Deck] = PreviewFixtures.decks) -> ViewModelFactory {
+        ViewModelFactory(dependencies: .preview(decks: decks))
     }
 }
 #endif

@@ -150,7 +150,7 @@ extension StudyViewModel {
         isReviewing: Bool = false,
         errorMessage: LocalizedStringResource? = nil
     ) -> StudyViewModel {
-        let viewModel = PreviewUseCaseFactory().makeStudyViewModel(deckID: currentCard?.deckID)
+        let viewModel = ViewModelFactory.preview().makeStudyViewModel(deckID: currentCard?.deckID)
         viewModel.state = StudySessionState(
             currentCard: currentCard,
             reviewedCount: reviewedCount,

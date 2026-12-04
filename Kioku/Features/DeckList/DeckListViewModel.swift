@@ -167,7 +167,7 @@ extension DeckListViewModel {
         errorMessage: LocalizedStringResource? = nil
     ) -> DeckListViewModel {
         let previewDecks = decks ?? PreviewFixtures.decks
-        let viewModel = PreviewUseCaseFactory(decks: previewDecks).makeDeckListViewModel()
+        let viewModel = ViewModelFactory.preview(decks: previewDecks).makeDeckListViewModel()
         viewModel.decks = previewDecks
         viewModel.summaries = summaries ?? Dictionary(
             uniqueKeysWithValues: previewDecks.map { ($0.id, PreviewFixtures.summary(for: $0)) }

@@ -14,7 +14,7 @@ enum UITestSeed {
     static let cards = [("Hola", "Hello"), ("Gracias", "Thank you")]
 }
 
-extension AppContainer {
+extension AppDependencies {
     static var isUITesting: Bool {
         ProcessInfo.processInfo.arguments.contains(UITestLaunchArgument.uiTesting)
     }
@@ -27,13 +27,13 @@ extension AppContainer {
 
     /// An empty in-memory store for the unit-test host, so running the tests never opens, and
     /// never migrates, the data saved on the simulator.
-    static func makeForUnitTestHost() throws -> AppContainer {
-        try AppContainer(modelContainer: ModelContainerFactory.make(isStoredInMemoryOnly: true))
+    static func forUnitTestHost() throws -> AppDependencies {
+        try .live(modelContainer: ModelContainerFactory.make(isStoredInMemoryOnly: true))
     }
 
     /// An in-memory store seeded with `UITestSeed`, so each UI test starts from the same state
     /// and never touches the data saved on the simulator.
-    static func makeForUITesting() throws -> AppContainer {
+    static func forUITesting() throws -> AppDependencies {
         UserDefaults.standard.removeObject(forKey: "onboarding.hasCompleted")
 
         let modelContainer = try ModelContainerFactory.make(isStoredInMemoryOnly: true)
@@ -62,7 +62,7 @@ extension AppContainer {
         }
         try context.save()
 
-        return try AppContainer(modelContainer: modelContainer)
+        return try .live(modelContainer: modelContainer)
     }
 }
 #endif

@@ -3,7 +3,7 @@ import SwiftUI
 struct DeckDetailView: View {
     @State var viewModel: DeckDetailViewModel
     var loadsOnAppear = true
-    let factory: any ViewModelFactory
+    let factory: ViewModelFactory
 
     @State private var searchText = ""
     @State private var editorState: CardEditorState?
@@ -239,7 +239,7 @@ private enum CardEditorState: Identifiable {
         DeckDetailView(
             viewModel: .preview(),
             loadsOnAppear: false,
-            factory: PreviewUseCaseFactory()
+            factory: .preview()
         )
     }
 }
@@ -249,7 +249,7 @@ private enum CardEditorState: Identifiable {
         DeckDetailView(
             viewModel: .preview(deck: PreviewFixtures.emptyDeck, cards: []),
             loadsOnAppear: false,
-            factory: PreviewUseCaseFactory()
+            factory: .preview()
         )
     }
 }
@@ -259,7 +259,7 @@ private enum CardEditorState: Identifiable {
         DeckDetailView(
             viewModel: .preview(deck: PreviewFixtures.languageDeck, cards: [PreviewFixtures.futureCard]),
             loadsOnAppear: false,
-            factory: PreviewUseCaseFactory()
+            factory: .preview()
         )
     }
 }
@@ -272,7 +272,7 @@ private enum CardEditorState: Identifiable {
                 cards: [PreviewFixtures.longCard, PreviewFixtures.specialCharactersCard]
             ),
             loadsOnAppear: false,
-            factory: PreviewUseCaseFactory()
+            factory: .preview()
         )
     }
 }
@@ -282,7 +282,7 @@ private enum CardEditorState: Identifiable {
         DeckDetailView(
             viewModel: .preview(errorMessage: "Unable to load cards."),
             loadsOnAppear: false,
-            factory: PreviewUseCaseFactory()
+            factory: .preview()
         )
     }
 }

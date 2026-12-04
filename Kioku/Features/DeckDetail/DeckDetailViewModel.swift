@@ -112,7 +112,7 @@ extension DeckDetailViewModel {
     ) -> DeckDetailViewModel {
         let previewDeck = deck ?? PreviewFixtures.languageDeck
         let previewCards = cards ?? PreviewFixtures.cards.filter { $0.deckID == previewDeck.id }
-        let factory = PreviewUseCaseFactory()
+        let factory = ViewModelFactory.preview()
         let viewModel = factory.makeDeckDetailViewModel(deckID: previewDeck.id)
         viewModel.deck = previewDeck
         viewModel.cards = previewCards

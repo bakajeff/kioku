@@ -55,7 +55,7 @@ extension CardDetailsViewModel {
         errorMessage: LocalizedStringResource? = nil
     ) -> CardDetailsViewModel {
         let previewDetails = details ?? PreviewFixtures.shortCardDetails
-        let viewModel = PreviewUseCaseFactory().makeCardDetailsViewModel(
+        let viewModel = ViewModelFactory.preview().makeCardDetailsViewModel(
             cardID: previewDetails.card.id
         )
         viewModel.details = previewDetails
