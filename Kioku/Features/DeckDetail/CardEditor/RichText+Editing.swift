@@ -13,6 +13,25 @@ struct CardTextAttributes: AttributeScope {
     let swiftUI: AttributeScopes.SwiftUIAttributes
 }
 
+/// What the card editor lets text keep, so pasted text and the system's formatting controls can't
+/// add colors outside the palettes or line styles cards don't draw.
+struct CardTextFormattingDefinition: AttributedTextFormattingDefinition {
+    var body: some AttributedTextFormattingDefinition<CardTextAttributes> {
+        ValueConstraint(
+            for: \.swiftUI.foregroundColor,
+            values: Set<Color?>([nil] + TextColor.textColors.map(\.color)),
+            default: nil
+        )
+        ValueConstraint(
+            for: \.swiftUI.backgroundColor,
+            values: Set<Color?>([nil] + TextColor.highlightColors.map(\.highlightColor)),
+            default: nil
+        )
+        ValueConstraint(for: \.swiftUI.underlineStyle, values: [nil, .single], default: .single)
+        ValueConstraint(for: \.swiftUI.strikethroughStyle, values: [nil, .single], default: .single)
+    }
+}
+
 extension Font {
     /// The font the editor gives a run, or `nil` for unformatted text, which then follows the
     /// editor's own font.

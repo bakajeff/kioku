@@ -8,6 +8,10 @@ struct CardEditorView: View {
     @State private var model: CardEditorModel
     @State private var isSaving = false
     @FocusState private var focusedFace: CardEditorModel.Face?
+    /// The face the formatting bar acts on: the focused one, or the last one focused while the
+    /// color palette is open.
+    @State private var activeFace = CardEditorModel.Face.front
+    @State private var isShowingColors = false
     let save: (RichText, RichText) async -> Bool
 
     init(
@@ -52,11 +56,16 @@ struct CardEditorView: View {
             .scrollDismissesKeyboard(.interactively)
             .background(Color(uiColor: .systemGroupedBackground))
             .safeAreaInset(edge: .bottom) {
-                if focusedFace != nil {
-                    editingBar
+                if focusedFace != nil || isShowingColors {
+                    formattingBar
                 }
             }
-            .attributedTextFormattingDefinition(CardTextAttributes.self)
+            .onChange(of: focusedFace) { _, face in
+                if let face {
+                    activeFace = face
+                }
+            }
+            .attributedTextFormattingDefinition(CardTextFormattingDefinition())
             .disabled(isSaving)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -97,21 +106,26 @@ struct CardEditorView: View {
         }
     }
 
-    /// Sits above the keyboard while a face is being edited.
-    private var editingBar: some View {
-        HStack {
-            Spacer()
-
-            if focusedFace == .front {
-                Button("Next") {
-                    focusedFace = .back
-                }
-                .buttonStyle(.glass)
-                .accessibilityIdentifier("cardEditor.next")
-            }
-        }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
+    private var formattingBar: some View {
+        FormattingBar(
+            formatting: model.formatting(of: activeFace, fontContext: fontContext),
+            toggle: { style in
+                model.toggle(style, in: activeFace, fontContext: fontContext)
+            },
+            setSize: { size in
+                model.setSize(size, in: activeFace, fontContext: fontContext)
+            },
+            setColor: { color in
+                model.setColor(color, in: activeFace, fontContext: fontContext)
+            },
+            setHighlight: { highlight in
+                model.setHighlight(highlight, in: activeFace, fontContext: fontContext)
+            },
+            clear: {
+                model.clearFormatting(in: activeFace, fontContext: fontContext)
+            },
+            isShowingColors: $isShowingColors
+        )
     }
 
     private func saveAndDismiss() async {
