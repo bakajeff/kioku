@@ -19,7 +19,7 @@ struct StudyView: View {
         .sensoryFeedback(.selection, trigger: viewModel.isAnswerRevealed) { wasRevealed, isRevealed in
             !wasRevealed && isRevealed
         }
-        .sensoryFeedback(.success, trigger: viewModel.isFinished) { wasFinished, isFinished in
+        .sensoryFeedback(.success, trigger: viewModel.state.isFinished) { wasFinished, isFinished in
             !wasFinished && isFinished
         }
         .localizedErrorAlert(viewModel.errorMessage) {
@@ -32,8 +32,8 @@ struct StudyView: View {
 
             await viewModel.start()
         }
-        .task(id: viewModel.nextReviewDate) {
-            guard viewModel.isWaiting else {
+        .task(id: viewModel.state.nextReviewDate) {
+            guard viewModel.state.isWaiting else {
                 return
             }
 
@@ -59,9 +59,9 @@ struct StudyView: View {
                 doneButton
             }
             .accessibilityIdentifier("study.empty")
-        } else if viewModel.isWaiting {
+        } else if viewModel.state.isWaiting {
             waitingState
-        } else if viewModel.isFinished {
+        } else if viewModel.state.isFinished {
             ContentUnavailableView {
                 Label("Session Complete", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
@@ -71,14 +71,14 @@ struct StudyView: View {
                 doneButton
             }
             .accessibilityIdentifier("study.finished")
-        } else if let card = viewModel.currentCard {
+        } else if let card = viewModel.state.currentCard {
             studyContent(card)
         }
     }
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        if !viewModel.isFinished && !viewModel.isEmpty {
+        if !viewModel.state.isFinished && !viewModel.isEmpty {
             ToolbarItem(placement: .cancellationAction) {
                 Button(role: .close) {
                     dismiss()
@@ -87,7 +87,7 @@ struct StudyView: View {
             }
         }
 
-        if viewModel.currentCard != nil {
+        if viewModel.state.currentCard != nil {
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     Task {
@@ -106,7 +106,7 @@ struct StudyView: View {
 
     private func studyContent(_ card: Card) -> some View {
         VStack(spacing: 0) {
-            ProgressView(value: Double(viewModel.reviewedCount), total: Double(max(viewModel.totalCount, 1)))
+            ProgressView(value: Double(viewModel.state.reviewedCount), total: Double(max(viewModel.state.totalCount, 1)))
                 .accessibilityLabel("Progress")
                 .accessibilityValue(Text(progressText))
                 .accessibilityIdentifier("study.progress")
@@ -177,7 +177,7 @@ struct StudyView: View {
             VStack(spacing: 8) {
                 Text("Cards you just missed come back after a short break.")
 
-                if let nextReviewDate = viewModel.nextReviewDate {
+                if let nextReviewDate = viewModel.state.nextReviewDate {
                     Text(timerInterval: Date.now...max(nextReviewDate, .now), countsDown: true)
                         .font(.title2.monospacedDigit().weight(.semibold))
                         .foregroundStyle(.primary)
@@ -208,7 +208,7 @@ struct StudyView: View {
     }
 
     private var navigationTitle: String {
-        guard viewModel.currentCard != nil else {
+        guard viewModel.state.currentCard != nil else {
             return ""
         }
 
@@ -217,14 +217,14 @@ struct StudyView: View {
 
     private var progressText: String {
         String(
-            localized: "\(min(viewModel.reviewedCount + 1, viewModel.totalCount)) of \(viewModel.totalCount)",
+            localized: "\(min(viewModel.state.reviewedCount + 1, viewModel.state.totalCount)) of \(viewModel.state.totalCount)",
             comment: "Position of the current card in the study session. Example: 2 of 10."
         )
     }
 
     private var finishedSummaryText: String {
         String(
-            localized: "You reviewed \(viewModel.totalCount) cards.",
+            localized: "You reviewed \(viewModel.state.totalCount) cards.",
             comment: "Summary shown when a study session is completed."
         )
     }

@@ -11,12 +11,12 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.start()
 
-        #expect(dependencies.viewModel.currentCard == card)
-        #expect(dependencies.viewModel.reviewedCount == 0)
-        #expect(dependencies.viewModel.totalCount == 1)
+        #expect(dependencies.viewModel.state.currentCard == card)
+        #expect(dependencies.viewModel.state.reviewedCount == 0)
+        #expect(dependencies.viewModel.state.totalCount == 1)
         #expect(!dependencies.viewModel.isAnswerRevealed)
         #expect(!dependencies.viewModel.isEmpty)
-        #expect(!dependencies.viewModel.isFinished)
+        #expect(!dependencies.viewModel.state.isFinished)
     }
 
     @Test func startsEmptySession() async throws {
@@ -24,11 +24,11 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.start()
 
-        #expect(dependencies.viewModel.currentCard == nil)
-        #expect(dependencies.viewModel.reviewedCount == 0)
-        #expect(dependencies.viewModel.totalCount == 0)
+        #expect(dependencies.viewModel.state.currentCard == nil)
+        #expect(dependencies.viewModel.state.reviewedCount == 0)
+        #expect(dependencies.viewModel.state.totalCount == 0)
         #expect(dependencies.viewModel.isEmpty)
-        #expect(!dependencies.viewModel.isFinished)
+        #expect(!dependencies.viewModel.state.isFinished)
     }
 
     @Test func revealsAnswer() async throws {
@@ -71,12 +71,12 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.answer(.again)
 
-        #expect(dependencies.viewModel.currentCard == nil)
-        #expect(dependencies.viewModel.reviewedCount == 1)
-        #expect(dependencies.viewModel.scheduledCardCount == 1)
-        #expect(dependencies.viewModel.nextReviewDate == nextReviewDate)
-        #expect(dependencies.viewModel.isWaiting)
-        #expect(!dependencies.viewModel.isFinished)
+        #expect(dependencies.viewModel.state.currentCard == nil)
+        #expect(dependencies.viewModel.state.reviewedCount == 1)
+        #expect(dependencies.viewModel.state.scheduledCardCount == 1)
+        #expect(dependencies.viewModel.state.nextReviewDate == nextReviewDate)
+        #expect(dependencies.viewModel.state.isWaiting)
+        #expect(!dependencies.viewModel.state.isFinished)
         #expect(dependencies.viewModel.ratingIntervals.isEmpty)
     }
 
@@ -97,10 +97,10 @@ struct StudyViewModelTests {
         clock.advance(to: nextReviewDate)
         await dependencies.viewModel.resumeWhenNextCardIsDue()
 
-        #expect(dependencies.viewModel.currentCard?.id == card.id)
-        #expect(dependencies.viewModel.scheduledCardCount == 0)
-        #expect(dependencies.viewModel.nextReviewDate == nil)
-        #expect(!dependencies.viewModel.isWaiting)
+        #expect(dependencies.viewModel.state.currentCard?.id == card.id)
+        #expect(dependencies.viewModel.state.scheduledCardCount == 0)
+        #expect(dependencies.viewModel.state.nextReviewDate == nil)
+        #expect(!dependencies.viewModel.state.isWaiting)
     }
 
     @Test func answersAndAdvancesToNextCard() async throws {
@@ -113,9 +113,9 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.answer(.good)
 
-        #expect(dependencies.viewModel.currentCard == secondCard)
-        #expect(dependencies.viewModel.reviewedCount == 1)
-        #expect(dependencies.viewModel.totalCount == 2)
+        #expect(dependencies.viewModel.state.currentCard == secondCard)
+        #expect(dependencies.viewModel.state.reviewedCount == 1)
+        #expect(dependencies.viewModel.state.totalCount == 2)
         #expect(!dependencies.viewModel.isAnswerRevealed)
         #expect(dependencies.viewModel.errorMessage == nil)
     }
@@ -129,10 +129,10 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.answer(.easy)
 
-        #expect(dependencies.viewModel.currentCard == nil)
-        #expect(dependencies.viewModel.reviewedCount == 1)
-        #expect(dependencies.viewModel.totalCount == 1)
-        #expect(dependencies.viewModel.isFinished)
+        #expect(dependencies.viewModel.state.currentCard == nil)
+        #expect(dependencies.viewModel.state.reviewedCount == 1)
+        #expect(dependencies.viewModel.state.totalCount == 1)
+        #expect(dependencies.viewModel.state.isFinished)
     }
 
     @Test func doesNotAnswerBeforeReveal() async throws {
@@ -148,8 +148,8 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.answer(.good)
 
-        #expect(dependencies.viewModel.currentCard == card)
-        #expect(dependencies.viewModel.reviewedCount == 0)
+        #expect(dependencies.viewModel.state.currentCard == card)
+        #expect(dependencies.viewModel.state.reviewedCount == 0)
         #expect(await reviewHistoryRepository.saveCallCount == 0)
     }
 
@@ -191,8 +191,8 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.answer(.again)
 
-        #expect(dependencies.viewModel.currentCard == card)
-        #expect(dependencies.viewModel.reviewedCount == 0)
+        #expect(dependencies.viewModel.state.currentCard == card)
+        #expect(dependencies.viewModel.state.reviewedCount == 0)
         #expect(dependencies.viewModel.isAnswerRevealed)
         #expect(dependencies.viewModel.errorMessage == "Unable to save your review.")
         #expect(!dependencies.viewModel.isReviewing)
@@ -258,7 +258,7 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.answer(.good)
 
-        #expect(dependencies.viewModel.currentCard == secondCard)
+        #expect(dependencies.viewModel.state.currentCard == secondCard)
         #expect(speechSynthesizer.stopCallCount == 1)
     }
 
@@ -277,7 +277,7 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.answer(.easy)
 
-        #expect(dependencies.viewModel.isFinished)
+        #expect(dependencies.viewModel.state.isFinished)
         #expect(speechSynthesizer.stopCallCount == 1)
     }
 
@@ -303,8 +303,8 @@ struct StudyViewModelTests {
 
         await dependencies.viewModel.speakCurrentCardFront()
 
-        #expect(dependencies.viewModel.currentCard == card)
-        #expect(dependencies.viewModel.reviewedCount == 0)
+        #expect(dependencies.viewModel.state.currentCard == card)
+        #expect(dependencies.viewModel.state.reviewedCount == 0)
         #expect(dependencies.viewModel.errorMessage == nil)
         #expect(speechSynthesizer.stopCallCount == 2)
     }

@@ -10,11 +10,7 @@ final class StudyViewModel {
     private let clock: any Clock
     private let speakCardFront: SpeakCardFront
 
-    private(set) var currentCard: Card?
-    private(set) var reviewedCount = 0
-    private(set) var totalCount = 0
-    private(set) var scheduledCardCount = 0
-    private(set) var nextReviewDate: Date?
+    private(set) var state = StudySessionState.notStarted
     private(set) var ratingIntervals: [ReviewRating: TimeInterval] = [:]
     private(set) var isAnswerRevealed = false
     private(set) var isLoading = false
@@ -33,16 +29,9 @@ final class StudyViewModel {
         self.speakCardFront = speakCardFront
     }
 
-    var isFinished: Bool {
-        currentCard == nil && totalCount > 0 && scheduledCardCount == 0
-    }
-
+    /// Like `state.isEmpty`, but false while the session is still loading its cards.
     var isEmpty: Bool {
-        currentCard == nil && totalCount == 0 && !isLoading
-    }
-
-    var isWaiting: Bool {
-        currentCard == nil && scheduledCardCount > 0
+        state.isEmpty && !isLoading
     }
 
     func start() async {
@@ -62,7 +51,7 @@ final class StudyViewModel {
     }
 
     func revealAnswer() {
-        guard currentCard != nil else {
+        guard state.currentCard != nil else {
             return
         }
 
@@ -70,7 +59,7 @@ final class StudyViewModel {
     }
 
     func speakCurrentCardFront() async {
-        guard let currentCard else {
+        guard let currentCard = state.currentCard else {
             return
         }
 
@@ -84,7 +73,7 @@ final class StudyViewModel {
     }
 
     func answer(_ rating: ReviewRating) async {
-        guard !isReviewing, isAnswerRevealed, currentCard != nil else {
+        guard !isReviewing, isAnswerRevealed, state.currentCard != nil else {
             return
         }
 
@@ -108,7 +97,7 @@ final class StudyViewModel {
     }
 
     func resumeWhenNextCardIsDue() async {
-        guard let nextReviewDate else {
+        guard let nextReviewDate = state.nextReviewDate else {
             return
         }
 
@@ -126,16 +115,12 @@ final class StudyViewModel {
         apply(await session.refresh())
     }
 
-    private func apply(_ state: StudySessionState) {
-        let previousCard = currentCard
-        currentCard = state.currentCard
-        reviewedCount = state.reviewedCount
-        totalCount = state.totalCount
-        scheduledCardCount = state.scheduledCardCount
-        nextReviewDate = state.nextReviewDate
-        ratingIntervals = currentCard.map(previewIntervals(for:)) ?? [:]
+    private func apply(_ newState: StudySessionState) {
+        let previousCard = state.currentCard
+        state = newState
+        ratingIntervals = state.currentCard.map(previewIntervals(for:)) ?? [:]
 
-        if previousCard != currentCard {
+        if previousCard != state.currentCard {
             speakCardFront.stop()
         }
     }
@@ -166,11 +151,13 @@ extension StudyViewModel {
         errorMessage: LocalizedStringResource? = nil
     ) -> StudyViewModel {
         let viewModel = PreviewUseCaseFactory().makeStudyViewModel(deckID: currentCard?.deckID)
-        viewModel.currentCard = currentCard
-        viewModel.reviewedCount = reviewedCount
-        viewModel.totalCount = totalCount
-        viewModel.scheduledCardCount = scheduledCardCount
-        viewModel.nextReviewDate = nextReviewDate
+        viewModel.state = StudySessionState(
+            currentCard: currentCard,
+            reviewedCount: reviewedCount,
+            totalCount: totalCount,
+            scheduledCardCount: scheduledCardCount,
+            nextReviewDate: nextReviewDate
+        )
         viewModel.ratingIntervals = ratingIntervals ?? currentCard.map { _ in
             [.again: 60, .hard: 300, .good: 86_400, .easy: 345_600]
         } ?? [:]

@@ -16,7 +16,8 @@ struct StudySessionTests {
         #expect(state.currentCard == nil)
         #expect(state.reviewedCount == 0)
         #expect(state.totalCount == 0)
-        #expect(state.isFinished)
+        #expect(state.isEmpty)
+        #expect(!state.isFinished)
     }
 
     @Test func startsSessionWithAvailableCards() async throws {
