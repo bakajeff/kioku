@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import SwiftUI
 
@@ -69,6 +70,19 @@ final class CardEditorModel {
         (
             RichText(editing: front, fontContext: fontContext),
             RichText(editing: back, fontContext: fontContext)
+        )
+    }
+
+    /// The card as it will be studied, for the preview.
+    func previewCard(fontContext: Font.Context) -> Card {
+        let content = content(fontContext: fontContext)
+        return Card(
+            id: UUID(),
+            deckID: UUID(),
+            front: content.front.trimmed(),
+            back: content.back.trimmed(),
+            createdAt: .now,
+            updatedAt: .now
         )
     }
 

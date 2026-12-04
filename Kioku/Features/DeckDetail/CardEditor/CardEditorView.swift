@@ -13,6 +13,7 @@ struct CardEditorView: View {
     @State private var activeFace = CardEditorModel.Face.front
     @State private var isShowingColors = false
     @State private var isConfirmingDiscard = false
+    @State private var previewCard: Card?
     @State private var isShowingAddedNotice = false
     @State private var scrollPosition = ScrollPosition(edge: .top)
     /// Whether the editor offers "Save and Add Another", which only makes sense for new cards.
@@ -91,6 +92,9 @@ struct CardEditorView: View {
                     isShowingAddedNotice = false
                 }
             }
+            .sheet(item: $previewCard) { card in
+                CardPreview(card: card)
+            }
             .interactiveDismissDisabled(model.hasChanges)
             .attributedTextFormattingDefinition(CardTextFormattingDefinition())
             .disabled(isSaving)
@@ -159,6 +163,16 @@ struct CardEditorView: View {
                 .disabled(!model.canSave || isSaving)
                 .accessibilityIdentifier("cardEditor.saveAndAddAnother")
             }
+
+            Button {
+                focusedFace = nil
+                previewCard = model.previewCard(fontContext: fontContext)
+            } label: {
+                Label("Preview", systemImage: "eye")
+                    .frame(maxWidth: .infinity)
+            }
+            .disabled(!model.canSave)
+            .accessibilityIdentifier("cardEditor.preview")
         }
         .buttonStyle(.bordered)
         .controlSize(.large)
@@ -241,6 +255,45 @@ struct CardEditorView: View {
         let content = model.content(fontContext: fontContext)
         if await save(content.front, content.back) {
             dismiss()
+        }
+    }
+}
+
+/// The card as it will be studied, tappable to reveal the answer.
+private struct CardPreview: View {
+    @Environment(\.dismiss) private var dismiss
+    let card: Card
+    @State private var isAnswerRevealed = false
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                FlashcardView(card: card, isAnswerRevealed: isAnswerRevealed) {
+                    withAnimation {
+                        isAnswerRevealed = true
+                    }
+                }
+
+                Text(isAnswerRevealed ? "This is how the card looks when studying." : "Tap the card to show the answer.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding()
+            .background(Color(uiColor: .systemGroupedBackground))
+            .navigationTitle("Preview")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label("Done", systemImage: "checkmark")
+                            .labelStyle(.iconOnly)
+                    }
+                    .accessibilityIdentifier("cardPreview.done")
+                }
+            }
         }
     }
 }

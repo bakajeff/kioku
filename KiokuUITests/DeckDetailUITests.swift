@@ -97,4 +97,21 @@ final class DeckDetailUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["2 cards · 2 due"].exists)
     }
 
+    @MainActor
+    func testPreviewingTheCardBeforeSaving() {
+        let app = launchInSpanishDeck()
+        app.buttons["deckDetail.newCard"].tap()
+
+        let frontField = app.textViews["cardEditor.front"]
+        XCTAssertTrue(frontField.waitForExistence(timeout: 5))
+        frontField.typeText("Adiós")
+        app.buttons["cardEditor.preview"].tap()
+
+        let front = app.staticTexts["study.card.front"]
+        XCTAssertTrue(front.waitForExistence(timeout: 5))
+        XCTAssertEqual(front.label, "Adiós")
+        app.buttons["cardPreview.done"].tap()
+
+        XCTAssertTrue(frontField.waitForExistence(timeout: 5))
+    }
 }

@@ -109,6 +109,16 @@ struct CardEditorModelTests {
         #expect(model.addedCount == 2)
     }
 
+    @Test func previewsTheCardAsItWillBeSaved() {
+        let front = RichText(runs: [.init("  Cat ", formatting: TextFormatting(style: .bold))])
+        let model = CardEditorModel(front: front, back: "Gato\n")
+
+        let card = model.previewCard(fontContext: fontContext)
+
+        #expect(card.front.runs == [.init("Cat", formatting: TextFormatting(style: .bold))])
+        #expect(card.back == "Gato")
+    }
+
     // MARK: - Formatting
 
     @Test func togglesAStyleOnTheSelection() {
