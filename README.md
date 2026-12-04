@@ -23,7 +23,7 @@ The project follows a layered architecture with dependency inversion:
 - **Application** contains use cases, ports, read models, and study-session orchestration.
 - **Infrastructure** implements persistence, FSRS scheduling, and text-to-speech adapters.
 - **Features** contains SwiftUI views and observable view models.
-- **App** provides dependency composition through `AppContainer`, which builds every screen's view model through `ViewModelFactory`, and the app's loggers.
+- **App** defines `AppDependencies`, the adapter behind every port, picks the adapters at launch, and holds the app's loggers.
 - **Support** holds in-memory adapters and fixtures shared by SwiftUI previews and tests.
 
 Dependencies point toward the domain and application layers. Framework-specific code remains behind protocols defined by the application layer.
@@ -33,12 +33,12 @@ Dependencies point toward the domain and application layers. Framework-specific 
 - FSRS is isolated behind `SchedulingEngine`, keeping the scheduling library out of the UI and domain layers.
 - `ReviewTransaction` updates a card and creates its review history entry atomically, with rollback on failure.
 - Deleting a card or deck also removes its related review history to prevent orphaned records.
-- `StudySession` and `ReviewInProgressTracker` use actors to protect mutable state across concurrency boundaries.
+- `StudySession` is an actor that owns the session's queues, and turns away a second answer while the first is still being saved.
 - The app target uses main-actor isolation by default; domain types and ports are `nonisolated` so actors can use them freely.
 - Deck summaries count cards in SQLite with `fetchCount` instead of loading them, and are only recounted when cards may have changed.
 - Time and UUID generation are injected where deterministic behavior is required.
 - SwiftUI previews and tests share the same in-memory dependencies instead of accessing SwiftData directly.
-- Screens receive a `ViewModelFactory` through their initializer; previews pass an in-memory one. Navigation pushes `DeckRoute` and `CardRoute` values, so a screen's view model is created only when it is shown.
+- Screens receive a `ViewModelFactory` through their initializer. It builds every use case from an `AppDependencies` value: the app passes the SwiftData, FSRS and AVFoundation adapters, and previews pass in-memory ones. Navigation pushes `DeckRoute` and `CardRoute` values, so a screen's view model is created only when it is shown.
 - The SwiftData models are versioned with `VersionedSchema` and opened through `KiokuMigrationPlan`, so stores written by earlier releases migrate instead of failing to open. See [Changing the Data Model](#changing-the-data-model).
 - If local storage cannot be opened, the app shows an error screen instead of crashing and logs the cause as a fault.
 - Unexpected errors are logged with `os.Logger` where they stop propagating; error types and codes are public, descriptions stay private.
@@ -57,7 +57,7 @@ Dependencies point toward the domain and application layers. Framework-specific 
 
 ## Testing
 
-The unit test suite contains 196 tests across 37 suites, written with Swift Testing. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, presentation logic, and schema migration. When the app only hosts the unit tests, debug builds give it an empty in-memory store, so running the tests never opens or migrates the data on the simulator.
+The unit test suite contains 196 tests across 38 suites, written with Swift Testing. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, presentation logic, and schema migration. When the app only hosts the unit tests, debug builds give it an empty in-memory store, so running the tests never opens or migrates the data on the simulator.
 
 `KiokuUITests` adds 13 XCUITest UI tests that drive the real app through onboarding, deck and card management, card details, and study sessions. They launch the app with `-ui-testing`, which only debug builds understand: the app then uses an in-memory store seeded with a known deck, so tests never depend on, or change, the data on the simulator. UI tests find elements by accessibility identifier, so they don't depend on the interface language.
 
@@ -101,7 +101,7 @@ No account, backend, or API key is required.
 
 ```text
 Kioku/
-├── App/               # App entry point, dependency composition, and loggers
+├── App/               # App entry point, dependencies, and loggers
 ├── Domain/            # Entities and business rules
 ├── Application/       # Use cases, ports, read models, and session logic
 ├── Infrastructure/    # SwiftData, FSRS, and TTS adapters
