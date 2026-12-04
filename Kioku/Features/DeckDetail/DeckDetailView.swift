@@ -187,12 +187,11 @@ private struct CardRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(card.front.plainText)
+            FormattedText(card.front, rendering: .compact(.body))
                 .lineLimit(2)
 
             if card.back != .empty {
-                Text(card.back.plainText)
-                    .font(.subheadline)
+                FormattedText(card.back, rendering: .compact(.subheadline))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }

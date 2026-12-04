@@ -9,8 +9,7 @@ struct FlashcardView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                Text(card.front.plainText)
-                    .font(.title.weight(.semibold))
+                FormattedText(card.front, rendering: RichTextRendering(textStyle: .title, weight: .semibold))
                     .accessibilityIdentifier("study.card.front")
 
                 if isAnswerRevealed {
@@ -19,12 +18,12 @@ struct FlashcardView: View {
                     Group {
                         if card.back == .empty {
                             Text("No answer")
+                                .font(.title3)
                                 .foregroundStyle(.secondary)
                         } else {
-                            Text(card.back.plainText)
+                            FormattedText(card.back, rendering: RichTextRendering(textStyle: .title3))
                         }
                     }
-                    .font(.title3)
                     .accessibilityIdentifier("study.card.back")
                     .transition(.opacity.combined(with: .move(edge: .top)))
                 }

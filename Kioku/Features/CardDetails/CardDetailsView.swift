@@ -35,8 +35,7 @@ struct CardDetailsView: View {
 
         return List {
             Section("Front") {
-                Text(card.front.plainText)
-                    .font(.title3.weight(.semibold))
+                FormattedText(card.front, rendering: RichTextRendering(textStyle: .title3, weight: .semibold))
                     .textSelection(.enabled)
                     .accessibilityIdentifier("cardDetails.front")
             }
@@ -47,7 +46,7 @@ struct CardDetailsView: View {
                         Text("No answer")
                             .foregroundStyle(.secondary)
                     } else {
-                        Text(card.back.plainText)
+                        FormattedText(card.back, rendering: RichTextRendering(textStyle: .body))
                             .textSelection(.enabled)
                     }
                 }
