@@ -34,6 +34,11 @@ extension TextColor {
             .purple
         }
     }
+
+    /// The color behind highlighted text, light enough to keep the text readable.
+    var highlightColor: Color {
+        color.opacity(0.3)
+    }
 }
 
 extension TextSize {
@@ -102,7 +107,7 @@ extension AttributedString {
                 part.foregroundColor = color.color
             }
             if rendering.showsHighlights, let highlight = formatting.highlight {
-                part.backgroundColor = highlight.color.opacity(0.3)
+                part.backgroundColor = highlight.highlightColor
             }
 
             append(part)
