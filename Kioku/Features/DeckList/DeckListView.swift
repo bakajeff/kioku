@@ -23,9 +23,6 @@ struct DeckListView: View {
                 }
                 .toolbar { toolbarContent }
                 .searchable(text: $searchText, prompt: "Search Decks")
-                .refreshable {
-                    await viewModel.loadDecks()
-                }
                 .sheet(isPresented: $isCreatingDeck) {
                     DeckEditorView(
                         title: "New Deck",
