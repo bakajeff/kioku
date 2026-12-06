@@ -63,8 +63,12 @@ struct StudyView: View {
             waitingState
         } else if viewModel.state.isFinished {
             ContentUnavailableView {
-                Label("Session Complete", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                Label {
+                    Text("Session Complete")
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                }
             } description: {
                 Text(finishedSummaryText)
             } actions: {
