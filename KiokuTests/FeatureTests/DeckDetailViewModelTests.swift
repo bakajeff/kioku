@@ -67,6 +67,48 @@ struct DeckDetailViewModelTests {
         ))
     }
 
+    @Test func editDeckShowsTheNewName() async throws {
+        let deck = makeDeck(idValue: 1, name: "Japanese")
+        let dependencies = makeDependencies(deck: deck)
+        await dependencies.viewModel.load()
+
+        let isSaved = await dependencies.viewModel.editDeck(name: "日本語", speechLanguage: .japaneseJapan)
+
+        #expect(isSaved)
+        #expect(dependencies.viewModel.deck?.name == "日本語")
+        #expect(dependencies.viewModel.deck?.speechLanguage == .japaneseJapan)
+        #expect(await dependencies.deckRepository.deck(id: deck.id)?.name == "日本語")
+    }
+
+    @Test func editDeckRejectsAnEmptyName() async throws {
+        let deck = makeDeck(idValue: 1, name: "Japanese")
+        let dependencies = makeDependencies(deck: deck)
+        await dependencies.viewModel.load()
+
+        let isSaved = await dependencies.viewModel.editDeck(name: "  ", speechLanguage: .japaneseJapan)
+
+        #expect(!isSaved)
+        #expect(dependencies.viewModel.deck?.name == "Japanese")
+        #expect(dependencies.viewModel.errorMessage == "Enter a deck name.")
+    }
+
+    @Test func deleteDeckRemovesIt() async throws {
+        let deck = makeDeck(idValue: 1, name: "Japanese")
+        let dependencies = makeDependencies(deck: deck)
+
+        let isDeleted = await dependencies.viewModel.deleteDeck()
+
+        #expect(isDeleted)
+        #expect(await dependencies.deckRepository.deck(id: deck.id) == nil)
+    }
+
+    @Test func reportsNaturalVoices() {
+        let dependencies = makeDependencies(deck: makeDeck(idValue: 1, name: "Japanese"))
+
+        #expect(dependencies.viewModel.hasNaturalVoice(for: .englishUnitedStates))
+        #expect(!dependencies.viewModel.hasNaturalVoice(for: .japaneseJapan))
+    }
+
     private func makeDependencies(
         deck: Deck,
         cards: [Card] = [],
@@ -87,13 +129,17 @@ struct DeckDetailViewModelTests {
             listCards: ListCards(deckRepository: deckRepository, cardRepository: cardRepository),
             summarizeDecks: SummarizeDecks(cardRepository: cardRepository, clock: clock),
             updateCard: UpdateCard(repository: cardRepository, clock: clock),
-            deleteCard: DeleteCard(repository: cardRepository)
+            deleteCard: DeleteCard(repository: cardRepository),
+            updateDeck: UpdateDeck(repository: deckRepository, clock: clock),
+            deleteDeck: DeleteDeck(repository: deckRepository),
+            voiceCatalog: PreviewVoiceCatalog(languagesWithNaturalVoice: [.englishUnitedStates])
         )
 
-        return DeckDetailViewModelDependencies(viewModel: viewModel)
+        return DeckDetailViewModelDependencies(viewModel: viewModel, deckRepository: deckRepository)
     }
 }
 
 private struct DeckDetailViewModelDependencies {
     let viewModel: DeckDetailViewModel
+    let deckRepository: InMemoryDeckRepository
 }

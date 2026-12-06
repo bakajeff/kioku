@@ -41,7 +41,10 @@ struct ViewModelFactory {
             ),
             summarizeDecks: summarizeDecks,
             updateCard: UpdateCard(repository: dependencies.cardRepository, clock: dependencies.clock),
-            deleteCard: DeleteCard(repository: dependencies.cardRepository)
+            deleteCard: DeleteCard(repository: dependencies.cardRepository),
+            updateDeck: UpdateDeck(repository: dependencies.deckRepository, clock: dependencies.clock),
+            deleteDeck: DeleteDeck(repository: dependencies.deckRepository),
+            voiceCatalog: dependencies.voiceCatalog
         )
     }
 

@@ -12,6 +12,9 @@ final class DeckDetailViewModel {
     private let summarizeDecks: SummarizeDecks
     private let updateCardUseCase: UpdateCard
     private let deleteCardUseCase: DeleteCard
+    private let updateDeckUseCase: UpdateDeck
+    private let deleteDeckUseCase: DeleteDeck
+    private let voiceCatalog: any VoiceCatalog
 
     private(set) var deck: Deck?
     private(set) var cards: [Card] = []
@@ -26,7 +29,10 @@ final class DeckDetailViewModel {
         listCards: ListCards,
         summarizeDecks: SummarizeDecks,
         updateCard: UpdateCard,
-        deleteCard: DeleteCard
+        deleteCard: DeleteCard,
+        updateDeck: UpdateDeck,
+        deleteDeck: DeleteDeck,
+        voiceCatalog: any VoiceCatalog
     ) {
         self.deckID = deckID
         self.getDeck = getDeck
@@ -35,6 +41,47 @@ final class DeckDetailViewModel {
         self.summarizeDecks = summarizeDecks
         updateCardUseCase = updateCard
         deleteCardUseCase = deleteCard
+        updateDeckUseCase = updateDeck
+        deleteDeckUseCase = deleteDeck
+        self.voiceCatalog = voiceCatalog
+    }
+
+    /// Lets the deck editor suggest downloading a better voice when only the basic one is installed.
+    func hasNaturalVoice(for language: SpeechLanguage) -> Bool {
+        voiceCatalog.hasNaturalVoice(for: language)
+    }
+
+    func editDeck(name: String, speechLanguage: SpeechLanguage) async -> Bool {
+        do {
+            deck = try await updateDeckUseCase(id: deckID, name: name, speechLanguage: speechLanguage)
+            errorMessage = nil
+            return true
+        } catch DomainError.emptyDeckName {
+            errorMessage = "Enter a deck name."
+        } catch DomainError.deckNotFound {
+            errorMessage = "Deck not found."
+        } catch {
+            Logger.decks.error("Save deck failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
+            errorMessage = "Unable to save deck."
+        }
+
+        return false
+    }
+
+    /// Deletes the deck with its cards and review history. Returns whether it is gone, so the
+    /// screen can leave.
+    func deleteDeck() async -> Bool {
+        do {
+            try await deleteDeckUseCase(id: deckID)
+            return true
+        } catch DomainError.deckNotFound {
+            errorMessage = "Deck not found."
+        } catch {
+            Logger.decks.error("Delete deck failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
+            errorMessage = "Unable to delete deck."
+        }
+
+        return false
     }
 
     func load() async {
