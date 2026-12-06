@@ -46,8 +46,11 @@ struct FlashcardView: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityAction(named: "Show Answer") {
-            reveal()
+        .accessibilityActions {
+            // Only while there is an answer left to show.
+            if !isAnswerRevealed {
+                Button("Show Answer", action: reveal)
+            }
         }
     }
 }
