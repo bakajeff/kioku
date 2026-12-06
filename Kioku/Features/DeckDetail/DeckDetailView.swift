@@ -13,7 +13,10 @@ struct DeckDetailView: View {
         content
             .navigationTitle(viewModel.deck?.name ?? "")
             .navigationDestination(for: CardRoute.self) { route in
-                CardDetailsView(viewModel: factory.makeCardDetailsViewModel(cardID: route.cardID))
+                CardDetailsView(
+                    viewModel: factory.makeCardDetailsViewModel(cardID: route.cardID),
+                    onUpdate: reload
+                )
             }
             .toolbar { toolbarContent }
             .searchable(text: $searchText, prompt: "Search Cards")

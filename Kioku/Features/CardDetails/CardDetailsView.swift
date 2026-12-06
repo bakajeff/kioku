@@ -3,6 +3,10 @@ import SwiftUI
 struct CardDetailsView: View {
     @State var viewModel: CardDetailsViewModel
     var loadsOnAppear = true
+    /// Lets the screen below refresh its list after the card is edited here.
+    var onUpdate: () -> Void = {}
+
+    @State private var isEditing = false
 
     var body: some View {
         Group {
@@ -18,6 +22,26 @@ struct CardDetailsView: View {
         }
         .navigationTitle("Card")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Edit") {
+                    isEditing = true
+                }
+                .disabled(viewModel.details == nil)
+                .accessibilityIdentifier("cardDetails.edit")
+            }
+        }
+        .sheet(isPresented: $isEditing) {
+            if let card = viewModel.details?.card {
+                CardEditorView(title: "Edit Card", front: card.front, back: card.back) { front, back in
+                    let isSaved = await viewModel.updateCard(front: front, back: back)
+                    if isSaved {
+                        onUpdate()
+                    }
+                    return isSaved
+                }
+            }
+        }
         .localizedErrorAlert(viewModel.errorMessage) {
             viewModel.errorMessage = nil
         }

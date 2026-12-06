@@ -51,6 +51,30 @@ final class DeckDetailUITests: XCTestCase {
     }
 
     @MainActor
+    func testEditingACardFromItsDetails() {
+        let app = launchInSpanishDeck()
+        let row = app.row(startingWith: "Hola")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+
+        let editButton = app.buttons["cardDetails.edit"]
+        XCTAssertTrue(editButton.waitForExistence(timeout: 5))
+        editButton.tap()
+
+        let backField = app.textViews["cardEditor.back"]
+        XCTAssertTrue(backField.waitForExistence(timeout: 5))
+        // Where the tap leaves the insertion point doesn't matter: only that the new text is saved.
+        backField.tap()
+        backField.typeText("Hi")
+        app.buttons["cardEditor.save"].tap()
+
+        let back = app.staticTexts["cardDetails.back"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        XCTAssertTrue(back.label.contains("Hi"))
+        XCTAssertTrue(back.label.contains("Hello"))
+    }
+
+    @MainActor
     func testAddingSeveralCardsInARow() {
         let app = launchInSpanishDeck()
         app.buttons["deckDetail.newCard"].tap()
