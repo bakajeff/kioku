@@ -40,6 +40,47 @@
         }
       }
     },
+    "%lld Cards Added" : {
+      "comment" : "Notice after saving several cards in a row with Save and Add Another.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Card Added"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Cards Added"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cartão adicionado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cartões adicionados"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld cards" : {
       "comment" : "Number of cards in a deck.",
       "localizations" : {
@@ -322,12 +363,54 @@
         }
       }
     },
+    "Answer" : {
+      "comment" : "Placeholder of the card back in the card editor.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resposta"
+          }
+        }
+      }
+    },
     "Back" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verso"
+          }
+        }
+      }
+    },
+    "Blue" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul"
+          }
+        }
+      }
+    },
+    "Body" : {
+      "comment" : "Text size.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corpo"
+          }
+        }
+      }
+    },
+    "Bold" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negrito"
           }
         }
       }
@@ -349,6 +432,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cartão"
+          }
+        }
+      }
+    },
+    "Card Added" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartão adicionado"
           }
         }
       }
@@ -383,6 +476,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os cartões que você errou voltam depois de uma pequena pausa."
+          }
+        }
+      }
+    },
+    "Clear Formatting" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar formatação"
+          }
+        }
+      }
+    },
+    "Color" : {
+      "comment" : "Formatting bar button that opens the text color and highlight palette.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cor"
           }
         }
       }
@@ -501,6 +615,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dificuldade"
+          }
+        }
+      }
+    },
+    "Discard Changes" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar alterações"
+          }
+        }
+      }
+    },
+    "Discard this card?" : {
+      "comment" : "Asked when closing the card editor with unsaved changes.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar este cartão?"
           }
         }
       }
@@ -662,6 +797,16 @@
         }
       }
     },
+    "Green" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verde"
+          }
+        }
+      }
+    },
     "Hard" : {
       "comment" : "Review rating button for a difficult recall.",
       "localizations" : {
@@ -669,6 +814,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Difícil"
+          }
+        }
+      }
+    },
+    "Heading" : {
+      "comment" : "Text size.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabeçalho"
           }
         }
       }
@@ -681,6 +837,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouça cada cartão"
+          }
+        }
+      }
+    },
+    "Highlight" : {
+      "comment" : "Background color behind text, like a highlighter pen.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marca-texto"
           }
         }
       }
@@ -731,12 +898,32 @@
         }
       }
     },
+    "Italic" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itálico"
+          }
+        }
+      }
+    },
     "Japanese" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Japonês"
+          }
+        }
+      }
+    },
+    "Keep Editing" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar editando"
           }
         }
       }
@@ -938,6 +1125,17 @@
         }
       }
     },
+    "None" : {
+      "comment" : "Palette swatch that removes the text color or highlight.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma"
+          }
+        }
+      }
+    },
     "Not reviewed yet" : {
       "comment" : "A message displayed when a card has no review history.",
       "isCommentAutoGenerated" : true,
@@ -956,6 +1154,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "Orange" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laranja"
           }
         }
       }
@@ -980,6 +1188,17 @@
         }
       }
     },
+    "Preview" : {
+      "comment" : "Button and title of the screen that shows a card as it will be studied.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pré-visualizar"
+          }
+        }
+      }
+    },
     "Progress" : {
       "comment" : "A label that displays the user's progress in the study session.",
       "isCommentAutoGenerated" : true,
@@ -988,6 +1207,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Progresso"
+          }
+        }
+      }
+    },
+    "Purple" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roxo"
+          }
+        }
+      }
+    },
+    "Question, word or concept" : {
+      "comment" : "Placeholder of the card front in the card editor.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pergunta, palavra ou conceito"
           }
         }
       }
@@ -1010,6 +1250,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lê a frente do cartão em voz alta"
+          }
+        }
+      }
+    },
+    "Red" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vermelho"
           }
         }
       }
@@ -1062,6 +1312,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar"
+          }
+        }
+      }
+    },
+    "Save and Add Another" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar e adicionar outro"
           }
         }
       }
@@ -1134,6 +1394,17 @@
         }
       }
     },
+    "Small" : {
+      "comment" : "Text size.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeno"
+          }
+        }
+      }
+    },
     "Spanish (Spain)" : {
       "localizations" : {
         "pt-BR" : {
@@ -1178,6 +1449,16 @@
         }
       }
     },
+    "Strikethrough" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tachado"
+          }
+        }
+      }
+    },
     "Study" : {
       "comment" : "Study feature title.",
       "localizations" : {
@@ -1201,12 +1482,75 @@
         }
       }
     },
+    "Subheading" : {
+      "comment" : "Text size.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subcabeçalho"
+          }
+        }
+      }
+    },
+    "Tap the card to show the answer." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque no cartão para mostrar a resposta."
+          }
+        }
+      }
+    },
+    "Text Color" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cor do texto"
+          }
+        }
+      }
+    },
+    "Text Size" : {
+      "comment" : "Formatting bar menu that sets the size of the selected text.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho do texto"
+          }
+        }
+      }
+    },
     "The study session has already ended." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A sessão de estudo já terminou."
+          }
+        }
+      }
+    },
+    "This is how the card looks when studying." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É assim que o cartão aparece no estudo."
+          }
+        }
+      }
+    },
+    "Title" : {
+      "comment" : "Text size.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Título"
           }
         }
       }
@@ -1334,6 +1678,16 @@
         }
       }
     },
+    "Underline" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sublinhado"
+          }
+        }
+      }
+    },
     "Up Next Soon" : {
       "comment" : "A title for a view that appears when there are no cards to review.",
       "isCommentAutoGenerated" : true,
@@ -1376,6 +1730,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boas-vindas ao Kioku"
+          }
+        }
+      }
+    },
+    "Yellow" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amarelo"
           }
         }
       }

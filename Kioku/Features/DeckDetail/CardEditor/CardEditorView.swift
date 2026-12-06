@@ -238,7 +238,7 @@ struct CardEditorView: View {
             scrollPosition.scrollTo(edge: .top)
         }
         focusedFace = .front
-        AccessibilityNotification.Announcement("Card Added").post()
+        AccessibilityNotification.Announcement(String(localized: "Card Added")).post()
         withAnimation {
             isShowingAddedNotice = true
         }
