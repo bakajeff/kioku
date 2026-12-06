@@ -17,7 +17,7 @@ enum PreviewFixtures {
 
     static let languageDeck = Deck(
         id: languageDeckID,
-        name: "Ingles - vocabulario diario",
+        name: "Inglês - vocabulário diário",
         speechLanguage: .englishUnitedStates,
         createdAt: now.addingTimeInterval(-86_400 * 18),
         updatedAt: now.addingTimeInterval(-3_600)
@@ -25,7 +25,7 @@ enum PreviewFixtures {
 
     static let longNamedDeck = Deck(
         id: longDeckID,
-        name: "Japones com frases longas, kanji, expressoes formais e revisoes de viagem",
+        name: "Japonês com frases longas, kanji, expressões formais e revisões de viagem",
         speechLanguage: .japaneseJapan,
         createdAt: now.addingTimeInterval(-86_400 * 40),
         updatedAt: now.addingTimeInterval(-86_400)
