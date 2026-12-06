@@ -4,7 +4,7 @@ Kioku is a native iPhone flashcard app built around spaced repetition. It is a p
 
 ## Features
 
-- Create, edit, and delete decks and cards.
+- Create, edit, and delete decks and cards, from the lists or from inside a deck or card.
 - Format card text with bold, italic, underline, strikethrough, text sizes and headings, predefined text colors, and a highlighter, from a bar above the keyboard.
 - Add several cards in a row, preview a card as it will look when studying, and confirm before discarding unsaved changes.
 - Review cards with Again, Hard, Good, and Easy ratings.
@@ -60,9 +60,9 @@ Dependencies point toward the domain and application layers. Framework-specific 
 
 ## Testing
 
-The unit test suite contains 245 tests across 41 suites, written with Swift Testing. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, presentation logic, and schema migration. When the app only hosts the unit tests, debug builds give it an empty in-memory store, so running the tests never opens or migrates the data on the simulator.
+The unit test suite contains 251 tests across 41 suites, written with Swift Testing. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, presentation logic, and schema migration. When the app only hosts the unit tests, debug builds give it an empty in-memory store, so running the tests never opens or migrates the data on the simulator.
 
-`KiokuUITests` adds 16 XCUITest UI tests that drive the real app through onboarding, deck and card management, the card editor, card details, and study sessions. They launch the app with `-ui-testing`, which only debug builds understand: the app then uses an in-memory store seeded with a known deck, so tests never depend on, or change, the data on the simulator. UI tests find elements by accessibility identifier, so they don't depend on the interface language.
+`KiokuUITests` adds 19 XCUITest UI tests that drive the real app through onboarding, deck and card management, the card editor, card details, and study sessions. They launch the app with `-ui-testing`, which only debug builds understand: the app then uses an in-memory store seeded with a known deck, so tests never depend on, or change, the data on the simulator. UI tests find elements by accessibility identifier where the app can set one, and launch in English for the few system-built controls, such as the navigation bar's More menu, that only expose a label.
 
 Run the tests from Xcode with `Product > Test`, or from the command line:
 
