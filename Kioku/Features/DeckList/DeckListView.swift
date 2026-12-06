@@ -9,9 +9,10 @@ struct DeckListView: View {
     @State private var isCreatingDeck = false
     @State private var deckBeingEdited: Deck?
     @State private var studySession: StudySessionRoute?
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             content
                 .navigationTitle("Decks")
                 .navigationDestination(for: DeckRoute.self) { route in
@@ -57,6 +58,13 @@ struct DeckListView: View {
 
                     await viewModel.loadDecks()
                 }
+        }
+        // Cards may have been added, edited or studied inside a deck, so the counts are
+        // refreshed on the way back to the list.
+        .onChange(of: path.isEmpty) { _, isAtRoot in
+            if isAtRoot {
+                reload()
+            }
         }
     }
 
