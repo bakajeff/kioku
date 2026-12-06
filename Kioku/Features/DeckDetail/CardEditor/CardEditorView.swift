@@ -284,12 +284,10 @@ private struct CardPreview: View {
             .navigationTitle("Preview")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
+                // Nothing to confirm in a preview, so it closes like any read-only sheet.
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) {
                         dismiss()
-                    } label: {
-                        Label("Done", systemImage: "checkmark")
-                            .labelStyle(.iconOnly)
                     }
                     .accessibilityIdentifier("cardPreview.done")
                 }
