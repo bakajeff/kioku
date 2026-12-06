@@ -59,7 +59,7 @@ struct FormattingBar: View {
         }
         .menuOrder(.fixed)
         .accessibilityLabel(Text("Text Size"))
-        .accessibilityValue(formatting.size.map { Text($0.localizedName) } ?? Text(""))
+        .accessibilityValue(formatting.size.map { Text($0.localizedName) } ?? Text(verbatim: ""))
         .accessibilityIdentifier("cardEditor.format.size")
     }
 
