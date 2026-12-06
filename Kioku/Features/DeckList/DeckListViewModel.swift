@@ -151,8 +151,8 @@ final class DeckListViewModel {
         decks = try await listDecks()
     }
 
-    /// Counts cards for every deck. Only needed when cards may have changed: on load, on pull to
-    /// refresh, and after a study session.
+    /// Counts cards for every deck. Only needed when cards may have changed: on load, on returning
+    /// to the list from a deck, and after a study session.
     private func reloadSummaries() async throws {
         summaries = try await summarizeDecks(deckIDs: decks.map(\.id))
     }
