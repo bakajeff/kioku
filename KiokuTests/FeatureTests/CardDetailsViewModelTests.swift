@@ -61,6 +61,33 @@ struct CardDetailsViewModelTests {
         #expect(viewModel.hasReviewHistory)
     }
 
+    @Test func updatesCardAndShowsTheSavedFaces() async throws {
+        let deck = makeDeck(idValue: 1, name: "Japanese")
+        let card = makeCard(idValue: 1, deckID: deck.id, front: "Question")
+        let viewModel = makeViewModel(deck: deck, card: card)
+        await viewModel.load()
+
+        let isSaved = await viewModel.updateCard(front: "New question", back: "New answer")
+
+        #expect(isSaved)
+        #expect(viewModel.details?.card.front == "New question")
+        #expect(viewModel.details?.card.back == "New answer")
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test func rejectsAnEmptyFrontWhenUpdating() async throws {
+        let deck = makeDeck(idValue: 1, name: "Japanese")
+        let card = makeCard(idValue: 1, deckID: deck.id, front: "Question")
+        let viewModel = makeViewModel(deck: deck, card: card)
+        await viewModel.load()
+
+        let isSaved = await viewModel.updateCard(front: .empty, back: "Answer")
+
+        #expect(!isSaved)
+        #expect(viewModel.details?.card.front == "Question")
+        #expect(viewModel.errorMessage == "Enter the card front.")
+    }
+
     private func makeViewModel(
         deck: Deck? = nil,
         card: Card? = nil,
@@ -68,15 +95,17 @@ struct CardDetailsViewModelTests {
     ) -> CardDetailsViewModel {
         let decks = deck.map { [$0] } ?? []
         let cards = card.map { [$0] } ?? []
+        let cardRepository = InMemoryCardRepository(cards: cards)
         let getCardDetails = GetCardDetails(
             deckRepository: InMemoryDeckRepository(decks: decks),
-            cardRepository: InMemoryCardRepository(cards: cards),
+            cardRepository: cardRepository,
             reviewHistoryRepository: InMemoryReviewHistoryRepository(reviews: reviews)
         )
 
         return CardDetailsViewModel(
             cardID: card?.id ?? UUID(),
-            getCardDetails: getCardDetails
+            getCardDetails: getCardDetails,
+            updateCard: UpdateCard(repository: cardRepository, clock: FixedClock(now: Date(timeIntervalSince1970: 1_000)))
         )
     }
 }

@@ -7,14 +7,16 @@ import Observation
 final class CardDetailsViewModel {
     private let cardID: UUID
     private let getCardDetails: GetCardDetails
+    private let updateCardUseCase: UpdateCard
 
     private(set) var details: CardDetails?
     private(set) var isLoading = false
     var errorMessage: LocalizedStringResource?
 
-    init(cardID: UUID, getCardDetails: GetCardDetails) {
+    init(cardID: UUID, getCardDetails: GetCardDetails, updateCard: UpdateCard) {
         self.cardID = cardID
         self.getCardDetails = getCardDetails
+        updateCardUseCase = updateCard
     }
 
     var hasReviewHistory: Bool {
@@ -45,6 +47,23 @@ final class CardDetailsViewModel {
         }
     }
 
+    /// Saves new faces for the card, then reloads it so the details show what was saved.
+    func updateCard(front: RichText, back: RichText) async -> Bool {
+        do {
+            _ = try await updateCardUseCase(id: cardID, front: front, back: back)
+            await load()
+            return true
+        } catch DomainError.emptyCardFront {
+            errorMessage = "Enter the card front."
+        } catch DomainError.cardNotFound {
+            errorMessage = "Card not found."
+        } catch {
+            Logger.cards.error("Update card failed: \(error.logSummary, privacy: .public) \(error, privacy: .private)")
+            errorMessage = "Unable to update card."
+        }
+
+        return false
+    }
 }
 
 #if DEBUG

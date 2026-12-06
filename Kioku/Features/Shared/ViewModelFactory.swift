@@ -52,7 +52,8 @@ struct ViewModelFactory {
                 deckRepository: dependencies.deckRepository,
                 cardRepository: dependencies.cardRepository,
                 reviewHistoryRepository: dependencies.reviewHistoryRepository
-            )
+            ),
+            updateCard: UpdateCard(repository: dependencies.cardRepository, clock: dependencies.clock)
         )
     }
 
