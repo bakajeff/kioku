@@ -51,6 +51,34 @@ final class DeckDetailUITests: XCTestCase {
     }
 
     @MainActor
+    func testRenamingTheDeckFromInsideIt() {
+        let app = launchInSpanishDeck()
+        app.openMoreMenu()
+        app.buttons["Edit Deck"].tap()
+
+        let nameField = app.textFields["deckEditor.name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        nameField.replaceText(with: "Español")
+        app.buttons["deckEditor.save"].tap()
+
+        XCTAssertTrue(app.navigationBars["Español"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testDeletingTheDeckFromInsideItReturnsToTheList() {
+        let app = launchInSpanishDeck()
+        app.openMoreMenu()
+        app.buttons["Delete Deck"].tap()
+
+        let confirm = app.buttons["Delete Deck"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+
+        XCTAssertTrue(app.navigationBars["Decks"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.spanishDeck.exists)
+    }
+
+    @MainActor
     func testEditingACardFromItsDetails() {
         let app = launchInSpanishDeck()
         let row = app.row(startingWith: "Hola")

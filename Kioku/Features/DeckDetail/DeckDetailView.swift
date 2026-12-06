@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct DeckDetailView: View {
+    @Environment(\.dismiss) private var dismiss
+
     @State var viewModel: DeckDetailViewModel
     var loadsOnAppear = true
     let factory: ViewModelFactory
@@ -8,6 +10,8 @@ struct DeckDetailView: View {
     @State private var searchText = ""
     @State private var editorState: CardEditorState?
     @State private var isStudying = false
+    @State private var isEditingDeck = false
+    @State private var isConfirmingDeckDeletion = false
 
     var body: some View {
         content
@@ -34,6 +38,33 @@ struct DeckDetailView: View {
                         await viewModel.updateCard(card, front: front, back: back)
                     }
                 }
+            }
+            .sheet(isPresented: $isEditingDeck) {
+                if let deck = viewModel.deck {
+                    DeckEditorView(
+                        title: "Edit Deck",
+                        name: deck.name,
+                        speechLanguage: deck.speechLanguage,
+                        hasNaturalVoice: viewModel.hasNaturalVoice(for:)
+                    ) { name, speechLanguage in
+                        await viewModel.editDeck(name: name, speechLanguage: speechLanguage)
+                    }
+                }
+            }
+            .confirmationDialog(
+                deckDeletionTitle,
+                isPresented: $isConfirmingDeckDeletion,
+                titleVisibility: .visible
+            ) {
+                Button("Delete Deck", role: .destructive) {
+                    Task {
+                        if await viewModel.deleteDeck() {
+                            dismiss()
+                        }
+                    }
+                }
+            } message: {
+                Text("All of its cards and review history will also be deleted. This can’t be undone.")
             }
             .fullScreenCover(isPresented: $isStudying, onDismiss: reload) {
                 StudyView(viewModel: factory.makeStudyViewModel(deckID: viewModel.deckID))
@@ -124,6 +155,24 @@ struct DeckDetailView: View {
             .accessibilityIdentifier("deckDetail.newCard")
         }
 
+        // Shown by the system in the navigation bar's More menu, which keeps the items' labels
+        // but not their accessibility identifiers.
+        ToolbarItemGroup(placement: .secondaryAction) {
+            Button {
+                isEditingDeck = true
+            } label: {
+                Label("Edit Deck", systemImage: "pencil")
+            }
+            .disabled(viewModel.deck == nil)
+
+            Button(role: .destructive) {
+                isConfirmingDeckDeletion = true
+            } label: {
+                Label("Delete Deck", systemImage: "trash")
+            }
+            .disabled(viewModel.deck == nil)
+        }
+
         if !viewModel.cards.isEmpty {
             ToolbarItem(placement: .status) {
                 Text(statusText)
@@ -170,6 +219,13 @@ struct DeckDetailView: View {
         return String(
             localized: "\(summary.totalCards) cards · \(summary.cardsAvailableToStudy) due",
             comment: "Deck status. Example: 12 cards · 3 due."
+        )
+    }
+
+    private var deckDeletionTitle: String {
+        String(
+            localized: "Delete “\(viewModel.deck?.name ?? "")”?",
+            comment: "Title asking to confirm deck deletion."
         )
     }
 

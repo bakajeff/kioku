@@ -37,6 +37,13 @@ extension XCUIApplication {
         XCTAssertTrue(spanishDeck.waitForExistence(timeout: 5))
         spanishDeck.tap()
     }
+
+    /// Opens the navigation bar's More menu, which the system builds from secondary actions.
+    func openMoreMenu() {
+        let more = navigationBars.buttons["More"]
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.tap()
+    }
 }
 
 @MainActor
