@@ -154,7 +154,9 @@ struct StudyView: View {
             RatingButtons(
                 intervals: viewModel.ratingIntervals,
                 isReviewing: viewModel.isReviewing,
-                answer: viewModel.answer
+                answer: { rating in
+                    await viewModel.answer(rating)
+                }
             )
             .transition(.opacity)
         } else {
