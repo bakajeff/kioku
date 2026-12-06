@@ -5,6 +5,8 @@ Kioku is a native iPhone flashcard app built around spaced repetition. It is a p
 ## Features
 
 - Create, edit, and delete decks and cards.
+- Format card text with bold, italic, underline, strikethrough, text sizes and headings, predefined text colors, and a highlighter, from a bar above the keyboard.
+- Add several cards in a row, preview a card as it will look when studying, and confirm before discarding unsaved changes.
 - Review cards with Again, Hard, Good, and Easy ratings.
 - Schedule reviews with the FSRS algorithm.
 - Reintroduce failed cards during the same study session.
@@ -36,6 +38,7 @@ Dependencies point toward the domain and application layers. Framework-specific 
 - `StudySession` is an actor that owns the session's queues, and turns away a second answer while the first is still being saved.
 - The app target uses main-actor isolation by default; domain types and ports are `nonisolated` so actors can use them freely.
 - Deck summaries count cards in SQLite with `fetchCount` instead of loading them, and are only recounted when cards may have changed.
+- Card text is stored as `RichText`, a domain value made of styled runs. The editor converts it to and from `AttributedString`, and a custom `AttributedTextFormattingDefinition` limits the rich `TextEditor` to the formatting the app can store.
 - Time and UUID generation are injected where deterministic behavior is required.
 - SwiftUI previews and tests share the same in-memory dependencies instead of accessing SwiftData directly.
 - Screens receive a `ViewModelFactory` through their initializer. It builds every use case from an `AppDependencies` value: the app passes the SwiftData, FSRS and AVFoundation adapters, and previews pass in-memory ones. Navigation pushes `DeckRoute` and `CardRoute` values, so a screen's view model is created only when it is shown.
@@ -57,9 +60,9 @@ Dependencies point toward the domain and application layers. Framework-specific 
 
 ## Testing
 
-The unit test suite contains 196 tests across 38 suites, written with Swift Testing. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, presentation logic, and schema migration. When the app only hosts the unit tests, debug builds give it an empty in-memory store, so running the tests never opens or migrates the data on the simulator.
+The unit test suite contains 245 tests across 41 suites, written with Swift Testing. It covers domain rules, use cases, persistence behavior, scheduling integration, study-session state, presentation logic, and schema migration. When the app only hosts the unit tests, debug builds give it an empty in-memory store, so running the tests never opens or migrates the data on the simulator.
 
-`KiokuUITests` adds 13 XCUITest UI tests that drive the real app through onboarding, deck and card management, card details, and study sessions. They launch the app with `-ui-testing`, which only debug builds understand: the app then uses an in-memory store seeded with a known deck, so tests never depend on, or change, the data on the simulator. UI tests find elements by accessibility identifier, so they don't depend on the interface language.
+`KiokuUITests` adds 16 XCUITest UI tests that drive the real app through onboarding, deck and card management, the card editor, card details, and study sessions. They launch the app with `-ui-testing`, which only debug builds understand: the app then uses an in-memory store seeded with a known deck, so tests never depend on, or change, the data on the simulator. UI tests find elements by accessibility identifier, so they don't depend on the interface language.
 
 Run the tests from Xcode with `Product > Test`, or from the command line:
 
