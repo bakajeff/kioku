@@ -62,25 +62,17 @@ struct DeckEditorView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button {
+                    Button(role: .cancel) {
                         dismiss()
-                    } label: {
-                        Label("Cancel", systemImage: "xmark")
-                            .labelStyle(.iconOnly)
                     }
-                    .foregroundStyle(.secondary)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button {
+                    Button(role: .confirm) {
                         Task {
                             await saveAndDismiss()
                         }
-                    } label: {
-                        Label("Save", systemImage: "checkmark")
-                            .labelStyle(.iconOnly)
                     }
-                    .foregroundStyle(.tint)
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityIdentifier("deckEditor.save")
                 }

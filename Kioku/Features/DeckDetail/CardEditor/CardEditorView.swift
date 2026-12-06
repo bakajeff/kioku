@@ -112,17 +112,13 @@ struct CardEditorView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button {
+            Button(role: .cancel) {
                 if model.hasChanges {
                     isConfirmingDiscard = true
                 } else {
                     dismiss()
                 }
-            } label: {
-                Label("Cancel", systemImage: "xmark")
-                    .labelStyle(.iconOnly)
             }
-            .foregroundStyle(.secondary)
             .disabled(isSaving)
             .accessibilityIdentifier("cardEditor.cancel")
             .confirmationDialog("Discard this card?", isPresented: $isConfirmingDiscard) {
@@ -135,16 +131,12 @@ struct CardEditorView: View {
         }
 
         ToolbarItem(placement: .confirmationAction) {
-            Button {
+            Button(role: .confirm) {
                 Task {
                     await saveAndDismiss()
                 }
-            } label: {
-                Label("Save", systemImage: "checkmark")
-                    .labelStyle(.iconOnly)
             }
             .disabled(!model.canSave || isSaving)
-            .foregroundStyle(.tint)
             .accessibilityIdentifier("cardEditor.save")
         }
     }

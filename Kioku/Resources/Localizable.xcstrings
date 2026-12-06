@@ -415,16 +415,6 @@
         }
       }
     },
-    "Cancel" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancelar"
-          }
-        }
-      }
-    },
     "Card" : {
       "comment" : "A flashcard.",
       "localizations" : {
@@ -1302,16 +1292,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisões"
-          }
-        }
-      }
-    },
-    "Save" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salvar"
           }
         }
       }
