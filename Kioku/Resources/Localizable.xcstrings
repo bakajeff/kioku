@@ -736,16 +736,6 @@
         }
       }
     },
-    "Error" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erro"
-          }
-        }
-      }
-    },
     "French (France)" : {
       "localizations" : {
         "pt-BR" : {
